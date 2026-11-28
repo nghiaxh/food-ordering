@@ -1,12 +1,7 @@
-<script setup lang="ts">
-import type { Food } from '@/shared/types'
-import FoodCard from '@/user/menu/components/FoodCard.vue'
-
-interface Props {
-  foods: Food[]
-}
-const props = defineProps<Props>()
-const emit = defineEmits<{ seeAll: [] }>()
+<script setup>
+import FoodCard from '@/user/menu/components/FoodCard.vue';
+const props = defineProps({ "foods": { type: Array, required: true } });
+const emit = defineEmits(["seeAll"]);
 </script>
 
 <template>

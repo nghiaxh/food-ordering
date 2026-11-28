@@ -1,135 +1,108 @@
-<script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter, RouterLink } from 'vue-router'
-import { NButton, NInput, NIcon, NPopconfirm, NTooltip } from 'naive-ui'
-import {
-  ChatbubbleOutline,
-  CloseOutline,
-  SendOutline,
-  RefreshOutline,
-  StopCircleOutline,
-  TimeOutline,
-  ArrowBackOutline,
-  TrashOutline,
-  ExpandOutline,
-  ContractOutline,
-  ChevronForwardOutline,
-} from '@vicons/ionicons5'
-
-import { formatRelativeTime } from '@/shared/utils/format'
-import { useHasBottomBar } from '@/composables/useHasBottomBar'
-import { useChatConversation, GREETING_STARTERS } from '@/user/chatbot/useChatConversation'
-import { useAuthStore } from '@/user/auth/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import { message } from '@/shared/api/message'
-
-const route = useRoute()
-const router = useRouter()
-const bottomBar = useHasBottomBar()
-const ui = useUiStore()
-const auth = useAuthStore()
-
-const {
-  input, setInput, loading, statusText, error, messages,
-  unavailable, statusNotice, handleSend, handleRetry,
-  resetChat, stopStreaming,
-  sessionId, sessions, sessionsLoading, loadSessions, openSession, removeSession,
-} = useChatConversation()
-
-const historyOpen = ref(false)
-const listRef = ref<HTMLElement | null>(null)
-const onEnterKey = (event: KeyboardEvent) => {
-  if (event.shiftKey) return
-  event.preventDefault()
-  void handleSend()
-}
-const atBottom = ref(true)
-const NEAR_BOTTOM_PX = 64
-
+<script setup>
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { NButton, NInput, NIcon, NPopconfirm, NTooltip } from 'naive-ui';
+import { ChatbubbleOutline, CloseOutline, SendOutline, RefreshOutline, StopCircleOutline, TimeOutline, ArrowBackOutline, TrashOutline, ExpandOutline, ContractOutline, ChevronForwardOutline, } from '@vicons/ionicons5';
+import { formatRelativeTime } from '@/shared/utils/format';
+import { useHasBottomBar } from '@/composables/useHasBottomBar';
+import { useChatConversation, GREETING_STARTERS } from '@/user/chatbot/useChatConversation';
+import { useAuthStore } from '@/user/auth/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { message } from '@/shared/api/message';
+const route = useRoute();
+const router = useRouter();
+const bottomBar = useHasBottomBar();
+const ui = useUiStore();
+const auth = useAuthStore();
+const { input, setInput, loading, statusText, error, messages, unavailable, statusNotice, handleSend, handleRetry, resetChat, stopStreaming, sessionId, sessions, sessionsLoading, loadSessions, openSession, removeSession, } = useChatConversation();
+const historyOpen = ref(false);
+const listRef = ref(null);
+const onEnterKey = (event) => {
+    if (event.shiftKey)
+        return;
+    event.preventDefault();
+    void handleSend();
+};
+const atBottom = ref(true);
+const NEAR_BOTTOM_PX = 64;
 const stickToBottom = () => {
-  void nextTick(() => {
-    const el = listRef.value
-    if (el) el.scrollTop = el.scrollHeight
-  })
-}
+    void nextTick(() => {
+        const el = listRef.value;
+        if (el)
+            el.scrollTop = el.scrollHeight;
+    });
+};
 const onListScroll = () => {
-  const el = listRef.value
-  if (!el) return
-  atBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight <= NEAR_BOTTOM_PX
-}
+    const el = listRef.value;
+    if (!el)
+        return;
+    atBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight <= NEAR_BOTTOM_PX;
+};
 const jumpToLatest = () => {
-  atBottom.value = true
-  stickToBottom()
-}
-watch(
-  [messages, loading],
-  () => {
-    if (atBottom.value) stickToBottom()
-  },
-  { deep: true },
-)
-watch(() => ui.chatExpanded, jumpToLatest)
-
+    atBottom.value = true;
+    stickToBottom();
+};
+watch([messages, loading], () => {
+    if (atBottom.value)
+        stickToBottom();
+}, { deep: true });
+watch(() => ui.chatExpanded, jumpToLatest);
 // Esc thu nho truoc, bam lan nua moi dong han; tranh dong mat hoi thoai dang doc.
-const onKeydown = (event: KeyboardEvent) => {
-  if (event.key !== 'Escape' || !ui.chatOpen) return
-  if (ui.chatExpanded) ui.setChatExpanded(false)
-  else ui.closeChat()
-}
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
-
-const panelClass = computed(() =>
-  ui.chatExpanded
+const onKeydown = (event) => {
+    if (event.key !== 'Escape' || !ui.chatOpen)
+        return;
+    if (ui.chatExpanded)
+        ui.setChatExpanded(false);
+    else
+        ui.closeChat();
+};
+onMounted(() => window.addEventListener('keydown', onKeydown));
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
+const panelClass = computed(() => ui.chatExpanded
     ? 'max-h-none w-full max-w-none rounded-none border-0 shadow-none'
-    : 'max-h-[600px] w-[420px] max-w-full rounded-2xl border border-orange-200/70 shadow-2xl shadow-orange-900/10 max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0',
-)
-
-const isAdmin = computed(() => route.path.startsWith('/admin') || auth.user?.role === 'ADMIN')
-const canUseHistory = computed(() => auth.user?.role === 'CUSTOMER')
-const isGuest = computed(() => auth.user?.role !== 'CUSTOMER')
-
+    : 'max-h-[600px] w-[420px] max-w-full rounded-2xl border border-orange-200/70 shadow-2xl shadow-orange-900/10 max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0');
+const isAdmin = computed(() => route.path.startsWith('/admin') || auth.user?.role === 'ADMIN');
+const canUseHistory = computed(() => auth.user?.role === 'CUSTOMER');
+const isGuest = computed(() => auth.user?.role !== 'CUSTOMER');
 watch(() => ui.chatOpen, (open) => {
-  if (!open) {
-    historyOpen.value = false
-    stopStreaming()
-    return
-  }
-  jumpToLatest()
-})
-
+    if (!open) {
+        historyOpen.value = false;
+        stopStreaming();
+        return;
+    }
+    jumpToLatest();
+});
 const resetAndScroll = () => {
-  atBottom.value = true
-  resetChat()
-  void nextTick(() => {
-    const el = listRef.value
-    if (el) el.scrollTop = el.scrollHeight
-  })
-}
-
+    atBottom.value = true;
+    resetChat();
+    void nextTick(() => {
+        const el = listRef.value;
+        if (el)
+            el.scrollTop = el.scrollHeight;
+    });
+};
 const openHistory = () => {
-  if (loading.value) return
-  historyOpen.value = true
-  void loadSessions()
-}
-const pickSession = async (id: string) => {
-  if (!(await openSession(id))) {
-    message.error('Không mở được hội thoại, quý khách thử lại nhé!')
-    return
-  }
-  historyOpen.value = false
-}
-const onDeleteSession = async (id: string) => {
-  if (await removeSession(id)) message.success('Đã xoá hội thoại')
-  else message.error('Không xoá được hội thoại')
-}
-
-const showBody = computed(() => !unavailable.value || messages.value.some((m) => m.sender === 'USER'))
-const showStarters = computed(
-  () => !unavailable.value && !loading.value && messages.value.length === 2 && messages.value.every((m) => m.sender === 'BOT'),
-)
-const renderedMessages = computed(() => messages.value)
-
+    if (loading.value)
+        return;
+    historyOpen.value = true;
+    void loadSessions();
+};
+const pickSession = async (id) => {
+    if (!(await openSession(id))) {
+        message.error('Không mở được hội thoại, quý khách thử lại nhé!');
+        return;
+    }
+    historyOpen.value = false;
+};
+const onDeleteSession = async (id) => {
+    if (await removeSession(id))
+        message.success('Đã xoá hội thoại');
+    else
+        message.error('Không xoá được hội thoại');
+};
+const showBody = computed(() => !unavailable.value || messages.value.some((m) => m.sender === 'USER'));
+const showStarters = computed(() => !unavailable.value && !loading.value && messages.value.length === 2 && messages.value.every((m) => m.sender === 'BOT'));
+const renderedMessages = computed(() => messages.value);
 </script>
 
 <template>

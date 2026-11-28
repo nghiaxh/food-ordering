@@ -1,47 +1,43 @@
-<script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { NButton } from 'naive-ui'
-import { adminGetOrders, adminUpdateOrderStatus } from '@/admin/order/api'
-import { adminGetReportSummary, adminGetReportTopFoods } from '@/admin/report/api'
-import useAsyncData from '@/composables/useAsyncData'
-import type { Order } from '@/shared/types'
-import { orderCode } from '@/shared/utils/orders'
-import { formatVND, formatRelativeTime } from '@/shared/utils/format'
-import { message } from '@/shared/api/message'
-import PageCard from '@/admin/components/PageCard.vue'
-import PageHeader from '@/admin/components/PageHeader.vue'
-
-const router = useRouter()
-const approving = ref<number | null>(null)
-
-onMounted(() => { document.title = 'Tổng quan · Quản trị' })
-
-const { data: summary, refresh: refreshSummary } = useAsyncData(() => adminGetReportSummary(), () => [])
-const { data: orders, refresh: refreshOrders } = useAsyncData(() => adminGetOrders(), () => [])
-const { data: topFoods } = useAsyncData(() => adminGetReportTopFoods(undefined, undefined, 5), () => [])
-
-const pending = computed(() => (orders.value ?? []).filter((o) => o.status === 'PENDING').slice(0, 6))
-const maxTop = computed(() => Math.max(1, ...(topFoods.value ?? []).map((f) => f.quantity)))
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { NButton } from 'naive-ui';
+import { adminGetOrders, adminUpdateOrderStatus } from '@/admin/order/api';
+import { adminGetReportSummary, adminGetReportTopFoods } from '@/admin/report/api';
+import useAsyncData from '@/composables/useAsyncData';
+import { orderCode } from '@/shared/utils/orders';
+import { formatVND, formatRelativeTime } from '@/shared/utils/format';
+import { message } from '@/shared/api/message';
+import PageCard from '@/admin/components/PageCard.vue';
+import PageHeader from '@/admin/components/PageHeader.vue';
+const router = useRouter();
+const approving = ref(null);
+onMounted(() => { document.title = 'Tổng quan · Quản trị'; });
+const { data: summary, refresh: refreshSummary } = useAsyncData(() => adminGetReportSummary(), () => []);
+const { data: orders, refresh: refreshOrders } = useAsyncData(() => adminGetOrders(), () => []);
+const { data: topFoods } = useAsyncData(() => adminGetReportTopFoods(undefined, undefined, 5), () => []);
+const pending = computed(() => (orders.value ?? []).filter((o) => o.status === 'PENDING').slice(0, 6));
+const maxTop = computed(() => Math.max(1, ...(topFoods.value ?? []).map((f) => f.quantity)));
 const metrics = computed(() => [
-  { label: 'Doanh thu 30 ngày', value: formatVND(summary.value?.revenue ?? 0) },
-  { label: 'Đơn hàng', value: `${summary.value?.orderCount ?? 0}` },
-  { label: 'Giá trị đơn trung bình', value: formatVND(summary.value?.avgOrder ?? 0) },
-  { label: 'Khách đã đặt', value: `${summary.value?.customerCount ?? 0}` },
-])
-
-const approve = async (order: Order) => {
-  approving.value = order.id
-  try {
-    await adminUpdateOrderStatus(order.id, 'CONFIRMED')
-    message.success(`Đã xác nhận đơn ${orderCode(order.id)}`)
-    await Promise.all([refreshOrders(), refreshSummary()])
-  } catch {
-    message.error('Không xác nhận được đơn này')
-  } finally {
-    approving.value = null
-  }
-}
+    { label: 'Doanh thu 30 ngày', value: formatVND(summary.value?.revenue ?? 0) },
+    { label: 'Đơn hàng', value: `${summary.value?.orderCount ?? 0}` },
+    { label: 'Giá trị đơn trung bình', value: formatVND(summary.value?.avgOrder ?? 0) },
+    { label: 'Khách đã đặt', value: `${summary.value?.customerCount ?? 0}` },
+]);
+const approve = async (order) => {
+    approving.value = order.id;
+    try {
+        await adminUpdateOrderStatus(order.id, 'CONFIRMED');
+        message.success(`Đã xác nhận đơn ${orderCode(order.id)}`);
+        await Promise.all([refreshOrders(), refreshSummary()]);
+    }
+    catch {
+        message.error('Không xác nhận được đơn này');
+    }
+    finally {
+        approving.value = null;
+    }
+};
 </script>
 
 <template>

@@ -1,67 +1,64 @@
-<script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-import { NButton, NForm, NFormItem, NInput, NIcon } from 'naive-ui'
-import { EyeOffOutline, EyeOutline } from '@vicons/ionicons5'
-import { register } from '@/user/auth/api'
-import { apiErrorMessage } from '@/shared/utils/api-error'
-import { PHONE_PATTERN } from '@/shared/utils/validators'
-import { message } from '@/shared/api/message'
-import AuthShell from '@/user/auth/components/AuthShell.vue'
-import type { FormItemRule } from 'naive-ui'
-
-const router = useRouter()
-const loading = ref(false)
-const showPassword = ref(false)
-
-const form = reactive({ fullName: '', email: '', phone: '', address: '', password: '', confirm: '' })
-const formRef = ref<InstanceType<typeof NForm> | null>(null)
-
-const fullNameRules: FormItemRule[] = [{ required: true, message: 'Vui lòng nhập họ tên', trigger: ['blur', 'input'] }]
-const emailRules: FormItemRule[] = [
-  { required: true, message: 'Vui lòng nhập email', trigger: ['blur', 'input'] },
-  { type: 'email', message: 'Email không hợp lệ', trigger: ['blur', 'input'] },
-]
-const phoneRules: FormItemRule[] = [
-  { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
-]
-const passwordRules: FormItemRule[] = [
-  { required: true, message: 'Vui lòng nhập mật khẩu', trigger: ['blur', 'input'] },
-  { min: 8, message: 'Mật khẩu phải có ít nhất 8 ký tự', trigger: ['input'] },
-]
-const confirmRules: FormItemRule[] = [
-  { required: true, message: 'Vui lòng nhập lại mật khẩu', trigger: ['blur', 'input'] },
-  {
-    validator: (_rule, value: string) =>
-      !value || value === form.password ? true : new Error('Mật khẩu không khớp'),
-    trigger: ['input', 'blur'],
-  },
-]
-
+<script setup>
+import { reactive, ref } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
+import { NButton, NForm, NFormItem, NInput, NIcon } from 'naive-ui';
+import { EyeOffOutline, EyeOutline } from '@vicons/ionicons5';
+import { register } from '@/user/auth/api';
+import { apiErrorMessage } from '@/shared/utils/api-error';
+import { PHONE_PATTERN } from '@/shared/utils/validators';
+import { message } from '@/shared/api/message';
+import AuthShell from '@/user/auth/components/AuthShell.vue';
+const router = useRouter();
+const loading = ref(false);
+const showPassword = ref(false);
+const form = reactive({ fullName: '', email: '', phone: '', address: '', password: '', confirm: '' });
+const formRef = ref(null);
+const fullNameRules = [{ required: true, message: 'Vui lòng nhập họ tên', trigger: ['blur', 'input'] }];
+const emailRules = [
+    { required: true, message: 'Vui lòng nhập email', trigger: ['blur', 'input'] },
+    { type: 'email', message: 'Email không hợp lệ', trigger: ['blur', 'input'] },
+];
+const phoneRules = [
+    { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
+];
+const passwordRules = [
+    { required: true, message: 'Vui lòng nhập mật khẩu', trigger: ['blur', 'input'] },
+    { min: 8, message: 'Mật khẩu phải có ít nhất 8 ký tự', trigger: ['input'] },
+];
+const confirmRules = [
+    { required: true, message: 'Vui lòng nhập lại mật khẩu', trigger: ['blur', 'input'] },
+    {
+        validator: (_rule, value) => !value || value === form.password ? true : new Error('Mật khẩu không khớp'),
+        trigger: ['input', 'blur'],
+    },
+];
 const onSubmit = async () => {
-  try {
-    await formRef.value?.validate()
-  } catch {
-    message.error('Vui lòng nhập đầy đủ thông tin')
-    return
-  }
-  try {
-    loading.value = true
-    await register({
-      fullName: form.fullName,
-      email: form.email,
-      phone: form.phone || undefined,
-      address: form.address || undefined,
-      password: form.password,
-    })
-    message.success('Đăng ký thành công! Vui lòng đăng nhập.')
-    router.push('/login')
-  } catch (error) {
-    message.error(apiErrorMessage(error) ?? 'Đăng ký không thành công')
-  } finally {
-    loading.value = false
-  }
-}
+    try {
+        await formRef.value?.validate();
+    }
+    catch {
+        message.error('Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    try {
+        loading.value = true;
+        await register({
+            fullName: form.fullName,
+            email: form.email,
+            phone: form.phone || undefined,
+            address: form.address || undefined,
+            password: form.password,
+        });
+        message.success('Đăng ký thành công! Vui lòng đăng nhập.');
+        router.push('/login');
+    }
+    catch (error) {
+        message.error(apiErrorMessage(error) ?? 'Đăng ký không thành công');
+    }
+    finally {
+        loading.value = false;
+    }
+};
 </script>
 
 <template>

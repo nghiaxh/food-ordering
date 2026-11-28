@@ -1,66 +1,47 @@
-<script setup lang="ts">
-import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { NButton, NIcon } from 'naive-ui'
-import { AlertCircleOutline, ChatboxOutline, Checkmark } from '@vicons/ionicons5'
-import type { AuthUser, Review } from '@/shared/types'
-import type { AsyncActionResult } from '@/composables/useAsyncAction'
-import { formatRelativeTime } from '@/shared/utils/format'
-import { RATING_LABELS, reviewStats, reviewerInitials } from '@/shared/utils/reviews'
-import RatingStars from '@/user/review/components/RatingStars.vue'
-import SectionHeader from '@/components/SectionHeader.vue'
-
-interface Props {
-  foodId: number
-  reviews?: Review[]
-  loading?: boolean
-  error?: unknown
-  user: AuthUser | null
-  submitting?: boolean
-  onRefresh: () => void
-  onSubmit: (payload: { foodId: number; rating: number; comment?: string }) => Promise<AsyncActionResult<Review>>
-  onUpdate: (id: number, payload: { rating: number; comment?: string }) => Promise<AsyncActionResult<Review>>
-  onDelete: (id: number) => Promise<AsyncActionResult<unknown>>
-}
-const props = withDefaults(defineProps<Props>(), { reviews: () => [], loading: false, submitting: false })
-
-const rating = ref(0)
-const comment = ref('')
-const editingId = ref<number | null>(null)
-const deletingId = ref<number | null>(null)
-
-const stats = computed(() => reviewStats(props.reviews))
-const canSubmit = computed(() => rating.value > 0 && !props.submitting)
-
+<script setup>
+import { computed, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import { NButton, NIcon } from 'naive-ui';
+import { AlertCircleOutline, ChatboxOutline, Checkmark } from '@vicons/ionicons5';
+import { formatRelativeTime } from '@/shared/utils/format';
+import { RATING_LABELS, reviewStats, reviewerInitials } from '@/shared/utils/reviews';
+import RatingStars from '@/user/review/components/RatingStars.vue';
+import SectionHeader from '@/components/SectionHeader.vue';
+const props = defineProps({ "foodId": { type: Number, required: true }, "reviews": { type: Array, default: () => [] }, "loading": { type: Boolean, default: false }, "error": { type: null, required: false }, "user": { type: null, required: true }, "submitting": { type: Boolean, default: false }, "onRefresh": { type: Function, required: true }, "onSubmit": { type: Function, required: true }, "onUpdate": { type: Function, required: true }, "onDelete": { type: Function, required: true } });
+const rating = ref(0);
+const comment = ref('');
+const editingId = ref(null);
+const deletingId = ref(null);
+const stats = computed(() => reviewStats(props.reviews));
+const canSubmit = computed(() => rating.value > 0 && !props.submitting);
 const resetForm = () => {
-  rating.value = 0
-  comment.value = ''
-  editingId.value = null
-}
-
-const startEdit = (review: Review) => {
-  editingId.value = review.id
-  rating.value = review.rating
-  comment.value = review.comment ?? ''
-}
-
+    rating.value = 0;
+    comment.value = '';
+    editingId.value = null;
+};
+const startEdit = (review) => {
+    editingId.value = review.id;
+    rating.value = review.rating;
+    comment.value = review.comment ?? '';
+};
 const submit = async () => {
-  if (!canSubmit.value) return
-  const text = comment.value.trim()
-  const res =
-    editingId.value === null
-      ? await props.onSubmit({ foodId: props.foodId, rating: rating.value, comment: text || undefined })
-      : await props.onUpdate(editingId.value, { rating: rating.value, comment: text || undefined })
-  if (res.ok) resetForm()
-}
-
-const remove = async (review: Review) => {
-  deletingId.value = review.id
-  const res = await props.onDelete(review.id)
-  deletingId.value = null
-  // Dang sua chinh danh gia vua xoa thi dong luon bieu mau.
-  if (res.ok && editingId.value === review.id) resetForm()
-}
+    if (!canSubmit.value)
+        return;
+    const text = comment.value.trim();
+    const res = editingId.value === null
+        ? await props.onSubmit({ foodId: props.foodId, rating: rating.value, comment: text || undefined })
+        : await props.onUpdate(editingId.value, { rating: rating.value, comment: text || undefined });
+    if (res.ok)
+        resetForm();
+};
+const remove = async (review) => {
+    deletingId.value = review.id;
+    const res = await props.onDelete(review.id);
+    deletingId.value = null;
+    // Dang sua chinh danh gia vua xoa thi dong luon bieu mau.
+    if (res.ok && editingId.value === review.id)
+        resetForm();
+};
 </script>
 
 <template>
@@ -90,7 +71,7 @@ const remove = async (review: Review) => {
       <div v-if="props.user" class="mt-4 rounded-2xl border border-stone-200/70 bg-white p-4 sm:p-5">
         <p v-if="editingId !== null" class="mb-3 text-xs font-medium text-orange-700">Đang sửa đánh giá của bạn</p>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <RatingStars :value="rating" :on-change="(value: number) => (rating = value)" :size="20" />
+          <RatingStars :value="rating" :on-change="(value) => (rating = value)" :size="20" />
           <span class="text-sm font-medium text-orange-700">{{ rating > 0 ? RATING_LABELS[rating] : 'Chọn số sao' }}</span>
           <span class="ml-auto shrink-0 text-xs tabular-nums text-stone-400">{{ comment.length }}/500</span>
         </div>

@@ -1,80 +1,60 @@
-<script setup lang="ts">
-import { computed, h } from 'vue'
-import { NCard, NConfigProvider, NDrawer, NButton, NIcon, NSkeleton, NTag, NCheckbox } from 'naive-ui'
-import type { GlobalThemeOverrides } from 'naive-ui'
-import { CartOutline, CloseOutline } from '@vicons/ionicons5'
-import { RouterLink, useRouter } from 'vue-router'
-import useCartQuote from '@/composables/useCartQuote'
-import { useCartStore } from '@/user/cart/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import { formatVND } from '@/shared/utils/format'
-import { USER_THEME_OVERRIDES } from '@/shared/theme'
-import type { CartItem, Food } from '@/shared/types'
-import { discountText } from '@/shared/utils/food-tags'
-import { message } from '@/shared/api/message'
-import QuantityStepper from '@/components/QuantityStepper.vue'
-
-const cartTheme: GlobalThemeOverrides = {
-  ...USER_THEME_OVERRIDES,
-  Drawer: {
-    bodyPadding: '0',
-    headerPadding: '12px 16px',
-  },
-}
-
+<script setup>
+import { computed, h } from 'vue';
+import { NCard, NConfigProvider, NDrawer, NButton, NIcon, NSkeleton, NTag, NCheckbox } from 'naive-ui';
+import { CartOutline, CloseOutline } from '@vicons/ionicons5';
+import { RouterLink, useRouter } from 'vue-router';
+import useCartQuote from '@/composables/useCartQuote';
+import { useCartStore } from '@/user/cart/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { formatVND } from '@/shared/utils/format';
+import { USER_THEME_OVERRIDES } from '@/shared/theme';
+import { discountText } from '@/shared/utils/food-tags';
+import { message } from '@/shared/api/message';
+import QuantityStepper from '@/components/QuantityStepper.vue';
+const cartTheme = {
+    ...USER_THEME_OVERRIDES,
+    Drawer: {
+        bodyPadding: '0',
+        headerPadding: '12px 16px',
+    },
+};
 /** Naive chi nhan mau qua prop, dung dung bac orange cua Tailwind. */
-const COUNT_TAG_COLOR = { color: '#fff7ed', textColor: '#c2410c' }
-
-const ui = useUiStore()
-const router = useRouter()
-const cart = useCartStore()
-const show = computed(() => ui.activeDrawer === 'cart')
-const onClose = () => ui.closeDrawer()
-
-const { quote, quoteLoading, quoteError, quoteStale, retry } = useCartQuote(() => cart.selectedItems)
-
+const COUNT_TAG_COLOR = { color: '#fff7ed', textColor: '#c2410c' };
+const ui = useUiStore();
+const router = useRouter();
+const cart = useCartStore();
+const show = computed(() => ui.activeDrawer === 'cart');
+const onClose = () => ui.closeDrawer();
+const { quote, quoteLoading, quoteError, quoteStale, retry } = useCartQuote(() => cart.selectedItems);
 // Tra cuu dong bao gia mot lan thay vi find lap lai trong template.
-const quoteLines = computed(
-  () => new Map((quote.value?.lines ?? []).map((line) => [line.foodId, line])),
-)
-const lineOf = (foodId: number) => quoteLines.value.get(foodId) ?? null
-const lineDiscountOf = (foodId: number) => lineOf(foodId)?.lineDiscount ?? 0
-const unitPriceOf = (item: CartItem) => {
-  const line = item.food ? lineOf(item.food.id) : null
-  return line ? line.lineTotal / line.quantity : (item.food?.discountedPrice ?? item.food?.price ?? 0)
-}
-const lineTotalOf = (item: CartItem) => {
-  const line = item.food ? lineOf(item.food.id) : null
-  return line?.lineTotal ?? (item.food?.discountedPrice ?? item.food?.price ?? 0) * item.quantity
-}
-
+const quoteLines = computed(() => new Map((quote.value?.lines ?? []).map((line) => [line.foodId, line])));
+const lineOf = (foodId) => quoteLines.value.get(foodId) ?? null;
+const lineDiscountOf = (foodId) => lineOf(foodId)?.lineDiscount ?? 0;
+const unitPriceOf = (item) => {
+    const line = item.food ? lineOf(item.food.id) : null;
+    return line ? line.lineTotal / line.quantity : (item.food?.discountedPrice ?? item.food?.price ?? 0);
+};
+const lineTotalOf = (item) => {
+    const line = item.food ? lineOf(item.food.id) : null;
+    return line?.lineTotal ?? (item.food?.discountedPrice ?? item.food?.price ?? 0) * item.quantity;
+};
 /**
  * Xoa thang khong hoi lai, nhung de duong lui trong 5 giay: khach bam nham van lay lai
  * duoc dung mon va dung so phan. naive-ui message khong co action prop nhung content
  * nhan render function nen dung nut Hoan tac truc tiep trong thong bao.
  */
-const removeLine = (food: Food, quantity: number) => {
-  void cart.remove(food.id)
-  message.success(
-    () =>
-      h('span', { class: 'flex items-center gap-3' }, [
+const removeLine = (food, quantity) => {
+    void cart.remove(food.id);
+    message.success(() => h('span', { class: 'flex items-center gap-3' }, [
         h('span', { class: 'min-w-0 truncate' }, `Đã xóa ${food.name}`),
-        h(
-          'button',
-          {
+        h('button', {
             type: 'button',
-            class:
-              'shrink-0 cursor-pointer border-0 bg-transparent p-0 font-semibold text-orange-600 underline underline-offset-2 hover:text-orange-800',
+            class: 'shrink-0 cursor-pointer border-0 bg-transparent p-0 font-semibold text-orange-600 underline underline-offset-2 hover:text-orange-800',
             onClick: () => void cart.add(food, quantity),
-          },
-          'Hoàn tác',
-        ),
-      ]),
-    { duration: 5000 },
-  )
-}
-
-const discountTotal = computed(() => quote.value?.discountTotal ?? 0)
+        }, 'Hoàn tác'),
+    ]), { duration: 5000 });
+};
+const discountTotal = computed(() => quote.value?.discountTotal ?? 0);
 </script>
 
 <template>
@@ -85,7 +65,7 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0)
       :width="'min(420px, 100vw)'"
       :mask-closable="true"
       :auto-focus="false"
-      @update:show="(v: boolean) => !v && onClose()"
+      @update:show="(v) => !v && onClose()"
     >
       <template #header>
         <span class="flex items-center gap-2">
@@ -132,7 +112,7 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0)
                 :checked="cart.isSelected(item.food.id)"
                 class="mt-1 shrink-0 self-start"
                 :aria-label="`Chọn ${item.food.name} để đặt`"
-                @update:checked="cart.toggleSelect(item.food!.id)"
+                @update:checked="cart.toggleSelect(item.food.id)"
               />
               <RouterLink v-if="item.food" :to="`/foods/${item.food.id}`" class="shrink-0 self-start" @click="onClose">
                 <img :src="item.food.imageUrl ?? ''" :alt="item.food.name" loading="lazy" class="h-14 w-14 rounded-lg object-cover" />
@@ -170,7 +150,7 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0)
                       size="sm"
                       :disabled="!item.food.available"
                       :label="`Số lượng ${item.food.name}`"
-                      @update:value="(value: number) => cart.setQuantity(item.food!.id, value)"
+                      @update:value="(value) => cart.setQuantity(item.food.id, value)"
                     />
                     <NButton
                       text

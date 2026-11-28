@@ -1,33 +1,17 @@
-<script setup lang="ts">
-import { RemoveOutline, Add } from '@vicons/ionicons5'
-import { NIcon } from 'naive-ui'
-
-interface Props {
-  value: number
-  min?: number
-  max?: number
-  disabled?: boolean
-  size?: 'sm' | 'md'
-  label?: string
-}
-const props = withDefaults(defineProps<Props>(), {
-  min: 1,
-  max: 99,
-  disabled: false,
-  size: 'md',
-  label: 'Số lượng',
-})
-const emit = defineEmits<{ 'update:value': [value: number] }>()
-
+<script setup>
+import { RemoveOutline, Add } from '@vicons/ionicons5';
+import { NIcon } from 'naive-ui';
+const props = defineProps({ "value": { type: Number, required: true }, "min": { type: Number, default: 1 }, "max": { type: Number, default: 99 }, "disabled": { type: Boolean, default: false }, "size": { type: null, default: 'md' }, "label": { type: String, default: 'Số lượng' } });
+const emit = defineEmits(["update:value"]);
 // Bo chon so luong dung chung cho gio, checkout va trang chi tiet mon. Khong dung
 // NInputNumber vi o nhap so moi nguoi dung go so am hoac so qua lon.
-const box = () => (props.size === 'sm' ? 'h-9 w-9' : 'h-11 w-11')
-const text = () => (props.size === 'sm' ? 'w-8 text-sm' : 'w-10 text-base')
-const iconSize = () => (props.size === 'sm' ? 10 : 12)
-const step = (delta: number) => {
-  const next = Math.min(props.max, Math.max(props.min, props.value + delta))
-  emit('update:value', next)
-}
+const box = () => (props.size === 'sm' ? 'h-9 w-9' : 'h-11 w-11');
+const text = () => (props.size === 'sm' ? 'w-8 text-sm' : 'w-10 text-base');
+const iconSize = () => (props.size === 'sm' ? 10 : 12);
+const step = (delta) => {
+    const next = Math.min(props.max, Math.max(props.min, props.value + delta));
+    emit('update:value', next);
+};
 </script>
 
 <template>

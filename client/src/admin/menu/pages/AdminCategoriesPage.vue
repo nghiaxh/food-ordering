@@ -1,105 +1,93 @@
-<script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
-import { NButton, NInput, NForm, NFormItem, NIcon, NTooltip } from 'naive-ui'
-import {
-  SearchOutline,
-  TrashOutline,
-} from '@vicons/ionicons5'
-import { adminDeleteCategory, adminSaveCategory } from '@/admin/menu/api'
-import { getCategories, getFoods } from '@/user/menu/api'
-import useAsyncData from '@/composables/useAsyncData'
-import useAsyncAction from '@/composables/useAsyncAction'
-import type { Category } from '@/shared/types'
-import { slugify } from '@/shared/utils/slug'
-import { confirmRemove, runAndMessage } from '@/admin/components/shared'
-import PageHeader from '@/admin/components/PageHeader.vue'
-import PageCard from '@/admin/components/PageCard.vue'
-import EmptyState from '@/admin/components/EmptyState.vue'
-import ImageField from '@/admin/components/ImageField.vue'
-import FormModal from '@/components/FormModal.vue'
-import { message } from '@/shared/api/message'
-
-const modal = ref(false)
-const editing = ref<Category | null>(null)
-const busyId = ref<number | null>(null)
-const search = ref('')
-
-const form = reactive({ name: '', description: '', imageUrl: '' })
-const formRef = ref<InstanceType<typeof NForm> | null>(null)
-
-const { data, loading, refresh } = useAsyncData((signal) => getCategories(signal), () => [])
-const { data: foods } = useAsyncData((signal) => getFoods(undefined, signal), () => [])
-const { run: saveCategory, pending: saving } = useAsyncAction(
-  (payload: { id: number | null; name: string; slug: string; imageUrl: string; description: string }) =>
-    adminSaveCategory(payload.id, payload),
-)
-const { run: deleteCategory } = useAsyncAction((id: number) => adminDeleteCategory(id))
-
+<script setup>
+import { computed, reactive, ref } from 'vue';
+import { NButton, NInput, NForm, NFormItem, NIcon, NTooltip } from 'naive-ui';
+import { SearchOutline, TrashOutline, } from '@vicons/ionicons5';
+import { adminDeleteCategory, adminSaveCategory } from '@/admin/menu/api';
+import { getCategories, getFoods } from '@/user/menu/api';
+import useAsyncData from '@/composables/useAsyncData';
+import useAsyncAction from '@/composables/useAsyncAction';
+import { slugify } from '@/shared/utils/slug';
+import { confirmRemove, runAndMessage } from '@/admin/components/shared';
+import PageHeader from '@/admin/components/PageHeader.vue';
+import PageCard from '@/admin/components/PageCard.vue';
+import EmptyState from '@/admin/components/EmptyState.vue';
+import ImageField from '@/admin/components/ImageField.vue';
+import FormModal from '@/components/FormModal.vue';
+import { message } from '@/shared/api/message';
+const modal = ref(false);
+const editing = ref(null);
+const busyId = ref(null);
+const search = ref('');
+const form = reactive({ name: '', description: '', imageUrl: '' });
+const formRef = ref(null);
+const { data, loading, refresh } = useAsyncData((signal) => getCategories(signal), () => []);
+const { data: foods } = useAsyncData((signal) => getFoods(undefined, signal), () => []);
+const { run: saveCategory, pending: saving } = useAsyncAction((payload) => adminSaveCategory(payload.id, payload));
+const { run: deleteCategory } = useAsyncAction((id) => adminDeleteCategory(id));
 const counts = computed(() => {
-  const map = new Map<number, number>()
-  for (const f of foods.value ?? []) {
-    if (f.category) map.set(f.category.id, (map.get(f.category.id) ?? 0) + 1)
-  }
-  return map
-})
+    const map = new Map();
+    for (const f of foods.value ?? []) {
+        if (f.category)
+            map.set(f.category.id, (map.get(f.category.id) ?? 0) + 1);
+    }
+    return map;
+});
 const rows = computed(() => {
-  const kw = search.value.trim().toLowerCase()
-  const list = !kw
-    ? (data.value ?? [])
-    : (data.value ?? []).filter((c) => c.name.toLowerCase().includes(kw))
-  return [...list].sort((a, b) => b.id - a.id)
-})
-
+    const kw = search.value.trim().toLowerCase();
+    const list = !kw
+        ? (data.value ?? [])
+        : (data.value ?? []).filter((c) => c.name.toLowerCase().includes(kw));
+    return [...list].sort((a, b) => b.id - a.id);
+});
 const openCreate = () => {
-  editing.value = null
-  Object.assign(form, { name: '', description: '', imageUrl: '' })
-  modal.value = true
-}
-const openEdit = (c: Category) => {
-  editing.value = c
-  Object.assign(form, { name: c.name, description: c.description ?? '', imageUrl: c.imageUrl ?? '' })
-  modal.value = true
-}
-
+    editing.value = null;
+    Object.assign(form, { name: '', description: '', imageUrl: '' });
+    modal.value = true;
+};
+const openEdit = (c) => {
+    editing.value = c;
+    Object.assign(form, { name: c.name, description: c.description ?? '', imageUrl: c.imageUrl ?? '' });
+    modal.value = true;
+};
 const submit = async () => {
-  try {
-    await formRef.value?.validate()
-  } catch {
-    return
-  }
-  const trimmed = form.name.trim()
-  if (!trimmed) {
-    message.warning('Nhập tên danh mục')
-    return
-  }
-  const res = await saveCategory({
-    id: editing.value?.id ?? null,
-    name: trimmed,
-    slug: editing.value?.slug?.trim() ? editing.value.slug : slugify(trimmed),
-    imageUrl: form.imageUrl.trim() || editing.value?.imageUrl || '',
-    description: form.description.trim() ?? '',
-  })
-  await runAndMessage(res, {
-    success: 'Đã lưu danh mục',
-    fallback: 'Lưu thất bại',
-    onSuccess: () => {
-      modal.value = false
-      editing.value = null
-      void refresh()
-    },
-  })
-}
-
-const remove = async (id: number) => {
-  busyId.value = id
-  const res = await deleteCategory(id)
-  busyId.value = null
-  await runAndMessage(res, {
-    success: 'Đã xóa',
-    fallback: 'Xóa thất bại',
-    onSuccess: () => void refresh(),
-  })
-}
+    try {
+        await formRef.value?.validate();
+    }
+    catch {
+        return;
+    }
+    const trimmed = form.name.trim();
+    if (!trimmed) {
+        message.warning('Nhập tên danh mục');
+        return;
+    }
+    const res = await saveCategory({
+        id: editing.value?.id ?? null,
+        name: trimmed,
+        slug: editing.value?.slug?.trim() ? editing.value.slug : slugify(trimmed),
+        imageUrl: form.imageUrl.trim() || editing.value?.imageUrl || '',
+        description: form.description.trim() ?? '',
+    });
+    await runAndMessage(res, {
+        success: 'Đã lưu danh mục',
+        fallback: 'Lưu thất bại',
+        onSuccess: () => {
+            modal.value = false;
+            editing.value = null;
+            void refresh();
+        },
+    });
+};
+const remove = async (id) => {
+    busyId.value = id;
+    const res = await deleteCategory(id);
+    busyId.value = null;
+    await runAndMessage(res, {
+        success: 'Đã xóa',
+        fallback: 'Xóa thất bại',
+        onSuccess: () => void refresh(),
+    });
+};
 </script>
 
 <template>

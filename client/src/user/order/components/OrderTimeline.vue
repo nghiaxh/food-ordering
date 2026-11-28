@@ -1,18 +1,14 @@
-<script setup lang="ts">
-import { computed } from 'vue'
-import { NIcon } from 'naive-ui'
-import { CloseOutline, Checkmark } from '@vicons/ionicons5'
-import type { OrderStatus } from '@/shared/types'
-import { ORDER_FLOW, ORDER_STATUS_LABEL } from '@/shared/utils/orders'
-
-const props = defineProps<{ status: OrderStatus }>()
-const isCompleted = computed(() => props.status === 'COMPLETED')
-const current = computed(() => ORDER_FLOW.indexOf(props.status))
-const progress = computed(() =>
-  isCompleted.value ? 100 : (current.value / Math.max(1, ORDER_FLOW.length - 1)) * 100,
-)
-const isDone = (index: number) => index < current.value || isCompleted.value
-const isActive = (index: number) => index === current.value && !isCompleted.value
+<script setup>
+import { computed } from 'vue';
+import { NIcon } from 'naive-ui';
+import { CloseOutline, Checkmark } from '@vicons/ionicons5';
+import { ORDER_FLOW, ORDER_STATUS_LABEL } from '@/shared/utils/orders';
+const props = defineProps({ "status": { type: null, required: true } });
+const isCompleted = computed(() => props.status === 'COMPLETED');
+const current = computed(() => ORDER_FLOW.indexOf(props.status));
+const progress = computed(() => isCompleted.value ? 100 : (current.value / Math.max(1, ORDER_FLOW.length - 1)) * 100);
+const isDone = (index) => index < current.value || isCompleted.value;
+const isActive = (index) => index === current.value && !isCompleted.value;
 </script>
 
 <template>

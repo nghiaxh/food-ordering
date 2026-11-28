@@ -1,7 +1,6 @@
-<script setup lang="ts">
-import { STATUS_TONE_CLASS, type StatusTone } from '@/admin/components/shared'
-
-withDefaults(defineProps<{ tone: StatusTone; label: string; muted?: boolean }>(), { muted: false })
+<script setup>
+import { STATUS_TONE_CLASS } from '@/admin/components/shared';
+defineProps({ "tone": { type: null, required: true }, "label": { type: String, required: true }, "muted": { type: Boolean, default: false } });
 </script>
 
 <template>

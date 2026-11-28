@@ -1,26 +1,22 @@
-<script setup lang="ts">
-import { RouterView } from 'vue-router'
-import { watch } from 'vue'
-import HeaderGlobal from '@/components/HeaderGlobal.vue'
-import CartDrawer from '@/user/cart/components/CartDrawer.vue'
-import NotificationsDrawer from '@/user/notification/components/NotificationsDrawer.vue'
-import ChatbotWidget from '@/user/chatbot/components/ChatbotWidget.vue'
-import { useAuthStore } from '@/user/auth/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-
-const auth = useAuthStore()
-const ui = useUiStore()
-
+<script setup>
+import { RouterView } from 'vue-router';
+import { watch } from 'vue';
+import HeaderGlobal from '@/components/HeaderGlobal.vue';
+import CartDrawer from '@/user/cart/components/CartDrawer.vue';
+import NotificationsDrawer from '@/user/notification/components/NotificationsDrawer.vue';
+import ChatbotWidget from '@/user/chatbot/components/ChatbotWidget.vue';
+import { useAuthStore } from '@/user/auth/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+const auth = useAuthStore();
+const ui = useUiStore();
 // Co openCart mo drawer gio sau khi dang nhap, roi xoa co de khong mo nham lan sau.
-watch(
-  () => auth.user,
-  (user) => {
-    const state = history.state as { openCart?: boolean } | null
-    if (user && state?.openCart) ui.openDrawer('cart')
-    if (state?.openCart) history.replaceState({ ...history.state, openCart: undefined }, '')
-  },
-  { immediate: true },
-)
+watch(() => auth.user, (user) => {
+    const state = history.state;
+    if (user && state?.openCart)
+        ui.openDrawer('cart');
+    if (state?.openCart)
+        history.replaceState({ ...history.state, openCart: undefined }, '');
+}, { immediate: true });
 </script>
 
 <template>

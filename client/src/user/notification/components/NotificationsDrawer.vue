@@ -1,32 +1,30 @@
-<script setup lang="ts">
-import { computed, watch } from 'vue'
-import { NButton, NDrawer, NDrawerContent, NEmpty, NIcon, NSkeleton } from 'naive-ui'
-import { CloseOutline } from '@vicons/ionicons5'
-import { useRouter } from 'vue-router'
-import { useNotificationStore } from '@/user/notification/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import { formatRelativeTime } from '@/shared/utils/format'
-import type { NotificationItem } from '@/shared/types'
-
-const router = useRouter()
-const ui = useUiStore()
-const notifications = useNotificationStore()
-const show = computed(() => ui.activeDrawer === 'notifications')
-
+<script setup>
+import { computed, watch } from 'vue';
+import { NButton, NDrawer, NDrawerContent, NEmpty, NIcon, NSkeleton } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
+import { useRouter } from 'vue-router';
+import { useNotificationStore } from '@/user/notification/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { formatRelativeTime } from '@/shared/utils/format';
+const router = useRouter();
+const ui = useUiStore();
+const notifications = useNotificationStore();
+const show = computed(() => ui.activeDrawer === 'notifications');
 watch(show, (open) => {
-  if (open) void notifications.load()
-})
-
-const onItemClick = async (item: NotificationItem) => {
-  const orderId = await notifications.open(item)
-  ui.closeDrawer()
-  if (orderId !== null) router.push(`/orders?orderId=${orderId}`)
-}
+    if (open)
+        void notifications.load();
+});
+const onItemClick = async (item) => {
+    const orderId = await notifications.open(item);
+    ui.closeDrawer();
+    if (orderId !== null)
+        router.push(`/orders?orderId=${orderId}`);
+};
 </script>
 
 <template>
   <!-- NDrawer khong render slot footer; phai dat trong NDrawerContent de co nut hanh dong. -->
-  <NDrawer :show="show" placement="right" :width="'min(420px, 100vw)'" :mask-closable="true" :auto-focus="false" @update:show="(v: boolean) => !v && ui.closeDrawer()">
+  <NDrawer :show="show" placement="right" :width="'min(420px, 100vw)'" :mask-closable="true" :auto-focus="false" @update:show="(v) => !v && ui.closeDrawer()">
     <NDrawerContent body-content-class="p-0">
       <template #default>
         <div v-if="notifications.loading && notifications.items.length === 0" class="p-5">

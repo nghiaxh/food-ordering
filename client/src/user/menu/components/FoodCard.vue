@@ -1,36 +1,29 @@
-<script setup lang="ts">
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-
-import type { Food } from '@/shared/types'
-
-import { formatVND } from '@/shared/utils/format'
-import { foodChips, discountText } from '@/shared/utils/food-tags'
-
-const MAX_CHIPS = 2
-const MENU_SCROLL_KEY = 'menu-scroll'
-
-const props = withDefaults(defineProps<{ food: Food; class?: string }>(), { class: '' })
-
-const route = useRoute()
-const router = useRouter()
-const unit = () => props.food.discountedPrice ?? props.food.price
-
+<script setup>
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { formatVND } from '@/shared/utils/format';
+import { foodChips, discountText } from '@/shared/utils/food-tags';
+const MAX_CHIPS = 2;
+const MENU_SCROLL_KEY = 'menu-scroll';
+const props = defineProps({ "food": { type: null, required: true }, "class": { type: String, default: '' } });
+const route = useRoute();
+const router = useRouter();
+const unit = () => props.food.discountedPrice ?? props.food.price;
 // Ca the mo trang chi tiet; luu vi tri cuon cua bang mon de khoi phuc khi quay lai.
 const saveScroll = () => {
-  const scroller = document.querySelector<HTMLElement>('.kiosk-scroll')
-  if (scroller) sessionStorage.setItem(MENU_SCROLL_KEY, String(scroller.scrollTop))
-}
+    const scroller = document.querySelector('.kiosk-scroll');
+    if (scroller)
+        sessionStorage.setItem(MENU_SCROLL_KEY, String(scroller.scrollTop));
+};
 const openDetail = () => {
-  saveScroll()
-  router.push({ path: `/foods/${props.food.id}`, state: { from: `${route.fullPath}` } })
-}
-
-const onCardClick = (event: MouseEvent) => {
-  // Bo qua khi cu bam roi vao lien ket hoac nut ben trong the.
-  if ((event.target as HTMLElement).closest('a, button')) return
-  openDetail()
-}
-
+    saveScroll();
+    router.push({ path: `/foods/${props.food.id}`, state: { from: `${route.fullPath}` } });
+};
+const onCardClick = (event) => {
+    // Bo qua khi cu bam roi vao lien ket hoac nut ben trong the.
+    if (event.target.closest('a, button'))
+        return;
+    openDetail();
+};
 </script>
 
 <template>

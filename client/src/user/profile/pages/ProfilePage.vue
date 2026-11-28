@@ -1,101 +1,99 @@
-<script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { NAvatar, NButton, NForm, NFormItem, NInput, NSkeleton, NTag } from 'naive-ui'
-import { changePassword, getMe, updateMe } from '@/user/auth/api'
-import useAsyncData from '@/composables/useAsyncData'
-import { useAuthStore } from '@/user/auth/store'
-import { PHONE_PATTERN } from '@/shared/utils/validators'
-import { message } from '@/shared/api/message'
-import FormModal from '@/components/FormModal.vue'
-import type { FormItemRule } from 'naive-ui'
-
-const auth = useAuthStore()
+<script setup>
+import { computed, reactive, ref, watch } from 'vue';
+import { NAvatar, NButton, NForm, NFormItem, NInput, NSkeleton, NTag } from 'naive-ui';
+import { changePassword, getMe, updateMe } from '@/user/auth/api';
+import useAsyncData from '@/composables/useAsyncData';
+import { useAuthStore } from '@/user/auth/store';
+import { PHONE_PATTERN } from '@/shared/utils/validators';
+import { message } from '@/shared/api/message';
+import FormModal from '@/components/FormModal.vue';
+const auth = useAuthStore();
 // Doc qua computed de the ho so cap nhat ngay khi auth store doi sau khi luu.
-const user = computed(() => auth.user)
-const saving = ref(false)
-const changing = ref(false)
-const passwordModal = ref(false)
-
-const form = reactive({ fullName: user.value?.fullName ?? '', phone: '', address: '' })
-const passwordForm = reactive({ currentPassword: '', newPassword: '', confirm: '' })
-const formRef = ref<InstanceType<typeof NForm> | null>(null)
-const passwordFormRef = ref<InstanceType<typeof NForm> | null>(null)
-
-const { data: me, loading, error } = useAsyncData((signal) => getMe(signal), () => [])
+const user = computed(() => auth.user);
+const saving = ref(false);
+const changing = ref(false);
+const passwordModal = ref(false);
+const form = reactive({ fullName: user.value?.fullName ?? '', phone: '', address: '' });
+const passwordForm = reactive({ currentPassword: '', newPassword: '', confirm: '' });
+const formRef = ref(null);
+const passwordFormRef = ref(null);
+const { data: me, loading, error } = useAsyncData((signal) => getMe(signal), () => []);
 watch(error, (e) => {
-  if (e) message.error('Không tải được hồ sơ')
-})
+    if (e)
+        message.error('Không tải được hồ sơ');
+});
 watch(me, (m) => {
-  if (m) {
-    form.fullName = m.fullName
-    form.phone = m.phone
-    form.address = m.address
-  }
-})
-
-const phoneRules: FormItemRule[] = [
-  { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
-]
-const passwordRules: FormItemRule[] = [
-  { required: true, message: 'Nhập mật khẩu mới', trigger: ['blur', 'input'] },
-  { min: 8, message: 'Mật khẩu phải có ít nhất 8 ký tự', trigger: ['input'] },
-]
-const confirmRules: FormItemRule[] = [
-  { required: true, message: 'Nhập lại mật khẩu mới', trigger: ['blur', 'input'] },
-  {
-    validator: (_rule, value: string) => (!value || value === passwordForm.newPassword ? true : new Error('Mật khẩu không khớp')),
-    trigger: ['input', 'blur'],
-  },
-]
-
+    if (m) {
+        form.fullName = m.fullName;
+        form.phone = m.phone;
+        form.address = m.address;
+    }
+});
+const phoneRules = [
+    { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
+];
+const passwordRules = [
+    { required: true, message: 'Nhập mật khẩu mới', trigger: ['blur', 'input'] },
+    { min: 8, message: 'Mật khẩu phải có ít nhất 8 ký tự', trigger: ['input'] },
+];
+const confirmRules = [
+    { required: true, message: 'Nhập lại mật khẩu mới', trigger: ['blur', 'input'] },
+    {
+        validator: (_rule, value) => (!value || value === passwordForm.newPassword ? true : new Error('Mật khẩu không khớp')),
+        trigger: ['input', 'blur'],
+    },
+];
 const submit = async () => {
-  try {
-    await formRef.value?.validate()
-  } catch {
-    message.error('Vui lòng nhập đầy đủ thông tin')
-    return
-  }
-  try {
-    saving.value = true
-    const updated = await updateMe({ fullName: form.fullName, phone: form.phone, address: form.address })
-    // Dong bo ho ten sang header va the ho so; giu nguyen che do ghi nho dang co trong storage.
-    if (auth.user) auth.setUser({ ...auth.user, fullName: updated.fullName }, Boolean(localStorage.getItem('auth')))
-    message.success('Cập nhật hồ sơ thành công!')
-  } catch {
-    message.error('Cập nhật thất bại. Vui lòng thử lại.')
-  } finally {
-    saving.value = false
-  }
-}
-
+    try {
+        await formRef.value?.validate();
+    }
+    catch {
+        message.error('Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    try {
+        saving.value = true;
+        const updated = await updateMe({ fullName: form.fullName, phone: form.phone, address: form.address });
+        // Dong bo ho ten sang header va the ho so; giu nguyen che do ghi nho dang co trong storage.
+        if (auth.user)
+            auth.setUser({ ...auth.user, fullName: updated.fullName }, Boolean(localStorage.getItem('auth')));
+        message.success('Cập nhật hồ sơ thành công!');
+    }
+    catch {
+        message.error('Cập nhật thất bại. Vui lòng thử lại.');
+    }
+    finally {
+        saving.value = false;
+    }
+};
 const submitPassword = async () => {
-  try {
-    await passwordFormRef.value?.validate()
-  } catch {
-    message.error('Vui lòng nhập đầy đủ thông tin')
-    return
-  }
-  try {
-    changing.value = true
-    await changePassword({ currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword })
-    message.success('Đổi mật khẩu thành công!')
-    passwordForm.currentPassword = ''
-    passwordForm.newPassword = ''
-    passwordForm.confirm = ''
-    passwordModal.value = false
-  } catch {
-    message.error('Không đổi được mật khẩu. Kiểm tra lại mật khẩu hiện tại.')
-  } finally {
-    changing.value = false
-  }
-}
-
-const initial = computed(() => (user.value?.fullName ?? '?').charAt(0).toUpperCase())
-const joinedLabel = computed(() =>
-  me.value?.createdAt
+    try {
+        await passwordFormRef.value?.validate();
+    }
+    catch {
+        message.error('Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    try {
+        changing.value = true;
+        await changePassword({ currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword });
+        message.success('Đổi mật khẩu thành công!');
+        passwordForm.currentPassword = '';
+        passwordForm.newPassword = '';
+        passwordForm.confirm = '';
+        passwordModal.value = false;
+    }
+    catch {
+        message.error('Không đổi được mật khẩu. Kiểm tra lại mật khẩu hiện tại.');
+    }
+    finally {
+        changing.value = false;
+    }
+};
+const initial = computed(() => (user.value?.fullName ?? '?').charAt(0).toUpperCase());
+const joinedLabel = computed(() => me.value?.createdAt
     ? `Tham gia từ ${new Date(me.value.createdAt).toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' })}`
-    : null,
-)
+    : null);
 </script>
 
 <template>

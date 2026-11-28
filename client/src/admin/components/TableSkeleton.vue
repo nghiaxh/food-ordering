@@ -1,7 +1,6 @@
-<script setup lang="ts">
-import { NSkeleton } from 'naive-ui'
-
-withDefaults(defineProps<{ rows?: number }>(), { rows: 7 })
+<script setup>
+import { NSkeleton } from 'naive-ui';
+defineProps({ "rows": { type: Number, default: 7 } });
 </script>
 
 <template>

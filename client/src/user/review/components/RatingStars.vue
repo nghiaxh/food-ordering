@@ -1,19 +1,11 @@
-<script setup lang="ts">
-import { ref, computed } from 'vue'
-import { Star, StarOutline } from '@vicons/ionicons5'
-import { NIcon } from 'naive-ui'
-
-interface Props {
-  value: number
-  onChange?: (value: number) => void
-  size?: number
-  disabled?: boolean
-  class?: string
-}
-const props = withDefaults(defineProps<Props>(), { size: 16, disabled: false, class: '' })
-const hovered = ref(0)
-const interactive = computed(() => !!props.onChange && !props.disabled)
-const active = computed(() => (hovered.value > 0 ? hovered.value : Math.max(0, Math.min(5, props.value))))
+<script setup>
+import { ref, computed } from 'vue';
+import { Star, StarOutline } from '@vicons/ionicons5';
+import { NIcon } from 'naive-ui';
+const props = defineProps({ "value": { type: Number, required: true }, "onChange": { type: Function, required: false }, "size": { type: Number, default: 16 }, "disabled": { type: Boolean, default: false }, "class": { type: String, default: '' } });
+const hovered = ref(0);
+const interactive = computed(() => !!props.onChange && !props.disabled);
+const active = computed(() => (hovered.value > 0 ? hovered.value : Math.max(0, Math.min(5, props.value))));
 </script>
 
 <template>

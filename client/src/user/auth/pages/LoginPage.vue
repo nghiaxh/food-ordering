@@ -1,65 +1,63 @@
-<script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-import { NCheckbox, NForm, NFormItem, NInput, NButton, NIcon } from 'naive-ui'
-import { EyeOffOutline, EyeOutline } from '@vicons/ionicons5'
-import { login } from '@/user/auth/api'
-import { useAuthStore } from '@/user/auth/store'
-import { apiErrorMessage } from '@/shared/utils/api-error'
-import { message } from '@/shared/api/message'
-import AuthShell from '@/user/auth/components/AuthShell.vue'
-import type { FormItemRule } from 'naive-ui'
-
-const router = useRouter()
-const auth = useAuthStore()
-const loading = ref(false)
-const remember = ref(false)
-
-const rememberedEmail = auth.rememberedEmail()
+<script setup>
+import { reactive, ref } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
+import { NCheckbox, NForm, NFormItem, NInput, NButton, NIcon } from 'naive-ui';
+import { EyeOffOutline, EyeOutline } from '@vicons/ionicons5';
+import { login } from '@/user/auth/api';
+import { useAuthStore } from '@/user/auth/store';
+import { apiErrorMessage } from '@/shared/utils/api-error';
+import { message } from '@/shared/api/message';
+import AuthShell from '@/user/auth/components/AuthShell.vue';
+const router = useRouter();
+const auth = useAuthStore();
+const loading = ref(false);
+const remember = ref(false);
+const rememberedEmail = auth.rememberedEmail();
 // Da nho email thi khach chi con nhap mat khau; nut "Doi tai khoan" xoa email da nho.
-const usingRememberedEmail = ref(Boolean(rememberedEmail))
-const form = reactive({ email: rememberedEmail, password: '' })
-const formRef = ref<InstanceType<typeof NForm> | null>(null)
-const emailInputRef = ref<InstanceType<typeof NInput> | null>(null)
-
+const usingRememberedEmail = ref(Boolean(rememberedEmail));
+const form = reactive({ email: rememberedEmail, password: '' });
+const formRef = ref(null);
+const emailInputRef = ref(null);
 const switchAccount = () => {
-  auth.forgetRememberedEmail()
-  usingRememberedEmail.value = false
-  form.email = ''
-  form.password = ''
-  emailInputRef.value?.focus()
-}
-
-const showPassword = ref(false)
-const emailRules: FormItemRule[] = [{ required: true, message: 'Vui lòng nhập email', trigger: ['blur', 'input'] }]
-const passwordRules: FormItemRule[] = [{ required: true, message: 'Vui lòng nhập mật khẩu', trigger: ['blur', 'input'] }]
-
+    auth.forgetRememberedEmail();
+    usingRememberedEmail.value = false;
+    form.email = '';
+    form.password = '';
+    emailInputRef.value?.focus();
+};
+const showPassword = ref(false);
+const emailRules = [{ required: true, message: 'Vui lòng nhập email', trigger: ['blur', 'input'] }];
+const passwordRules = [{ required: true, message: 'Vui lòng nhập mật khẩu', trigger: ['blur', 'input'] }];
 const onSubmit = async () => {
-  // Chan gui lap lai khi nhan Enter hoac click lien tiep trong luc dang xu ly.
-  if (loading.value) return
-  try {
-    await formRef.value?.validate()
-  } catch {
-    message.error('Vui lòng nhập đầy đủ thông tin')
-    return
-  }
-  try {
-    loading.value = true
-    const data = await login(form.email, form.password)
-    auth.setUser(data, remember.value)
-    const state = history.state as { from?: { pathname?: string; search?: string }; openCart?: boolean } | null
-    const from = state?.from
-    // Giu ca query de quay lai dung bo loc thuc don, va giu co mo gio neu khach bam gio truoc.
-    const returnTo = from?.pathname && from.pathname !== '/login' ? `${from.pathname}${from.search ?? ''}` : '/'
-    const target = data.role === 'ADMIN' ? '/admin' : returnTo
-    message.success('Đăng nhập thành công!')
-    router.replace({ path: target, state: state?.openCart ? { openCart: true } : undefined })
-  } catch (error) {
-    message.error(apiErrorMessage(error) ?? 'Đăng nhập thất bại')
-  } finally {
-    loading.value = false
-  }
-}
+    // Chan gui lap lai khi nhan Enter hoac click lien tiep trong luc dang xu ly.
+    if (loading.value)
+        return;
+    try {
+        await formRef.value?.validate();
+    }
+    catch {
+        message.error('Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    try {
+        loading.value = true;
+        const data = await login(form.email, form.password);
+        auth.setUser(data, remember.value);
+        const state = history.state;
+        const from = state?.from;
+        // Giu ca query de quay lai dung bo loc thuc don, va giu co mo gio neu khach bam gio truoc.
+        const returnTo = from?.pathname && from.pathname !== '/login' ? `${from.pathname}${from.search ?? ''}` : '/';
+        const target = data.role === 'ADMIN' ? '/admin' : returnTo;
+        message.success('Đăng nhập thành công!');
+        router.replace({ path: target, state: state?.openCart ? { openCart: true } : undefined });
+    }
+    catch (error) {
+        message.error(apiErrorMessage(error) ?? 'Đăng nhập thất bại');
+    }
+    finally {
+        loading.value = false;
+    }
+};
 </script>
 
 <template>

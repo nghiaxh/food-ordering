@@ -1,9 +1,8 @@
-<script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import { NIcon } from 'naive-ui'
-import { HomeOutline } from '@vicons/ionicons5'
-
-withDefaults(defineProps<{ class?: string }>(), { class: '' })
+<script setup>
+import { RouterLink } from 'vue-router';
+import { NIcon } from 'naive-ui';
+import { HomeOutline } from '@vicons/ionicons5';
+defineProps({ "class": { type: String, default: '' } });
 </script>
 
 <template>

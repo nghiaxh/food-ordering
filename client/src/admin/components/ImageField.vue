@@ -1,42 +1,39 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import { NButton, NImage, NInput, NIcon } from 'naive-ui'
-import { CloudUploadOutline } from '@vicons/ionicons5'
-import { adminUploadImage } from '@/admin/menu/api'
-import { apiErrorMessage } from '@/shared/utils/api-error'
-import { message } from '@/shared/api/message'
-
-interface Props {
-  value?: string
-  label?: string
-}
-const props = withDefaults(defineProps<Props>(), { label: 'URL Ảnh', value: '' })
-const emit = defineEmits<{ 'update:value': [value: string] }>()
-const uploading = ref(false)
-const fileInput = ref<HTMLInputElement | null>(null)
-
+<script setup>
+import { ref } from 'vue';
+import { NButton, NImage, NInput, NIcon } from 'naive-ui';
+import { CloudUploadOutline } from '@vicons/ionicons5';
+import { adminUploadImage } from '@/admin/menu/api';
+import { apiErrorMessage } from '@/shared/utils/api-error';
+import { message } from '@/shared/api/message';
+const props = defineProps({ "value": { type: String, default: '' }, "label": { type: String, default: 'URL Ảnh' } });
+const emit = defineEmits(["update:value"]);
+const uploading = ref(false);
+const fileInput = ref(null);
 // Chon tep de tai len may chu, hoac dan URL ngoai; server kiem chu ky file that.
-const onFile = async (event: Event) => {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
-  if (file.size > 2 * 1024 * 1024) {
-    message.error('Ảnh vượt quá 2 MB')
-    input.value = ''
-    return
-  }
-  try {
-    uploading.value = true
-    const { url } = await adminUploadImage(file)
-    emit('update:value', url)
-    message.success('Đã tải ảnh lên')
-  } catch (error) {
-    message.error(apiErrorMessage(error) ?? 'Tải ảnh thất bại')
-  } finally {
-    uploading.value = false
-    input.value = ''
-  }
-}
+const onFile = async (event) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file)
+        return;
+    if (file.size > 2 * 1024 * 1024) {
+        message.error('Ảnh vượt quá 2 MB');
+        input.value = '';
+        return;
+    }
+    try {
+        uploading.value = true;
+        const { url } = await adminUploadImage(file);
+        emit('update:value', url);
+        message.success('Đã tải ảnh lên');
+    }
+    catch (error) {
+        message.error(apiErrorMessage(error) ?? 'Tải ảnh thất bại');
+    }
+    finally {
+        uploading.value = false;
+        input.value = '';
+    }
+};
 </script>
 
 <template>
@@ -44,7 +41,7 @@ const onFile = async (event: Event) => {
     <div class="flex items-end gap-2">
       <div class="min-w-0 flex-1">
         <label class="mb-1 block text-xs font-medium text-stone-500">{{ props.label }}</label>
-        <NInput :value="props.value ?? ''" clearable placeholder="https://..." size="small" @update:value="(v: string) => emit('update:value', v)" />
+        <NInput :value="props.value ?? ''" clearable placeholder="https://..." size="small" @update:value="(v) => emit('update:value', v)" />
       </div>
       <NButton size="small" :loading="uploading" @click="fileInput?.click()">
         <template #icon><NIcon :size="14"><CloudUploadOutline /></NIcon></template>

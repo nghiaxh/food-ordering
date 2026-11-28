@@ -1,235 +1,200 @@
-<script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import {
-  NButton,
-  NCard,
-  NConfigProvider,
-  NForm,
-  NFormItem,
-  NInput,
-  NRadioGroup,
-  NRadio,
-  NEmpty,
-  NIcon,
-  NSkeleton,
-  NTag,
-} from 'naive-ui'
-import {
-  CashOutline,
-  QrCodeOutline,
-  PencilOutline,
-} from '@vicons/ionicons5'
-import { createOrder, getAddresses, saveAddress } from '@/user/order/api'
-import useAsyncAction from '@/composables/useAsyncAction'
-import useCartQuote from '@/composables/useCartQuote'
-import { useAuthStore } from '@/user/auth/store'
-import { useCartStore } from '@/user/cart/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import type { SavedAddress } from '@/shared/types'
-import { formatVND } from '@/shared/utils/format'
-import { PHONE_PATTERN } from '@/shared/utils/validators'
-import { apiErrorMessage } from '@/shared/utils/api-error'
-import { message } from '@/shared/api/message'
-import { USER_THEME_OVERRIDES } from '@/shared/theme'
-import FormModal from '@/components/FormModal.vue'
-import type { FormItemRule, GlobalThemeOverrides } from 'naive-ui'
-
-const CHECKOUT_FORM_ID = 'checkout-form'
-const NOTE_MAX_LENGTH = 255
-const NOTE_SUGGESTIONS = ['Ít cay', 'Không hành', 'Gọi trước 10 phút']
-
-const checkoutTheme: GlobalThemeOverrides = USER_THEME_OVERRIDES
-
+<script setup>
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { NButton, NCard, NConfigProvider, NForm, NFormItem, NInput, NRadioGroup, NRadio, NEmpty, NIcon, NSkeleton, NTag, } from 'naive-ui';
+import { CashOutline, QrCodeOutline, PencilOutline, } from '@vicons/ionicons5';
+import { createOrder, getAddresses, saveAddress } from '@/user/order/api';
+import useAsyncAction from '@/composables/useAsyncAction';
+import useCartQuote from '@/composables/useCartQuote';
+import { useAuthStore } from '@/user/auth/store';
+import { useCartStore } from '@/user/cart/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { formatVND } from '@/shared/utils/format';
+import { PHONE_PATTERN } from '@/shared/utils/validators';
+import { apiErrorMessage } from '@/shared/utils/api-error';
+import { message } from '@/shared/api/message';
+import { USER_THEME_OVERRIDES } from '@/shared/theme';
+import FormModal from '@/components/FormModal.vue';
+const CHECKOUT_FORM_ID = 'checkout-form';
+const NOTE_MAX_LENGTH = 255;
+const NOTE_SUGGESTIONS = ['Ít cay', 'Không hành', 'Gọi trước 10 phút'];
+const checkoutTheme = USER_THEME_OVERRIDES;
 /** Naive chi nhan mau tag qua prop nen dung dung bac orange cua Tailwind. */
-const DEFAULT_TAG_COLOR = { color: '#fff7ed', textColor: '#c2410c' }
-
-const router = useRouter()
-const auth = useAuthStore()
-const cart = useCartStore()
-const ui = useUiStore()
-
-const ordering = ref(false)
-const addresses = ref<SavedAddress[]>([])
-const selectedId = ref<number | null>(null)
-const addressModal = ref(false)
-const editingAddress = ref<SavedAddress | null>(null)
-const savingAddress = ref(false)
-let addressCtrl: AbortController | undefined
-
-const form = reactive({ receiverName: auth.user?.fullName ?? '', phone: '', address: '', note: '', paymentMethod: 'COD' })
-const addrForm = reactive({ label: '', receiverName: '', phone: '', address: '' })
-const formRef = ref<InstanceType<typeof NForm> | null>(null)
-const addrFormRef = ref<InstanceType<typeof NForm> | null>(null)
-
-const { quote, quoteLoading, quoteError, quoteStale, retry: retryQuote } = useCartQuote(() => cart.selectedItems)
-
-const { run: submitOrder, pending: submitting } = useAsyncAction(
-  (payload: {
-    items: { foodId?: number; quantity: number }[]
-    receiverName: string
-    phone: string
-    address: string
-    paymentMethod: string
-    note?: string
-  }) => createOrder(payload),
-)
-
+const DEFAULT_TAG_COLOR = { color: '#fff7ed', textColor: '#c2410c' };
+const router = useRouter();
+const auth = useAuthStore();
+const cart = useCartStore();
+const ui = useUiStore();
+const ordering = ref(false);
+const addresses = ref([]);
+const selectedId = ref(null);
+const addressModal = ref(false);
+const editingAddress = ref(null);
+const savingAddress = ref(false);
+let addressCtrl;
+const form = reactive({ receiverName: auth.user?.fullName ?? '', phone: '', address: '', note: '', paymentMethod: 'COD' });
+const addrForm = reactive({ label: '', receiverName: '', phone: '', address: '' });
+const formRef = ref(null);
+const addrFormRef = ref(null);
+const { quote, quoteLoading, quoteError, quoteStale, retry: retryQuote } = useCartQuote(() => cart.selectedItems);
+const { run: submitOrder, pending: submitting } = useAsyncAction((payload) => createOrder(payload));
 /** Tai lai danh sach dia chi; huy request cu de response muon khong thang lan tai sau. */
 const loadAddresses = async () => {
-  addressCtrl?.abort()
-  const ctrl = new AbortController()
-  addressCtrl = ctrl
-  try {
-    addresses.value = await getAddresses(ctrl.signal)
-  } catch (error) {
-    // Huy request do roi trang hoac tai lai khong phai loi. Loi mang thi giu danh sach dang
-    // co; chi bao khi chua co gi de dung nen form go tay la cach duy nhat.
-    if ((error as { code?: string })?.code === 'ERR_CANCELED') return
-    if (addresses.value.length === 0) message.error('Không tải được địa chỉ đã lưu')
-  }
-}
-
+    addressCtrl?.abort();
+    const ctrl = new AbortController();
+    addressCtrl = ctrl;
+    try {
+        addresses.value = await getAddresses(ctrl.signal);
+    }
+    catch (error) {
+        // Huy request do roi trang hoac tai lai khong phai loi. Loi mang thi giu danh sach dang
+        // co; chi bao khi chua co gi de dung nen form go tay la cach duy nhat.
+        if (error?.code === 'ERR_CANCELED')
+            return;
+        if (addresses.value.length === 0)
+            message.error('Không tải được địa chỉ đã lưu');
+    }
+};
 onMounted(() => {
-  if (!auth.user) return
-  void loadAddresses()
-})
-onBeforeUnmount(() => addressCtrl?.abort())
-
-const applyAddress = (address: SavedAddress) => {
-  selectedId.value = address.id
-  form.receiverName = address.receiverName
-  form.phone = address.phone
-  form.address = address.address
-}
-
+    if (!auth.user)
+        return;
+    void loadAddresses();
+});
+onBeforeUnmount(() => addressCtrl?.abort());
+const applyAddress = (address) => {
+    selectedId.value = address.id;
+    form.receiverName = address.receiverName;
+    form.phone = address.phone;
+    form.address = address.address;
+};
 // Chon lai dia chi mac dinh khi lua chon cu mat; con ton tai thi giu de khong ghi de sua tay.
 watch(addresses, (list) => {
-  if (list.some((a) => a.id === selectedId.value)) return
-  const def = list.find((a) => a.isDefault) ?? list[0]
-  if (def) applyAddress(def)
-  else selectedId.value = null
-})
-
-const openAddressModal = (address?: SavedAddress) => {
-  editingAddress.value = address ?? null
-  addrForm.label = address?.label ?? ''
-  addrForm.receiverName = address?.receiverName ?? ''
-  addrForm.phone = address?.phone ?? ''
-  addrForm.address = address?.address ?? ''
-  addressModal.value = true
-}
-
+    if (list.some((a) => a.id === selectedId.value))
+        return;
+    const def = list.find((a) => a.isDefault) ?? list[0];
+    if (def)
+        applyAddress(def);
+    else
+        selectedId.value = null;
+});
+const openAddressModal = (address) => {
+    editingAddress.value = address ?? null;
+    addrForm.label = address?.label ?? '';
+    addrForm.receiverName = address?.receiverName ?? '';
+    addrForm.phone = address?.phone ?? '';
+    addrForm.address = address?.address ?? '';
+    addressModal.value = true;
+};
 const submitAddress = async () => {
-  try {
-    await addrFormRef.value?.validate()
-  } catch {
-    message.error('Vui lòng nhập đầy đủ thông tin')
-    return
-  }
-  try {
-    savingAddress.value = true
-    const saved = await saveAddress(editingAddress.value?.id ?? null, {
-      label: addrForm.label.trim() || undefined,
-      receiverName: addrForm.receiverName.trim(),
-      phone: addrForm.phone,
-      address: addrForm.address.trim(),
-    })
-    addresses.value = [saved, ...addresses.value.filter((a) => a.id !== saved.id)]
-    applyAddress(saved)
-    addressModal.value = false
-    message.success('Đã lưu địa chỉ giao hàng')
-  } catch {
-    message.error('Không lưu được địa chỉ. Kiểm tra lại thông tin.')
-  } finally {
-    savingAddress.value = false
-  }
-}
-
-const addNote = (text: string) => {
-  const current = form.note.trim()
-  if (current.toLowerCase().includes(text.toLowerCase())) return
-  form.note = current ? `${current}. ${text}` : text
-}
-
+    try {
+        await addrFormRef.value?.validate();
+    }
+    catch {
+        message.error('Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    try {
+        savingAddress.value = true;
+        const saved = await saveAddress(editingAddress.value?.id ?? null, {
+            label: addrForm.label.trim() || undefined,
+            receiverName: addrForm.receiverName.trim(),
+            phone: addrForm.phone,
+            address: addrForm.address.trim(),
+        });
+        addresses.value = [saved, ...addresses.value.filter((a) => a.id !== saved.id)];
+        applyAddress(saved);
+        addressModal.value = false;
+        message.success('Đã lưu địa chỉ giao hàng');
+    }
+    catch {
+        message.error('Không lưu được địa chỉ. Kiểm tra lại thông tin.');
+    }
+    finally {
+        savingAddress.value = false;
+    }
+};
+const addNote = (text) => {
+    const current = form.note.trim();
+    if (current.toLowerCase().includes(text.toLowerCase()))
+        return;
+    form.note = current ? `${current}. ${text}` : text;
+};
 /**
  * Chuoi dinh danh gio: doi mon hoac doi so luong deu lam chuoi doi. Dung de biet bao gia
  * con dung voi gio hien tai va gio co bi doi trong luc cho server tao don hay khong.
  */
-const signatureOf = (rows: { foodId: number | null; quantity: number }[]) =>
-  rows
+const signatureOf = (rows) => rows
     .filter((r) => r.foodId != null)
     .map((r) => `${r.foodId}x${r.quantity}`)
     .sort()
-    .join('|')
-
-const cartRows = () =>
-  cart.selectedItems.filter((i) => i.food).map((i) => ({ foodId: i.food!.id, quantity: i.quantity }))
-
-const quoteSignature = computed(() => (quote.value ? signatureOf(quote.value.lines) : ''))
-
+    .join('|');
+const cartRows = () => cart.selectedItems.filter((i) => i.food).map((i) => ({ foodId: i.food.id, quantity: i.quantity }));
+const quoteSignature = computed(() => (quote.value ? signatureOf(quote.value.lines) : ''));
 const checkout = async () => {
-  if (!auth.user) {
-    message.warning('Vui lòng đăng nhập để đặt món')
-    router.push('/login')
-    return
-  }
-  try {
-    await formRef.value?.validate()
-  } catch {
-    message.error('Vui lòng nhập đầy đủ thông tin')
-    return
-  }
-  if (submitting.value || ordering.value) return
-  if (!quote.value || quoteLoading.value || quoteError.value) return
-  const rows = cartRows()
-  const signature = signatureOf(rows)
-  // Bao gia phai dung voi gio dang hien thi; lech nghia la gia tren man hinh da cu.
-  if (signature !== quoteSignature.value) {
-    message.warning('Giỏ hàng vừa thay đổi, đang cập nhật lại giá. Vui lòng kiểm tra rồi đặt lại.')
-    retryQuote()
-    return
-  }
-  ordering.value = true
-  const res = await submitOrder({
-    items: rows,
-    receiverName: form.receiverName,
-    phone: form.phone,
-    address: form.address,
-    paymentMethod: form.paymentMethod,
-    note: form.note.trim() || undefined,
-  })
-  ordering.value = false
-  if (res.ok) {
-    // Gio doi trong luc cho server: don da tao theo ban chup truoc do, xoa gio se mat mon vua them.
-    if (signatureOf(cartRows()) === signature) {
-      await cart.removeSelected()
-      message.success('Đặt món thành công')
-    } else {
-      message.warning('Đơn đã được tạo nhưng giỏ hàng vừa thay đổi. Vui lòng kiểm tra lại giỏ.')
-      await cart.load()
+    if (!auth.user) {
+        message.warning('Vui lòng đăng nhập để đặt món');
+        router.push('/login');
+        return;
     }
-    router.push('/orders')
-  } else {
-    message.error(apiErrorMessage(res.error) ?? 'Đặt món thất bại')
-  }
-}
-
-const canSubmit = computed(() => Boolean(quote.value) && !quoteLoading.value && !quoteError.value && !submitting.value && !ordering.value)
-const totalQuantity = computed(() => cart.selectedItems.reduce((n, i) => n + i.quantity, 0))
-
-const nameRules: FormItemRule[] = [{ required: true, message: 'Nhập tên người nhận', trigger: ['blur', 'input'] }]
-const phoneRules: FormItemRule[] = [
-  { required: true, message: 'Nhập số điện thoại', trigger: ['blur', 'input'] },
-  { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
-]
-const addressRules: FormItemRule[] = [{ required: true, message: 'Nhập địa chỉ giao hàng', trigger: ['blur', 'input'] }]
-const addrPhoneRules: FormItemRule[] = [
-  { required: true, message: 'Nhập số điện thoại', trigger: ['blur', 'input'] },
-  { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
-]
-const addrNameRules: FormItemRule[] = [{ required: true, message: 'Nhập tên người nhận', trigger: ['blur', 'input'] }]
-const addrAddressRules: FormItemRule[] = [{ required: true, message: 'Nhập địa chỉ giao hàng', trigger: ['blur', 'input'] }]
+    try {
+        await formRef.value?.validate();
+    }
+    catch {
+        message.error('Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    if (submitting.value || ordering.value)
+        return;
+    if (!quote.value || quoteLoading.value || quoteError.value)
+        return;
+    const rows = cartRows();
+    const signature = signatureOf(rows);
+    // Bao gia phai dung voi gio dang hien thi; lech nghia la gia tren man hinh da cu.
+    if (signature !== quoteSignature.value) {
+        message.warning('Giỏ hàng vừa thay đổi, đang cập nhật lại giá. Vui lòng kiểm tra rồi đặt lại.');
+        retryQuote();
+        return;
+    }
+    ordering.value = true;
+    const res = await submitOrder({
+        items: rows,
+        receiverName: form.receiverName,
+        phone: form.phone,
+        address: form.address,
+        paymentMethod: form.paymentMethod,
+        note: form.note.trim() || undefined,
+    });
+    ordering.value = false;
+    if (res.ok) {
+        // Gio doi trong luc cho server: don da tao theo ban chup truoc do, xoa gio se mat mon vua them.
+        if (signatureOf(cartRows()) === signature) {
+            await cart.removeSelected();
+            message.success('Đặt món thành công');
+        }
+        else {
+            message.warning('Đơn đã được tạo nhưng giỏ hàng vừa thay đổi. Vui lòng kiểm tra lại giỏ.');
+            await cart.load();
+        }
+        router.push('/orders');
+    }
+    else {
+        message.error(apiErrorMessage(res.error) ?? 'Đặt món thất bại');
+    }
+};
+const canSubmit = computed(() => Boolean(quote.value) && !quoteLoading.value && !quoteError.value && !submitting.value && !ordering.value);
+const totalQuantity = computed(() => cart.selectedItems.reduce((n, i) => n + i.quantity, 0));
+const nameRules = [{ required: true, message: 'Nhập tên người nhận', trigger: ['blur', 'input'] }];
+const phoneRules = [
+    { required: true, message: 'Nhập số điện thoại', trigger: ['blur', 'input'] },
+    { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
+];
+const addressRules = [{ required: true, message: 'Nhập địa chỉ giao hàng', trigger: ['blur', 'input'] }];
+const addrPhoneRules = [
+    { required: true, message: 'Nhập số điện thoại', trigger: ['blur', 'input'] },
+    { pattern: PHONE_PATTERN, message: 'Số điện thoại phải gồm đúng 10 chữ số', trigger: ['input'] },
+];
+const addrNameRules = [{ required: true, message: 'Nhập tên người nhận', trigger: ['blur', 'input'] }];
+const addrAddressRules = [{ required: true, message: 'Nhập địa chỉ giao hàng', trigger: ['blur', 'input'] }];
 </script>
 
 <template>
