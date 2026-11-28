@@ -5,16 +5,16 @@ client-server, không có build tooling ở root; `client/` và `server/` build 
 
 ## Kiến trúc
 
-- **client/** - Vue 3 (Composition API, `<script setup>`) + TypeScript, Vite, Naive UI,
+- **client/** - Vue 3 (Composition API, `<script setup>`) + Vite, Naive UI,
   Tailwind CSS 4, Pinia, Axios, Vue Router. SPA thuần, không SSR. Cấu trúc `user/` và `admin/` theo
-  module chức năng (`user/auth/`, `user/menu/`, `admin/menu/`...), mỗi module gồm `api.ts`, `store.ts`
-  (nếu có store) và `components/`, `pages/`; hạ tầng dùng chung ở `shared/` (`api/http.ts`,
+  module chức năng (`user/auth/`, `user/menu/`, `admin/menu/`...), mỗi module gồm `api.js`, `store.js`
+  (nếu có store) và `components/`, `pages/`; hạ tầng dùng chung ở `shared/` (`api/http.js`,
   `types/`, `utils/`, `stores/`). Toast/message dùng naive-ui (`createDiscreteApi`). UI tiếng Việt.
-- **server/** - Express 5 + TypeScript, Drizzle ORM (node-postgres), PostgreSQL 18.
+- **server/** - Express 5, Drizzle ORM (node-postgres), PostgreSQL 18.
   JWT bằng `jsonwebtoken` (HS256) + `bcrypt`; validate đầu vào bằng `zod`. Cấu trúc `src/user/` và `src/admin/`
-  theo module chức năng giống client, lớp chính `src/server.ts`; middleware tập trung ở
+  theo module chức năng giống client, lớp chính `src/server.js`; middleware tập trung ở
   `src/middleware/` (auth, error), tiện ích ở `src/lib/`.
-- **AI** - `server/src/lib/provider.ts` là lớp DUY NHẤT gọi API AI (`generate` với `jsonMode` ép
+- **AI** - `server/src/lib/provider.js` là lớp DUY NHẤT gọi API AI (`generate` với `jsonMode` ép
   JSON, timeout 15s mặc định) và DUY NHẤT sinh vector embedding (`embed`, `embedBatch`). Chỉ hỗ trợ
   Gemini (`@google/genai`); khoá đọc từ `AI_API_KEYS`, model chat từ `AI_MODELS`, model embedding từ
   `EMBEDDING_MODELS`; cả ba nhận một giá trị hoặc danh sách phân tách dấu phẩy/xuống dòng. Tự xoay
@@ -25,7 +25,7 @@ client-server, không có build tooling ở root; `client/` và `server/` build 
   không bao giờ gửi xuống client.
   Trang Chatbot của admin chỉ lưu `max_suggestions` và `extra_rules`; model/embedding đọc từ biến
   môi trường, không hardcode `gemini`.
-- **Chịu tải provider**: `provider.ts` retry tối đa 2 lần cho 5xx (delay 600ms rồi 1800ms), khoá
+- **Chịu tải provider**: `provider.js` retry tối đa 2 lần cho 5xx (delay 600ms rồi 1800ms), khoá
   25s sau một 429 thật và xoay khoá khác (`AiRateLimitedException`), model 503/timeout nghỉ 60s
   rồi xoay model kế tiếp, deadline tổng 45s. Timeout riêng theo bước (`AI_TIMEOUTS.reply` 20s,
   `embed` 8s); `thinkingBudget: 0` gửi cho mọi model chat, model nào trả 400 thì bỏ cờ và ghi nhớ
@@ -35,25 +35,25 @@ client-server, không có build tooling ở root; `client/` và `server/` build 
   (Drizzle Studio). Service `database` không khai báo `profiles` nên Postgres luôn chạy theo mọi
   profile, kể cả `docker compose up` không profile. Image Postgres: `pgvector/pgvector:0.8.7-pg18`
   (hỗ trợ pgvector extension).
-  Server dev reload nhờ `tsx watch` (không cần bước compile riêng).
+  Server dev reload nhờ `node --watch` (không cần bước compile riêng).
   Một file `.env` duy nhất ở root chứa mọi bí mật; compose tự dựng `DATABASE_URL`.
 
 ### Chatbot - cấu trúc file mới
 
 ```
 server/src/user/chatbot/
-  routes.ts          - endpoint /chat (requireAuth), /status, /sessions (rate limit)
-  parse.ts           - intent (hasFoodSignal, looksLikeGibberish, wantsMoreDishes, refersToLastPicks, isReferenceKeyword), readConstraints
-  constraints.ts     - readConstraints (regex), matchDishes, kiểu Constraints
-  select.ts          - filterMenu (SQL), buildCards, quickRepliesFor
-  reply.ts           - composeFoodReply (AI), composeInfoReply (RAG)
-  prompts.ts         - CHAT_PROMPT (mẫu prompt AI viết câu trả lời)
-  service.ts         - điều phối: intent -> filterMenu -> composeFoodReply -> thẻ món
-  grounding.ts       - hasForeignScript, dropTrailingQuestion, limitSentences
-  retrieval.ts       - pgvector retrieval
-  ingest.ts          - upload, chunk, embed
-  documentParser.ts  - parse + chunk v2
-  sessions.ts        - lịch sử hội thoại
+  routes.js          - endpoint /chat (requireAuth), /status, /sessions (rate limit)
+  parse.js           - intent (hasFoodSignal, looksLikeGibberish, wantsMoreDishes, refersToLastPicks, isReferenceKeyword), readConstraints
+  constraints.js     - readConstraints (regex), matchDishes, kiểu Constraints
+  select.js          - filterMenu (SQL), buildCards, quickRepliesFor
+  reply.js           - composeFoodReply (AI), composeInfoReply (RAG)
+  prompts.js         - CHAT_PROMPT (mẫu prompt AI viết câu trả lời)
+  service.js         - điều phối: intent -> filterMenu -> composeFoodReply -> thẻ món
+  grounding.js       - hasForeignScript, dropTrailingQuestion, limitSentences
+  retrieval.js       - pgvector retrieval
+  ingest.js          - upload, chunk, embed
+  documentParser.js  - parse + chunk v2
+  sessions.js        - lịch sử hội thoại
 ```
 
 ### Chatbot - một lượt gọi AI, bốn bước chống AI bịa món/giá
@@ -69,7 +69,7 @@ AI **không bao giờ** được tự nghĩ ra món/giá. Prompt trả lời ch�
 `foods`; criteria regex không bao giờ được coi là rỗng (tiêu chí rỗng khớp mọi món, khách hỏi món chay
 lại nhận cà phê đá). AI lỗi 5xx/timeout/JSON hỏng thì `chat()` ném `502`; bị rate limit thì ném `429`.
 `POST /api/chatbot/chat` dùng `requireAuth`, nên mọi lượt chat đều gắn tài khoản và ghi
-`chat_messages`; `history`/`lastFoodIds` đọc ở `loadContext` theo `userId` trong `service.ts`.
+`chat_messages`; `history`/`lastFoodIds` đọc ở `loadContext` theo `userId` trong `service.js`.
 
 **Cổng ý định**: `normalizeChat` đổi teencode phủ định ("ko/k/hok/hem" -> "không", "100 k" -> "100k")
 trước khi đọc regex. Câu không có tín hiệu món ăn (`hasFoodSignal`) **và** không có ràng buộc nào
@@ -77,7 +77,7 @@ trước khi đọc regex. Câu không có tín hiệu món ăn (`hasFoodSignal`
 tung (`looksLikeGibberish`, cụm phụ âm >= 5) trả câu từ chối cố định, `intent = OUT_OF_SCOPE`, không
 gọi AI và không trả thẻ món.
 
-**Cách áp tiêu chí** (`chatbot/constraints.ts` + `chatbot/select.ts`):
+**Cách áp tiêu chí** (`chatbot/constraints.js` + `chatbot/select.js`):
 Regex đọc ràng buộc từ câu (budget, people, spicy, diet, exclude, dishes); criteria rỗng khớp mọi món.
 Việc lọc món chạy hoàn toàn bằng SQL Drizzle trong `filterMenu`:
 1. Chỉ món `available`; `lastFoodIds` dùng để loại ("món khác" -> `NOT IN`) hoặc giới hạn ("món đó" -> `IN`).
@@ -96,7 +96,7 @@ nên không có chuyện AI bịa món.
 - Upload, parse, chunk không gọi AI, luôn chạy. Chunk v2: tách theo đoạn, giữ tiêu đề, overlap 80 ký tự, không cắt giữa từ.
 - Embed chunk chỉ khi `isConfigured()` = true; thiếu khóa/provider lỗi thì chunk vẫn lưu, thiếu vector.
 - Retrieval: `searchChunks` nhúng câu hỏi, cosine top 5, ngưỡng 0.55, chỉ tài liệu `enabled`; thiếu vector -> rỗng.
-- Trả lời: `service.ts` ghép bullet trích chunk (cắt 400 ký tự) kèm `citations`, không gọi AI lượt 2; rỗng -> "Mình chưa có thông tin xác thực...".
+- Trả lời: `service.js` ghép bullet trích chunk (cắt 400 ký tự) kèm `citations`, không gọi AI lượt 2; rỗng -> "Mình chưa có thông tin xác thực...".
 - Bỏ hoàn toàn tsvector và `keywordSearchKnowledge`. Không còn fallback keyword.
 - Model embedding: 768 chiều, chọn theo `EMBEDDING_MODELS` (danh sách, mặc định `gemini-embedding-2`).
 - Image Postgres: `pgvector/pgvector:0.8.7-pg18`. Extension `vector`, cột `vector(768)`, HNSW index `vector_cosine_ops`.
@@ -108,16 +108,16 @@ Không dùng độ dài câu để đoán hỏi tiếp.
 
 **Lịch sử hội thoại**: mỗi tài khoản có lịch sử riêng (`GET`/`DELETE /api/chatbot/sessions/**`,
 `requireAuth`; `listSessions`/`getLatestSession`/`getSession`/`deleteSession` trong
-`user/chatbot/service.ts`). Tin BOT lưu kèm `chat_messages.payload` (jsonb) gồm
+`user/chatbot/service.js`). Tin BOT lưu kèm `chat_messages.payload` (jsonb) gồm
 `foods`/`intent`/`citations`/`quickReplies`, nên mở lại phiên vẫn còn thẻ món; giá trong thẻ là giá
 lúc trả lời, còn thêm vào giỏ/đặt đơn vẫn lấy giá hiện tại từ DB. Danh sách trả tối đa 20 phiên mới
-nhất, tiêu đề lấy từ câu hỏi USER đầu tiên (`sessions.ts` `sessionTitle`, cắt 60 ký tự). Phiên của
-người khác trả 404 như phiên không tồn tại. Client (`useChatConversation.ts`) gọi
+nhất, tiêu đề lấy từ câu hỏi USER đầu tiên (`sessions.js` `sessionTitle`, cắt 60 ký tự). Phiên của
+người khác trả 404 như phiên không tồn tại. Client (`useChatConversation.js`) gọi
 `GET /api/chatbot/sessions/latest` khi mount (chỉ với CUSTOMER) để khôi phục phiên mới nhất từ server;
 không còn cache `localStorage`. `requestEpoch` tăng mỗi lần `resetChat`/`applyHistory` để phản hồi
 đang bay của phiên cũ bị bỏ.
 
-**Thiếu hoặc hỏng khoá AI**: `lib/provider.ts` `isConfigured()` false khi không có khoá nào còn sống,
+**Thiếu hoặc hỏng khoá AI**: `lib/provider.js` `isConfigured()` false khi không có khoá nào còn sống,
 tức `AI_API_KEYS` rỗng **hoặc** mọi khoá đều bị từ chối (401/403, hay 400 kèm
 `API_KEY_INVALID`); cờ "bị từ chối" giữ tới khi khởi động lại server. Hết khoá khả dụng tạm thời
 (429) thì tất cả khoá còn sống đều đang cooldown. `GET /api/chatbot/status` gọi `verifyKey()` và probe
@@ -133,17 +133,17 @@ Khi không dùng được:
 ### Key wiring (không rõ từ tên file)
 
 - **Không dùng Flyway.** Schema do Drizzle ORM (`drizzle-kit`) quản lý (`server/drizzle/`);
-  seed nạp qua `server/src/db/seed.ts`, bỏ qua nếu bảng `users` đã có dữ liệu,
+  seed nạp qua `server/src/db/seed.js`, bỏ qua nếu bảng `users` đã có dữ liệu,
   nên không nhân đôi dữ liệu demo khi chạy lại.
 - **Security**: middleware stateless `requireAuth`/`optionalAuth`/`requireRole` ở
-  `src/middleware/auth.ts`, không session. Public: `/api/auth/register`,
+  `src/middleware/auth.js`, không session. Public: `/api/auth/register`,
   `/api/auth/login`, GET `/api/foods/**` `/api/categories/**` `/api/reviews/**`
   `/api/uploads/**`, `/api/chatbot/status`; `/api/chatbot/chat` và
   `/api/chatbot/sessions/**` yêu cầu đăng nhập;
   `/api/admin/**` yêu cầu role `ADMIN`; `/api/cart/**`, `/api/orders`, `/api/orders/**` yêu cầu
-  role `CUSTOMER`; phần còn lại cần đăng nhập. Mọi lỗi đi qua `middleware/error.ts` và trả
+  role `CUSTOMER`; phần còn lại cần đăng nhập. Mọi lỗi đi qua `middleware/error.js` và trả
   `{ message }` tiếng Việt với đúng mã 4xx/5xx, không lộ chi tiết nội bộ.
-  Token sinh bằng `src/lib/jwt.ts`, middleware tra CSDL mỗi request để tài khoản bị
+  Token sinh bằng `src/lib/jwt.js`, middleware tra CSDL mỗi request để tài khoản bị
   khoá mất quyền ngay. CORS mở cho demo.
 - **Giá luôn lấy từ DB**: `user/order` `createOrder` set `price` = giá trong DB, không tin client.
 - **Giỏ bắt buộc đăng nhập**: khách vãng lai không có giỏ local; thẻ món trên trang thực đơn
@@ -160,10 +160,10 @@ Khi không dùng được:
   client đang hiển thị và tính bằng `priceOrder`; lúc tạo đơn dùng chung module này. Quote **không
   đọc lại giỏ DB** để response cũ không ghi đè giỏ mới. Client không nhân phần trăm hay trừ khuyến
   mãi, chỉ hiện lại `QuoteLine.lineDiscount` (số tiền giảm của **cả dòng**). Mỗi dòng chỉ nhận một
-  khuyến mãi tự động tốt nhất. `composables/useCartQuote.ts` là nơi duy nhất gọi quote, dùng chung cho
+  khuyến mãi tự động tốt nhất. `composables/useCartQuote.js` là nơi duy nhất gọi quote, dùng chung cho
   drawer giỏ và `/checkout`.
 - **Báo cáo quản trị theo ngày lịch Việt**: `from`/`to` của `/api/admin/reports/**` đọc bằng
-  `parseBusinessRange` (`server/src/lib/businessTime.ts`): chuỗi `"YYYY-MM-DD"` là ngày lịch VN
+  `parseBusinessRange` (`server/src/lib/businessTime.js`): chuỗi `"YYYY-MM-DD"` là ngày lịch VN
   (đầu/cuối ngày theo giờ Việt), chuỗi ISO datetime giữ nguyên instant, ngày sai hoặc
   `from > to` trả 400. Client `AdminReportsPage` gửi chuỗi `"YYYY-MM-DD"` theo ngày đã chọn (không
   phải ISO UTC) và hiển thị ngày trong bảng bằng `dayLabel` để không lệch ngày theo múi giờ máy.
@@ -178,7 +178,7 @@ Khi không dùng được:
   các
   trạng thái còn lại chỉ sửa được người nhận/SĐT/địa chỉ/ghi chú/trạng thái. `adminOrderSchema.items`
   được phép null, còn `adminCreate` tự kiểm danh sách món không rỗng. Khách cũng chỉ hủy được đơn
-  `PENDING` + chưa thanh toán; client ẩn nút bằng `canCancelOrder` trong `client/src/shared/utils/orders.ts`.
+  `PENDING` + chưa thanh toán; client ẩn nút bằng `canCancelOrder` trong `client/src/shared/utils/orders.js`.
 - **Đơn admin tạo/sửa/xoá**: đơn tạo mới luôn bắt đầu `PENDING`, chỉ tạo được trạng thái đi tiếp được
   từ `PENDING` (`PENDING`/`CONFIRMED`/`CANCELLED`, xem `isCreatableStatus`), `CONFIRMED` + `QR` phải đã
   thu tiền. `adminUpdateOrder` áp `paid` **trước** khi đổi trạng thái để guard QR thấy trạng thái
@@ -192,7 +192,7 @@ Khi không dùng được:
   `CONFIRMED → PREPARING` là "Giao hàng", nút **Đặt lại** ở `/orders` chỉ hiện khi `COMPLETED`.
 - **Đơn QR quá hạn thanh toán tự hủy**: chỉ đơn `PENDING` + `UNPAID` + `QR` tạo quá
   `ORDER_PAYMENT_TIMEOUT_MINUTES` (mặc định 30) mới bị hủy; COD trả khi giao nên không tính giờ.
-  `user/order/expiryJob.ts` quét ngay khi khởi động rồi mỗi 60s bằng một câu `UPDATE ... WHERE`
+  `user/order/expiryJob.js` quét ngay khi khởi động rồi mỗi 60s bằng một câu `UPDATE ... WHERE`
   có điều kiện (đơn vừa thanh toán xong thì không khớp), thông báo tạo cùng transaction. Hủy tự động
   không hoàn `usedCount` của khuyến mãi, giống luồng khách tự hủy. `updatePayment` chặn ghi `PAID`
   cho đơn đã `CANCELLED` để không lọt trạng thái hủy mà vẫn thu tiền. `toOrderJson` trả thêm
@@ -201,12 +201,12 @@ Khi không dùng được:
 - **Ràng buộc biên**: mật khẩu ≥ 8 ký tự, SĐT `^0\d{9}$` (cả đơn khách lẫn đơn admin tạo/sửa),
   giỏ không nhận món ngừng phục vụ, trạng thái đơn đi đúng một chiều, không sửa/khoá/xoá tài khoản
   quản trị. Chi tiết kiểm thử xem README và CI.
-- **Types client phải đồng bộ với DTO server** (thủ công). Sửa DTO nhớ cập nhật
-  `client/src/shared/types/index.ts` và file `api.ts` của module tương ứng.
-- **Lọc món bằng SQL**: `chatbot/service.ts` `filterMenu` dựng điều kiện Drizzle (`available`,
+- **Contract DTO giữa client và server được ghi chú thủ công** trong
+  `client/src/shared/types/index.js`. Sửa DTO nhớ cập nhật comment đó và file `api.js` của module tương ứng.
+- **Lọc món bằng SQL**: `chatbot/service.js` `filterMenu` dựng điều kiện Drizzle (`available`,
   `inArray`/`notInArray` cho `lastFoodIds`, `spicyLevel`, ILIKE NOT cho thành phần dị ứng, giá
   `<= floor(budget / people)`), sắp theo giá tăng dần và ưu tiên món chính. Không còn
-  `filter.ts`/`scoring.ts`/`plan.ts`: không chấm điểm, không chọn bộ.
+  `filter.js`/`scoring.js`/`plan.js`: không chấm điểm, không chọn bộ.
 - **RAG chỉ dùng pgvector**: bỏ tsvector và `keywordSearchKnowledge`. Provider không dùng được -> RAG
   trả "Mình chưa có thông tin". Upload + chunk không gọi AI, luôn chạy. Embed chỉ khi `isConfigured()`.
 - **AI chỉ hoạt động khi `isConfigured()`**: cần ít nhất một khoá Gemini còn sống trong `AI_API_KEYS`.
@@ -244,7 +244,7 @@ Khi không dùng được:
   chiều cao chỉ sửa biến, đừng hard-code lại ở ba nơi. Trang chi tiết dùng
   `lg:top-[calc(var(--header-h)+1rem)]` cho ảnh sticky, checkout dùng cột tóm tắt sticky
   với cùng giá trị.
-- **Chatbot mở bằng `shared/stores/uiStore.ts`** (`chatOpen`), không còn state cục bộ, để hero và empty
+- **Chatbot mở bằng `shared/stores/uiStore.js`** (`chatOpen`), không còn state cục bộ, để hero và empty
   state mở được; nút làm mới hội thoại xoá ngữ cảnh cũ và cấp `sessionId` mới. Bốn điểm vào
   (`GREETING_STARTERS`) chỉ hiện khi hội thoại còn mới; `quickReplies` do server quyết định
   nằm dưới tin bot mới nhất, tin cũ bị tước `quickReplies` giống `foods`.
@@ -264,7 +264,7 @@ Khi không dùng được:
   cách đó dễ trượt khi header đổi kích thước. Vùng trống của cụm có `pointer-events-none` nên
   không chặn bấm vào thẻ món.
 - **Trạng thái tiến trình thay cho gõ chữ**: server trả một JSON (không streaming); trong lúc chờ,
-  `useChatConversation.ts` vòng qua các trạng thái "Đang phân tích..." → "Đang tra cứu..." →
+  `useChatConversation.js` vòng qua các trạng thái "Đang phân tích..." → "Đang tra cứu..." →
   "Đang soạn câu trả lời..." (~600ms/bước, đủ 3 trạng thái trong 2-3s, dừng ở trạng thái cuối không
   quay lại). `MIN_REPLY_MS` giữ phản hồi tối thiểu 2s để kịp hiện các trạng thái. Câu trả lời AI tối đa 2 câu (`CHAT_PROMPT`,
   `limitSentences` 3 câu). Câu trả lời hiện nguyên khối khi có kết quả. Khung chỉ tự cuộn khi
@@ -273,7 +273,7 @@ Khi không dùng được:
   trình đọc màn hình không đọc lại từng khung.
 - **Ảnh local phải là `.webp`**: `client/public/images` chỉ chứa webp, không có `.jpg`.
   Đường dẫn ảnh nằm trong DB (`food.image_url`, `category.image_url`) nên đổi định dạng phải
-  sửa `server/src/db/seed.ts` **và** chạy `UPDATE ... WHERE right(image_url,4) = '.jpg'`; seeder bị bỏ qua
+  sửa `server/src/db/seed.js` **và** chạy `UPDATE ... WHERE right(image_url,4) = '.jpg'`; seeder bị bỏ qua
   khi DB đã có dữ liệu. Cỡ ảnh theo ô hiển thị: `foods` 1200px, `categories` 800px,
   `hero` 1280px (hero vốn đã blur + opacity nên quality thấp vẫn đẹp).
 
@@ -283,15 +283,15 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 
 **Client** (`./client`):
 - Dev server: `npm run dev` (http://localhost:5173)
-- Build: `npm run build` (vue-tsc --noEmit + vite build → `dist/`)
-- Typecheck: `npm run typecheck` (vue-tsc --noEmit). Không có lint target; kiểm tra bằng typecheck + build.
+- Build: `npm run build` (vite build → `dist/`)
+- Không có lint hay typecheck target; kiểm tra bằng build, unit test và e2e.
 - E2E: `npm run test:e2e` (Playwright, spec ở `client/e2e/`). Cần stack dev đang chạy. CI có job `e2e` dựng stack dev bằng compose và chạy suite này; khi `AI_API_KEYS` rỗng thì 2 ca chatbot cần AI tự skip, các ca còn lại vẫn chạy.
-- API client dùng `VITE_API_URL` làm `baseURL`; `vite.config.ts` không có proxy `/api`.
+- API client dùng `VITE_API_URL` làm `baseURL`; `vite.config.js` không có proxy `/api`.
 
 **Server** (`./server`):
-- Dev: `npm run dev` (tsx watch, http://localhost:8080/api; cần Postgres ở localhost:5432
+- Dev: `npm run dev` (node --watch src/server.js, http://localhost:8080/api; cần Postgres ở localhost:5432
   và biến môi trường từ root `.env` — server tự đọc qua dotenv; hoặc `docker compose --profile dev up --build`)
-- Build/test: `npm run build` / `npm test` / `npm run typecheck`. Unit test Vitest trong `tests/`, chạy độc lập không cần DB.
+- Test: `npm test`. Unit test Vitest trong `tests/`, chạy độc lập không cần DB.
 - Migration CSDL: `npm run db:generate` (tạo migration), `npm run db:migrate` (áp dụng), `npm run db:seed` (nạp demo), `npm run db:studio` (mở Drizzle Studio).
 - Prod: `docker compose --profile prod up --build -d`
 
@@ -344,15 +344,15 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 - UI tiếng Việt (`lang: vi`). Giữ chuỗi giao diện và thông báo lỗi bằng tiếng Việt.
 - **Quyền ADMIN kiểm soát ở server** bằng middleware (`requireRole('ADMIN')` trên `/api/admin/**`),
   không chỉ dựa vào ẩn menu client. Route guard client chỉ là UX.
-- **Hot reload server**: `tsx watch` tự restart khi file trong `src/` đổi — không cần bước compile riêng.
+- **Hot reload server**: `node --watch` tự restart khi file trong `src/` đổi — không cần bước compile riêng.
 - **Lưu ý phiên đăng nhập:** `authStore` hỗ trợ `localStorage` và `sessionStorage`;
-  `client/src/shared/api/http.ts` đọc token từ `localStorage` rồi fallback `sessionStorage`, nên ô
+  `client/src/shared/api/http.js` đọc token từ `localStorage` rồi fallback `sessionStorage`, nên ô
   "Ghi nhớ đăng nhập" hoạt động đúng cả hai chế độ. Tích ô này thì email được lưu ở
   `localStorage['auth.remembered-email']` để trang đăng nhập tự điền và khách chỉ cần nhập mật
   khẩu (nút "Đổi tài khoản" xoá email đó); bỏ tích thì xoá email, còn `logout()` giữ lại. Không
   lưu mật khẩu, và "ghi nhớ" không kéo dài hạn token (`JWT_EXPIRATION_MS`). Ô này mặc định **không
   tick**, nên đăng nhập mặc định chỉ lưu phiên ở `sessionStorage`, dù email cũ vẫn tự điền.
-- **Toast tối đa 3**: `client/src/shared/api/message.ts` truyền `messageProviderProps: { max: 3 }`
+- **Toast tối đa 3**: `client/src/shared/api/message.js` truyền `messageProviderProps: { max: 3 }`
   cho `createDiscreteApi`. Đây là nguồn toast duy nhất của app, không dùng `useMessage()` hay
   `NMessageProvider` để báo lỗi/thành công.
 - **Hai layout riêng**: route khách nằm trong `DefaultLayout`, route `/admin/*` nằm trong
@@ -362,7 +362,7 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
   còn món. Trang mới có thanh cố định đáy
   thì phải cập nhật hook, nếu không nút mở chatbot sẽ bị thanh che. Hai drawer giỏ/thông báo
   dùng `activeDrawer` trong `uiStore` để không chồng mask.
-- **Store thông báo giữ danh sách khi tải lỗi**: `user/notification/store.ts` là nguồn chung cho
+- **Store thông báo giữ danh sách khi tải lỗi**: `user/notification/store.js` là nguồn chung cho
   header (số chưa đọc) và drawer (danh sách). `load()` lỗi mạng phải **giữ nguyên** danh sách cũ,
   không xoá sạch, để header không mất chấm chưa đọc và lần mở sau vẫn thử lại được.
 - `requireAuth`/`optionalAuth` bọc lỗi không hợp lệ (coi như chưa đăng nhập) - đừng log token.
@@ -370,7 +370,7 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
   đóng và footer khi nội dung nằm trong `NDrawerContent`. Slot đặt thẳng trên `NDrawer` bị bỏ qua
   âm thầm (tiêu đề drawer, nút "Đã đọc", nút "Đóng" biến mất khỏi DOM). Riêng drawer thông báo cố tình
   bỏ `#header` và `closable`, nên không có thanh "Thông báo" hay nút X; đóng bằng mask hoặc Esc.
-- **Khu quản trị dùng palette orange riêng**: `client/src/shared/theme.ts` khai báo màu chủ đạo
+- **Khu quản trị dùng palette orange riêng**: `client/src/shared/theme.js` khai báo màu chủ đạo
   theo bảng màu native của Tailwind (orange-700/800/900) và `AdminLayout` bọc `NConfigProvider`
   riêng; trang khách giữ theme gốc khai trong `App.vue`. Vì vậy màu accent trong khu quản trị
   dùng class `orange-*`, không dùng `amber-*` (màu của khu khách) và không tự đặt hex.
@@ -385,7 +385,4 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 - **pgvector yêu cầu image `pgvector/pgvector:0.8.7-pg18`**. Volume cũ dùng lại được (cùng major 18). Chạy `CREATE EXTENSION IF NOT EXISTS vector;` trong migration trước khi thêm cột `vector(768)`.
 - **Embedding chỉ chạy khi provider dùng được.** Cần ít nhất một khoá Gemini còn sống. Không dùng được thì chunk vẫn lưu nhưng thiếu vector. Nút **Cập nhật** trong bảng tài liệu admin chia lại chunk rồi embed lại; `GET /api/admin/chatbot/documents/stats` trả `totalDocuments`, `totalChunks`, `embeddedChunks`, `ready`, `failed`.
 - **Trang `/admin/chatbot`** chỉ có bảng tài liệu 4 cột: tiêu đề, nhóm, trạng thái, thao tác (Sửa/Xem/Cập nhật/Xóa). Nút "Tải lên tệp" mở modal kéo thả hoặc chọn tệp, upload ngay kèm progress bar (`onUploadProgress` của axios), nhận PDF/DOCX/TXT/MD tối đa 10 MB. Không còn nút "Thêm thủ công", nút Embed riêng hay khối lịch sử hội thoại; đã bỏ endpoint `/api/admin/chatbot/history`, hàm service và kiểu `ChatHistoryMessage`. Lịch sử của khách vẫn nằm ở `/api/chatbot/sessions/**`. Seed không còn 8 tài liệu mẫu, migration `0004_remove_demo_chatbot_documents.sql` xoá chúng trên DB cũ.
-- **Cả client và server dùng TypeScript 6.0.3.** `vue-tsc` 3.3.14 chỉ chạy với TypeScript < 7 vì bản 7
-  là compiler native (Go), package `typescript` không còn API JS (`./lib/tsc`), còn `@volar/typescript`
-  khai báo peer `typescript: "<7"`. Chỉ nâng lên 7.1 khi Vue Language Tools v4 (content mapper) ổn định;
-  lúc đó bỏ `vue-tsc`, thêm `contentMappers` vào `tsconfig.json` và chạy `tsc --runExternalCode`.
+- **Toàn bộ repo dùng JavaScript thuần** (ES modules), không có TypeScript, không có bước typecheck hay build server. Server chạy trực tiếp từ `src/`.
