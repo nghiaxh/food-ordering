@@ -1,130 +1,117 @@
-<script setup lang="ts">
-import { computed, h, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { NAvatar, NBadge, NButton, NDropdown, NIcon, NInput, NTooltip, type DropdownOption } from 'naive-ui'
-import {
-  NotificationsOutline,
-  CartOutline,
-  GridOutline,
-  ReceiptOutline,
-  PersonOutline,
-  LogOutOutline,
-  SearchOutline,
-} from '@vicons/ionicons5'
-import BrandMark from '@/components/BrandMark.vue'
-import useMediaQuery from '@/composables/useMediaQuery'
-import { useAuthStore } from '@/user/auth/store'
-import { useCartStore } from '@/user/cart/store'
-import { useNotificationStore } from '@/user/notification/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import { message } from '@/shared/api/message'
-
-const route = useRoute()
-const router = useRouter()
-const isDesktop = useMediaQuery('(min-width: 1024px)')
-const auth = useAuthStore()
-const cart = useCartStore()
-const notifications = useNotificationStore()
-const ui = useUiStore()
-const user = computed(() => auth.user)
-const isAdmin = computed(() => user.value?.role === 'ADMIN')
-
-const keyword = computed(() => (Array.isArray(route.query.keyword) ? route.query.keyword[0] : route.query.keyword) ?? '')
-const draft = ref(keyword.value)
+<script setup>
+import { computed, h, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { NAvatar, NBadge, NButton, NDropdown, NIcon, NInput, NTooltip } from 'naive-ui';
+import { NotificationsOutline, CartOutline, GridOutline, ReceiptOutline, PersonOutline, LogOutOutline, SearchOutline, } from '@vicons/ionicons5';
+import BrandMark from '@/components/BrandMark.vue';
+import useMediaQuery from '@/composables/useMediaQuery';
+import { useAuthStore } from '@/user/auth/store';
+import { useCartStore } from '@/user/cart/store';
+import { useNotificationStore } from '@/user/notification/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { message } from '@/shared/api/message';
+const route = useRoute();
+const router = useRouter();
+const isDesktop = useMediaQuery('(min-width: 1024px)');
+const auth = useAuthStore();
+const cart = useCartStore();
+const notifications = useNotificationStore();
+const ui = useUiStore();
+const user = computed(() => auth.user);
+const isAdmin = computed(() => user.value?.role === 'ADMIN');
+const keyword = computed(() => (Array.isArray(route.query.keyword) ? route.query.keyword[0] : route.query.keyword) ?? '');
+const draft = ref(keyword.value);
 watch(keyword, (value) => {
-  draft.value = value
-})
-
+    draft.value = value;
+});
 onMounted(() => {
-  if (user.value) void notifications.load()
-})
+    if (user.value)
+        void notifications.load();
+});
 watch(user, (value) => {
-  if (value) void notifications.load()
-  else notifications.reset()
-})
-watch(
-  () => route.path,
-  () => {
-    if (user.value) void notifications.load()
-  },
-)
-
-const commitSearch = (value: string) => {
-  const params = new URLSearchParams()
-  for (const [key, raw] of Object.entries(route.query)) {
-    const v = Array.isArray(raw) ? raw[0] : raw
-    if (v != null) params.set(key, String(v))
-  }
-  const trimmed = value.trim()
-  if (trimmed) params.set('keyword', trimmed)
-  else params.delete('keyword')
-  if (route.path === '/') {
-    router.replace({ query: Object.fromEntries(params) })
-  } else {
-    router.push(params.size > 0 ? `/?${params.toString()}` : '/')
-  }
-}
-
+    if (value)
+        void notifications.load();
+    else
+        notifications.reset();
+});
+watch(() => route.path, () => {
+    if (user.value)
+        void notifications.load();
+});
+const commitSearch = (value) => {
+    const params = new URLSearchParams();
+    for (const [key, raw] of Object.entries(route.query)) {
+        const v = Array.isArray(raw) ? raw[0] : raw;
+        if (v != null)
+            params.set(key, String(v));
+    }
+    const trimmed = value.trim();
+    if (trimmed)
+        params.set('keyword', trimmed);
+    else
+        params.delete('keyword');
+    if (route.path === '/') {
+        router.replace({ query: Object.fromEntries(params) });
+    }
+    else {
+        router.push(params.size > 0 ? `/?${params.toString()}` : '/');
+    }
+};
 watch(draft, (value, _oldValue, onCleanup) => {
-  if (value === keyword.value) return
-  const timer = window.setTimeout(() => commitSearch(value), 300)
-  onCleanup(() => window.clearTimeout(timer))
-})
-
+    if (value === keyword.value)
+        return;
+    const timer = window.setTimeout(() => commitSearch(value), 300);
+    onCleanup(() => window.clearTimeout(timer));
+});
 const openCart = () => {
-  if (!user.value) {
-    message.info('Đăng nhập để xem giỏ hàng')
-    router.push({ path: '/login', state: { from: { pathname: route.path, search: route.fullPath.slice(route.path.length) }, openCart: true } })
-    return
-  }
-  ui.openDrawer('cart')
-}
-
-const onSelectMenu = (key: string) => {
-  if (key === 'logout') {
-    auth.logout()
-    router.replace('/login')
-    return
-  }
-  if (key === 'notifications') {
-    ui.openDrawer('notifications')
-    return
-  }
-  if (key === 'admin') {
-    router.push('/admin')
-    return
-  }
-  router.push(key === 'orders' ? '/orders' : '/profile')
-}
-
-const menuOptions = computed<DropdownOption[]>(() => [
-  ...(!isDesktop.value
-    ? [
-        {
-          key: 'notifications',
-          label: () =>
-            h('span', { class: 'flex items-center gap-2' }, [
-              'Thông báo',
-              notifications.unread > 0
-                ? h('span', { class: 'h-2 w-2 rounded-full bg-orange-600' })
-                : null,
-            ]),
-          icon: () => h(NIcon, { size: 16 }, () => h(NotificationsOutline)),
-        },
-        isAdmin.value
-          ? { key: 'admin', label: 'Trang quản trị', icon: () => h(NIcon, { size: 16 }, () => h(GridOutline)) }
-          : { key: 'orders', label: 'Đơn hàng của tôi', icon: () => h(NIcon, { size: 16 }, () => h(ReceiptOutline)) },
-      ]
-    : []),
-  ...(isAdmin.value && isDesktop.value
-    ? [{ key: 'admin', label: 'Trang quản trị', icon: () => h(NIcon, { size: 16 }, () => h(GridOutline)) }]
-    : []),
-  { key: 'account', label: 'Tài khoản', icon: () => h(NIcon, { size: 16 }, () => h(PersonOutline)) },
-  { key: 'logout', label: 'Đăng xuất', icon: () => h(NIcon, { size: 16 }, () => h(LogOutOutline)) },
-])
-
-const iconButtonClass =
-  'relative grid h-10 w-10 cursor-pointer place-items-center rounded-full text-stone-600 transition hover:bg-orange-50 hover:text-orange-800 focus-visible:outline-2'
+    if (!user.value) {
+        message.info('Đăng nhập để xem giỏ hàng');
+        router.push({ path: '/login', state: { from: { pathname: route.path, search: route.fullPath.slice(route.path.length) }, openCart: true } });
+        return;
+    }
+    ui.openDrawer('cart');
+};
+const onSelectMenu = (key) => {
+    if (key === 'logout') {
+        auth.logout();
+        router.replace('/login');
+        return;
+    }
+    if (key === 'notifications') {
+        ui.openDrawer('notifications');
+        return;
+    }
+    if (key === 'admin') {
+        router.push('/admin');
+        return;
+    }
+    router.push(key === 'orders' ? '/orders' : '/profile');
+};
+const menuOptions = computed(() => [
+    ...(!isDesktop.value
+        ? [
+            {
+                key: 'notifications',
+                label: () => h('span', { class: 'flex items-center gap-2' }, [
+                    'Thông báo',
+                    notifications.unread > 0
+                        ? h('span', { class: 'h-2 w-2 rounded-full bg-orange-600' })
+                        : null,
+                ]),
+                icon: () => h(NIcon, { size: 16 }, () => h(NotificationsOutline)),
+            },
+            isAdmin.value
+                ? { key: 'admin', label: 'Trang quản trị', icon: () => h(NIcon, { size: 16 }, () => h(GridOutline)) }
+                : { key: 'orders', label: 'Đơn hàng của tôi', icon: () => h(NIcon, { size: 16 }, () => h(ReceiptOutline)) },
+        ]
+        : []),
+    ...(isAdmin.value && isDesktop.value
+        ? [{ key: 'admin', label: 'Trang quản trị', icon: () => h(NIcon, { size: 16 }, () => h(GridOutline)) }]
+        : []),
+    { key: 'account', label: 'Tài khoản', icon: () => h(NIcon, { size: 16 }, () => h(PersonOutline)) },
+    { key: 'logout', label: 'Đăng xuất', icon: () => h(NIcon, { size: 16 }, () => h(LogOutOutline)) },
+]);
+const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-center rounded-full text-stone-600 transition hover:bg-orange-50 hover:text-orange-800 focus-visible:outline-2';
 </script>
 
 <template>

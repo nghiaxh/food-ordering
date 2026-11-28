@@ -1,11 +1,6 @@
-<script setup lang="ts">
-interface Props {
-  title: string
-  subtitle?: string
-  align?: 'center' | 'left'
-  eyebrow?: string
-}
-const props = withDefaults(defineProps<Props>(), { align: 'center' })
+<script setup>
+"use strict";
+const props = defineProps({ "title": { type: String, required: true }, "subtitle": { type: String, required: false }, "align": { type: null, default: 'center' }, "eyebrow": { type: String, required: false } });
 </script>
 
 <template>

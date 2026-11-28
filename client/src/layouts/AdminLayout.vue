@@ -1,96 +1,71 @@
-<script setup lang="ts">
-import { computed, ref, watch, h } from 'vue'
-import { useRoute, useRouter, RouterLink } from 'vue-router'
-import { NBadge, NButton, NAvatar, NConfigProvider, NDrawer, NDrawerContent, NDropdown, NIcon, NTooltip, type DropdownOption } from 'naive-ui'
-import {
-  HomeOutline,
-  ReceiptOutline,
-  PeopleOutline,
-  PricetagOutline,
-  GridOutline,
-  FlameOutline,
-  ChatbubbleOutline,
-  DocumentTextOutline,
-  MenuOutline,
-  NotificationsOutline,
-  PersonOutline,
-  LogOutOutline,
-} from '@vicons/ionicons5'
-import NotificationsDrawer from '@/user/notification/components/NotificationsDrawer.vue'
-import { adminGetOrders } from '@/admin/order/api'
-import { useAuthStore } from '@/user/auth/store'
-import { useNotificationStore } from '@/user/notification/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import { ADMIN_THEME_OVERRIDES } from '@/shared/theme'
-
-interface NavItem {
-  label: string
-  to: string
-  icon: unknown
-}
-
-const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
-  { title: 'Bán hàng', items: [
-    { label: 'Tổng quan', to: '/admin/dashboard', icon: HomeOutline },
-    { label: 'Đơn hàng', to: '/admin/orders', icon: ReceiptOutline },
-    { label: 'Khách hàng', to: '/admin/customers', icon: PeopleOutline },
-  ] },
-  { title: 'Thực đơn', items: [
-    { label: 'Món ăn', to: '/admin/foods', icon: PricetagOutline },
-    { label: 'Danh mục', to: '/admin/categories', icon: GridOutline },
-  ] },
-  { title: 'Marketing', items: [
-    { label: 'Khuyến mãi', to: '/admin/promotions', icon: FlameOutline },
-  ] },
-  { title: 'Hệ thống', items: [
-    { label: 'Chatbot', to: '/admin/chatbot', icon: ChatbubbleOutline },
-    { label: 'Báo cáo', to: '/admin/reports', icon: DocumentTextOutline },
-  ] },
-]
-
-const route = useRoute()
-const router = useRouter()
-const auth = useAuthStore()
-const notifications = useNotificationStore()
-const ui = useUiStore()
-const user = computed(() => auth.user)
-
-const drawerOpen = ref(false)
-const pendingCount = ref(0)
-const unread = computed(() => notifications.unread)
-
+<script setup>
+import { computed, ref, watch, h } from 'vue';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { NBadge, NButton, NAvatar, NConfigProvider, NDrawer, NDrawerContent, NDropdown, NIcon, NTooltip } from 'naive-ui';
+import { HomeOutline, ReceiptOutline, PeopleOutline, PricetagOutline, GridOutline, FlameOutline, ChatbubbleOutline, DocumentTextOutline, MenuOutline, NotificationsOutline, PersonOutline, LogOutOutline, } from '@vicons/ionicons5';
+import NotificationsDrawer from '@/user/notification/components/NotificationsDrawer.vue';
+import { adminGetOrders } from '@/admin/order/api';
+import { useAuthStore } from '@/user/auth/store';
+import { useNotificationStore } from '@/user/notification/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { ADMIN_THEME_OVERRIDES } from '@/shared/theme';
+const NAV_GROUPS = [
+    { title: 'Bán hàng', items: [
+            { label: 'Tổng quan', to: '/admin/dashboard', icon: HomeOutline },
+            { label: 'Đơn hàng', to: '/admin/orders', icon: ReceiptOutline },
+            { label: 'Khách hàng', to: '/admin/customers', icon: PeopleOutline },
+        ] },
+    { title: 'Thực đơn', items: [
+            { label: 'Món ăn', to: '/admin/foods', icon: PricetagOutline },
+            { label: 'Danh mục', to: '/admin/categories', icon: GridOutline },
+        ] },
+    { title: 'Marketing', items: [
+            { label: 'Khuyến mãi', to: '/admin/promotions', icon: FlameOutline },
+        ] },
+    { title: 'Hệ thống', items: [
+            { label: 'Chatbot', to: '/admin/chatbot', icon: ChatbubbleOutline },
+            { label: 'Báo cáo', to: '/admin/reports', icon: DocumentTextOutline },
+        ] },
+];
+const route = useRoute();
+const router = useRouter();
+const auth = useAuthStore();
+const notifications = useNotificationStore();
+const ui = useUiStore();
+const user = computed(() => auth.user);
+const drawerOpen = ref(false);
+const pendingCount = ref(0);
+const unread = computed(() => notifications.unread);
 const loadPending = async () => {
-  try {
-    const orders = await adminGetOrders()
-    pendingCount.value = orders.filter((o) => o.status === 'PENDING').length
-  } catch {
-    pendingCount.value = 0
-  }
-}
-watch(() => route.path, () => { void loadPending() }, { immediate: true })
-watch(
-  () => auth.user,
-  (u) => {
-    if (u) void notifications.load()
-    else notifications.reset()
-  },
-  { immediate: true },
-)
-
-const closeDrawer = () => { drawerOpen.value = false }
-const isActive = (item: NavItem) => route.path === item.to
-
-const menuOptions: DropdownOption[] = [
-  { key: 'account', label: 'Tài khoản', icon: () => h(NIcon, { size: 16 }, () => h(PersonOutline)) },
-  { key: 'logout', label: 'Đăng xuất', icon: () => h(NIcon, { size: 16 }, () => h(LogOutOutline)) },
-]
-const onSelectMenu = (key: string) => {
-  if (key === 'account') router.push('/profile')
-  else {
-    auth.logout()
-    router.replace('/login')
-  }
-}
+    try {
+        const orders = await adminGetOrders();
+        pendingCount.value = orders.filter((o) => o.status === 'PENDING').length;
+    }
+    catch {
+        pendingCount.value = 0;
+    }
+};
+watch(() => route.path, () => { void loadPending(); }, { immediate: true });
+watch(() => auth.user, (u) => {
+    if (u)
+        void notifications.load();
+    else
+        notifications.reset();
+}, { immediate: true });
+const closeDrawer = () => { drawerOpen.value = false; };
+const isActive = (item) => route.path === item.to;
+const menuOptions = [
+    { key: 'account', label: 'Tài khoản', icon: () => h(NIcon, { size: 16 }, () => h(PersonOutline)) },
+    { key: 'logout', label: 'Đăng xuất', icon: () => h(NIcon, { size: 16 }, () => h(LogOutOutline)) },
+];
+const onSelectMenu = (key) => {
+    if (key === 'account')
+        router.push('/profile');
+    else {
+        auth.logout();
+        router.replace('/login');
+    }
+};
 </script>
 
 <template>
@@ -162,7 +137,7 @@ const onSelectMenu = (key: string) => {
       </div>
 
       <!-- NDrawer khong render slot header/footer; phai bo NDrawerContent de co tieu de va nut dong. -->
-      <NDrawer :show="drawerOpen" placement="left" :width="260" :auto-focus="false" @update:show="(v: boolean) => !v && closeDrawer()">
+      <NDrawer :show="drawerOpen" placement="left" :width="260" :auto-focus="false" @update:show="(v) => !v && closeDrawer()">
         <NDrawerContent closable header-class="px-3 py-2" body-content-class="p-0">
           <template #header>
             <span class="flex items-center gap-2" @click="closeDrawer"></span>

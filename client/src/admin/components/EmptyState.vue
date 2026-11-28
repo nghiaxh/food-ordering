@@ -1,8 +1,7 @@
-<script setup lang="ts">
-import { NEmpty, NIcon } from 'naive-ui'
-import { FileTrayFullOutline } from '@vicons/ionicons5'
-
-withDefaults(defineProps<{ title: string; hint?: string }>(), { hint: '' })
+<script setup>
+import { NEmpty, NIcon } from 'naive-ui';
+import { FileTrayFullOutline } from '@vicons/ionicons5';
+defineProps({ "title": { type: String, required: true }, "hint": { type: String, default: '' } });
 </script>
 
 <template>

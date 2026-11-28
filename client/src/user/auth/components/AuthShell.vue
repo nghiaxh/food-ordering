@@ -1,12 +1,7 @@
-<script setup lang="ts">
-import { useRouter } from 'vue-router'
-
-interface Props {
-  title: string
-  maxWidth?: string
-}
-const props = withDefaults(defineProps<Props>(), { maxWidth: 'max-w-[400px]' })
-const router = useRouter()
+<script setup>
+import { useRouter } from 'vue-router';
+const props = defineProps({ "title": { type: String, required: true }, "maxWidth": { type: String, default: 'max-w-[400px]' } });
+const router = useRouter();
 </script>
 
 <template>

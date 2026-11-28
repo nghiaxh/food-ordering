@@ -1,20 +1,11 @@
-<script setup lang="ts">
-import { NModal, NButton } from 'naive-ui'
-
-interface Props {
-  title: string
-  show: boolean
-  saving?: boolean
-  width?: number
-  onClose: () => void
-  onSubmit: () => void
-}
-const props = withDefaults(defineProps<Props>(), { saving: false, width: 460 })
+<script setup>
+import { NModal, NButton } from 'naive-ui';
+const props = defineProps({ "title": { type: String, required: true }, "show": { type: Boolean, required: true }, "saving": { type: Boolean, default: false }, "width": { type: Number, default: 460 }, "onClose": { type: Function, required: true }, "onSubmit": { type: Function, required: true } });
 </script>
 
 <template>
   <!-- Modal chua Form: bam Luu van chay form.submit() qua onSubmit; cac hop bieu mau deu co cung nut Luu/Huy + loading. -->
-  <NModal :show="props.show" preset="card" :title="props.title" :style="{ width: `${props.width}px`, maxWidth: '95vw' }" @update:show="(v: boolean) => !v && props.onClose()">
+  <NModal :show="props.show" preset="card" :title="props.title" :style="{ width: `${props.width}px`, maxWidth: '95vw' }" @update:show="(v) => !v && props.onClose()">
     <slot />
     <template #footer>
       <div class="flex justify-end gap-2">

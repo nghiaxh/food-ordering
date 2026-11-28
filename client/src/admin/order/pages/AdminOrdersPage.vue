@@ -1,295 +1,250 @@
-<script setup lang="ts">
-import { computed, h, reactive, ref, watchEffect } from 'vue'
-import {
-  NButton,
-  NCheckbox,
-  NDataTable,
-  NDrawer,
-  NDrawerContent,
-  NInput,
-  NInputNumber,
-  NSelect,
-  NForm,
-  NFormItem,
-  NIcon,
-  NEmpty,
-  NTag,
-  NTooltip,
-  type DataTableColumns,
-} from 'naive-ui'
-import { TrashOutline } from '@vicons/ionicons5'
-import {
-  adminDeleteOrder,
-  adminGetOrders,
-  adminSaveOrder,
-  adminUpdateOrderStatus,
-  type AdminOrderPayload,
-} from '@/admin/order/api'
-import { adminGetUsers } from '@/admin/customer/api'
-import { adminUpdateOrderPayment } from '@/admin/payment/api'
-import { getFoods } from '@/user/menu/api'
-import useAsyncData from '@/composables/useAsyncData'
-import useAsyncAction from '@/composables/useAsyncAction'
-import useBusySet from '@/composables/useBusySet'
-import type { Order, OrderStatus } from '@/shared/types'
-import { formatVND } from '@/shared/utils/format'
-import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_METHODS, allowedNextStatuses, canConfirmOrder, orderCode } from '@/shared/utils/orders'
-import { PHONE_PATTERN } from '@/shared/utils/validators'
-import { confirmRemove, runAndMessage, STATUS_TONE_CLASS, type StatusTone } from '@/admin/components/shared'
-import PageCard from '@/admin/components/PageCard.vue'
-import PageHeader from '@/admin/components/PageHeader.vue'
-import StatusDot from '@/admin/components/StatusDot.vue'
-import TableSkeleton from '@/admin/components/TableSkeleton.vue'
-import FormModal from '@/components/FormModal.vue'
-import { message } from '@/shared/api/message'
-
-const ORDER_STATUSES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'PREPARING', 'COMPLETED', 'CANCELLED']
-const CREATABLE_STATUSES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'CANCELLED']
-const STATUS_TONE: Record<OrderStatus, StatusTone> = {
-  PENDING: 'warning',
-  CONFIRMED: 'info',
-  PREPARING: 'progress',
-  COMPLETED: 'success',
-  CANCELLED: 'danger',
-}
-
-const { data: orders, loading, error, refresh } = useAsyncData(() => adminGetOrders(), () => [])
-const { data: users } = useAsyncData(() => adminGetUsers(), () => [])
-const { data: foods } = useAsyncData(() => getFoods(undefined, undefined), () => [])
+<script setup>
+import { computed, h, reactive, ref, watchEffect } from 'vue';
+import { NButton, NCheckbox, NDataTable, NDrawer, NDrawerContent, NInput, NInputNumber, NSelect, NForm, NFormItem, NIcon, NEmpty, NTag, NTooltip, } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
+import { adminDeleteOrder, adminGetOrders, adminSaveOrder, adminUpdateOrderStatus, } from '@/admin/order/api';
+import { adminGetUsers } from '@/admin/customer/api';
+import { adminUpdateOrderPayment } from '@/admin/payment/api';
+import { getFoods } from '@/user/menu/api';
+import useAsyncData from '@/composables/useAsyncData';
+import useAsyncAction from '@/composables/useAsyncAction';
+import useBusySet from '@/composables/useBusySet';
+import { formatVND } from '@/shared/utils/format';
+import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_METHODS, allowedNextStatuses, canConfirmOrder, orderCode } from '@/shared/utils/orders';
+import { PHONE_PATTERN } from '@/shared/utils/validators';
+import { confirmRemove, runAndMessage, STATUS_TONE_CLASS } from '@/admin/components/shared';
+import PageCard from '@/admin/components/PageCard.vue';
+import PageHeader from '@/admin/components/PageHeader.vue';
+import StatusDot from '@/admin/components/StatusDot.vue';
+import TableSkeleton from '@/admin/components/TableSkeleton.vue';
+import FormModal from '@/components/FormModal.vue';
+import { message } from '@/shared/api/message';
+const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'PREPARING', 'COMPLETED', 'CANCELLED'];
+const CREATABLE_STATUSES = ['PENDING', 'CONFIRMED', 'CANCELLED'];
+const STATUS_TONE = {
+    PENDING: 'warning',
+    CONFIRMED: 'info',
+    PREPARING: 'progress',
+    COMPLETED: 'success',
+    CANCELLED: 'danger',
+};
+const { data: orders, loading, error, refresh } = useAsyncData(() => adminGetOrders(), () => []);
+const { data: users } = useAsyncData(() => adminGetUsers(), () => []);
+const { data: foods } = useAsyncData(() => getFoods(undefined, undefined), () => []);
 watchEffect(() => {
-  if (error.value) message.error('Không tải được đơn hàng')
-})
-
-const { run: updateStatus } = useAsyncAction(
-  (payload: { id: number; status: OrderStatus }) => adminUpdateOrderStatus(payload.id, payload.status),
-)
-const { run: updatePayment } = useAsyncAction(
-  (payload: { id: number; paid: boolean }) => adminUpdateOrderPayment(payload.id, payload.paid),
-)
-const { run: saveOrder, pending: saving } = useAsyncAction(
-  (payload: { id: number | null; data: AdminOrderPayload }) => adminSaveOrder(payload.id, payload.data),
-)
-const { run: deleteOrder } = useAsyncAction((id: number) => adminDeleteOrder(id))
-const { busyIds, mark } = useBusySet()
-
-const statusFilter = ref<OrderStatus | 'ALL'>('ALL')
-const detailId = ref<number | null>(null)
-const modal = ref(false)
-const editing = ref<Order | null>(null)
-
-const detail = computed(() => orders.value?.find((o) => o.id === detailId.value) ?? null)
+    if (error.value)
+        message.error('Không tải được đơn hàng');
+});
+const { run: updateStatus } = useAsyncAction((payload) => adminUpdateOrderStatus(payload.id, payload.status));
+const { run: updatePayment } = useAsyncAction((payload) => adminUpdateOrderPayment(payload.id, payload.paid));
+const { run: saveOrder, pending: saving } = useAsyncAction((payload) => adminSaveOrder(payload.id, payload.data));
+const { run: deleteOrder } = useAsyncAction((id) => adminDeleteOrder(id));
+const { busyIds, mark } = useBusySet();
+const statusFilter = ref('ALL');
+const detailId = ref(null);
+const modal = ref(false);
+const editing = ref(null);
+const detail = computed(() => orders.value?.find((o) => o.id === detailId.value) ?? null);
 const rows = computed(() => {
-  const list = orders.value ?? []
-  const filtered = statusFilter.value === 'ALL' ? list : list.filter((o) => o.status === statusFilter.value)
-  return [...filtered].sort((a, b) => b.id - a.id)
-})
-const finalState = (o: Order) => o.status === 'COMPLETED' || o.status === 'CANCELLED'
+    const list = orders.value ?? [];
+    const filtered = statusFilter.value === 'ALL' ? list : list.filter((o) => o.status === statusFilter.value);
+    return [...filtered].sort((a, b) => b.id - a.id);
+});
+const finalState = (o) => o.status === 'COMPLETED' || o.status === 'CANCELLED';
 // Don da giao/huy bi khoa; da thu tien hoac da xac nhan chi sua thong tin giao hang.
-const itemsLocked = computed(() =>
-  !!editing.value && !(editing.value.status === 'PENDING' && editing.value.paymentStatus === 'UNPAID'),
-)
-
-const changeStatus = async (id: number, status: OrderStatus) => {
-  mark(id, true)
-  const res = await updateStatus({ id, status })
-  mark(id, false)
-  await runAndMessage(res, {
-    success: 'Đã cập nhật trạng thái',
-    fallback: 'Cập nhật thất bại',
-    onSuccess: () => void refresh(),
-  })
-}
-const changePayment = async (id: number, paid: boolean) => {
-  mark(id, true)
-  const res = await updatePayment({ id, paid })
-  mark(id, false)
-  await runAndMessage(res, {
-    success: 'Đã cập nhật trạng thái thanh toán',
-    fallback: 'Cập nhật thanh toán thất bại',
-    onSuccess: () => void refresh(),
-  })
-}
-
+const itemsLocked = computed(() => !!editing.value && !(editing.value.status === 'PENDING' && editing.value.paymentStatus === 'UNPAID'));
+const changeStatus = async (id, status) => {
+    mark(id, true);
+    const res = await updateStatus({ id, status });
+    mark(id, false);
+    await runAndMessage(res, {
+        success: 'Đã cập nhật trạng thái',
+        fallback: 'Cập nhật thất bại',
+        onSuccess: () => void refresh(),
+    });
+};
+const changePayment = async (id, paid) => {
+    mark(id, true);
+    const res = await updatePayment({ id, paid });
+    mark(id, false);
+    await runAndMessage(res, {
+        success: 'Đã cập nhật trạng thái thanh toán',
+        fallback: 'Cập nhật thanh toán thất bại',
+        onSuccess: () => void refresh(),
+    });
+};
 const form = reactive({
-  customerEmail: '',
-  receiverName: '',
-  phone: '',
-  address: '',
-  paymentMethod: 'COD',
-  status: 'PENDING' as OrderStatus,
-  paid: false,
-  note: '',
-  items: [] as Array<{ foodId: number | null; quantity: number }>,
-})
-const formRef = ref<InstanceType<typeof NForm> | null>(null)
-const userOptions = computed(() => (users.value ?? []).filter((u) => u.email).map((u) => ({ label: `${u.fullName} (${u.email})`, value: u.email })))
-const foodOptions = computed(() =>
-  (foods.value ?? []).map((f) => ({
+    customerEmail: '',
+    receiverName: '',
+    phone: '',
+    address: '',
+    paymentMethod: 'COD',
+    status: 'PENDING',
+    paid: false,
+    note: '',
+    items: [],
+});
+const formRef = ref(null);
+const userOptions = computed(() => (users.value ?? []).filter((u) => u.email).map((u) => ({ label: `${u.fullName} (${u.email})`, value: u.email })));
+const foodOptions = computed(() => (foods.value ?? []).map((f) => ({
     label: `${f.name} · ${formatVND(f.price)}${f.available ? '' : ' (tạm hết)'}`,
     value: f.id,
     disabled: !f.available,
-  })),
-)
-const statusOptions = computed(() =>
-  (editing.value ? ORDER_STATUSES : CREATABLE_STATUSES).map((s) => ({
+})));
+const statusOptions = computed(() => (editing.value ? ORDER_STATUSES : CREATABLE_STATUSES).map((s) => ({
     label: ORDER_STATUS_LABEL[s],
     value: s,
-    disabled:
-      s === 'CONFIRMED' &&
-      !!editing.value &&
-      !canConfirmOrder(editing.value),
-  })),
-)
-
+    disabled: s === 'CONFIRMED' &&
+        !!editing.value &&
+        !canConfirmOrder(editing.value),
+})));
 const openCreate = () => {
-  editing.value = null
-  Object.assign(form, { customerEmail: '', receiverName: '', phone: '', address: '', paymentMethod: 'COD', status: 'PENDING', paid: false, note: '', items: [{ foodId: null, quantity: 1 }] })
-  modal.value = true
-}
-const openEdit = (o: Order) => {
-  editing.value = o
-  Object.assign(form, {
-    customerEmail: o.user?.email ?? '',
-    receiverName: o.receiverName,
-    phone: o.phone,
-    address: o.address,
-    paymentMethod: o.paymentMethod,
-    status: o.status,
-    paid: o.paymentStatus === 'PAID',
-    note: o.note ?? '',
-    items: o.items.map((i) => ({ foodId: i.food?.id ?? null, quantity: i.quantity })),
-  })
-  modal.value = true
-}
-const addItem = () => form.items.push({ foodId: null, quantity: 1 })
-const removeItem = (index: number) => form.items.splice(index, 1)
-
+    editing.value = null;
+    Object.assign(form, { customerEmail: '', receiverName: '', phone: '', address: '', paymentMethod: 'COD', status: 'PENDING', paid: false, note: '', items: [{ foodId: null, quantity: 1 }] });
+    modal.value = true;
+};
+const openEdit = (o) => {
+    editing.value = o;
+    Object.assign(form, {
+        customerEmail: o.user?.email ?? '',
+        receiverName: o.receiverName,
+        phone: o.phone,
+        address: o.address,
+        paymentMethod: o.paymentMethod,
+        status: o.status,
+        paid: o.paymentStatus === 'PAID',
+        note: o.note ?? '',
+        items: o.items.map((i) => ({ foodId: i.food?.id ?? null, quantity: i.quantity })),
+    });
+    modal.value = true;
+};
+const addItem = () => form.items.push({ foodId: null, quantity: 1 });
+const removeItem = (index) => form.items.splice(index, 1);
 const submit = async () => {
-  try {
-    await formRef.value?.validate()
-  } catch {
-    message.error('Vui lòng nhập đầy đủ thông tin')
-    return
-  }
-  // Don da qua buoc dat mon khong gui danh sach mon de tranh sua mon sai luat.
-  const { items, ...rest } = form
-  const data: AdminOrderPayload = {
-    ...rest,
-    note: form.note.trim() || undefined,
-    ...(itemsLocked.value ? {} : { items: items.map((i) => ({ foodId: i.foodId ?? undefined, quantity: i.quantity })) }),
-  }
-  const res = await saveOrder({ id: editing.value?.id ?? null, data })
-  await runAndMessage(res, {
-    success: editing.value ? 'Đã cập nhật đơn hàng' : 'Đã tạo đơn hàng',
-    fallback: 'Lưu thất bại',
-    onSuccess: () => {
-      modal.value = false
-      editing.value = null
-      void refresh()
-    },
-  })
-}
-
-const remove = async (id: number) => {
-  mark(id, true)
-  const res = await deleteOrder(id)
-  mark(id, false)
-  await runAndMessage(res, {
-    success: 'Đã xóa đơn hàng',
-    fallback: 'Xóa thất bại',
-    onSuccess: () => {
-      if (detailId.value === id) detailId.value = null
-      void refresh()
-    },
-  })
-}
-
+    try {
+        await formRef.value?.validate();
+    }
+    catch {
+        message.error('Vui lòng nhập đầy đủ thông tin');
+        return;
+    }
+    // Don da qua buoc dat mon khong gui danh sach mon de tranh sua mon sai luat.
+    const { items, ...rest } = form;
+    const data = {
+        ...rest,
+        note: form.note.trim() || undefined,
+        ...(itemsLocked.value ? {} : { items: items.map((i) => ({ foodId: i.foodId ?? undefined, quantity: i.quantity })) }),
+    };
+    const res = await saveOrder({ id: editing.value?.id ?? null, data });
+    await runAndMessage(res, {
+        success: editing.value ? 'Đã cập nhật đơn hàng' : 'Đã tạo đơn hàng',
+        fallback: 'Lưu thất bại',
+        onSuccess: () => {
+            modal.value = false;
+            editing.value = null;
+            void refresh();
+        },
+    });
+};
+const remove = async (id) => {
+    mark(id, true);
+    const res = await deleteOrder(id);
+    mark(id, false);
+    await runAndMessage(res, {
+        success: 'Đã xóa đơn hàng',
+        fallback: 'Xóa thất bại',
+        onSuccess: () => {
+            if (detailId.value === id)
+                detailId.value = null;
+            void refresh();
+        },
+    });
+};
 const counts = computed(() => {
-  const acc = new Map<OrderStatus, number>()
-  for (const status of ORDER_STATUSES) {
-    acc.set(status, (orders.value ?? []).filter((o) => o.status === status).length)
-  }
-  return acc
-})
-
-const columns: DataTableColumns<Order> = [
-  { title: 'Mã đơn', key: 'id', width: 90, fixed: 'left', render: (row) => h('span', { class: 'text-sm tabular-nums' }, `#${orderCode(row.id)}`) },
-  {
-    title: 'Khách', key: 'receiver', width: 160, fixed: 'left',
-    render: (row) => h('div', { class: 'flex flex-col text-stone-700' }, [
-      h('span', { class: 'block truncate text-sm font-medium', title: row.receiverName }, row.receiverName),
-      h('span', { class: 'text-xs tabular-nums text-stone-400' }, row.phone),
-    ]),
-  },
-  { title: 'Địa chỉ', key: 'address', width: 190, render: (row) => h('span', { class: 'text-sm text-stone-500' }, row.address) },
-  {
-    title: 'Món đặt', key: 'items', width: 100,
-    render: (row) => h(NTag, { size: 'small', round: false, bordered: false }, () =>
-      `${row.items.reduce((sum, i) => sum + i.quantity, 0)} món`),
-  },
-  { title: 'Tổng tiền', key: 'total', width: 130, render: (row) => h('b', { class: 'text-sm tabular-nums' }, formatVND(row.total)) },
-  {
-    title: 'Trạng thái', key: 'status', width: 160,
-    render: (row) => h(StatusDot, { tone: STATUS_TONE[row.status], label: ORDER_STATUS_LABEL[row.status] ?? row.status }),
-  },
-  {
-    title: 'Thao tác nhanh', key: 'actions', width: 270,
-    render: (row) => {
-      const nexts = allowedNextStatuses(row.status)
-      const primaryNext = nexts.find((s) => s !== 'CANCELLED')
-      const blockedByQr = primaryNext === 'CONFIRMED' && !canConfirmOrder(row)
-      return h('div', { class: 'flex items-center gap-1.5' }, [
-        primaryNext
-          ? h(NTooltip, { ...(blockedByQr ? { title: 'Khách chưa thanh toán' } : {}) }, {
-              trigger: () => h('span', {}, [
-                h(NButton, {
-                  type: 'primary',
-                  size: 'small',
-                  loading: busyIds.value.has(row.id),
-                  disabled: blockedByQr,
-                  onClick: () => void changeStatus(row.id, primaryNext),
-                }, () => (primaryNext === 'CONFIRMED' ? 'Duyệt đơn' : primaryNext === 'PREPARING' ? 'Giao hàng' : 'Hoàn thành')),
-              ]),
-            })
-          : null,
-        h(NButton, { size: 'small', onClick: () => { detailId.value = row.id } }, () => 'Chi tiết'),
-        h(NButton, {
-          size: 'small',
-          disabled: finalState(row),
-          title: finalState(row) ? 'Đơn đã chốt nên không sửa được' : undefined,
-          onClick: () => openEdit(row),
-        }, () => 'Sửa'),
-        h(NButton, {
-          size: 'small', type: 'error', ghost: true,
-          loading: busyIds.value.has(row.id),
-          'aria-label': 'Xóa đơn',
-          title: 'Xóa đơn',
-          onClick: () => confirmRemove({ title: 'Xóa đơn này?', onOk: () => remove(row.id) }),
-        }, () => h(NIcon, { size: 15 }, () => h(TrashOutline))),
-      ])
+    const acc = new Map();
+    for (const status of ORDER_STATUSES) {
+        acc.set(status, (orders.value ?? []).filter((o) => o.status === status).length);
+    }
+    return acc;
+});
+const columns = [
+    { title: 'Mã đơn', key: 'id', width: 90, fixed: 'left', render: (row) => h('span', { class: 'text-sm tabular-nums' }, `#${orderCode(row.id)}`) },
+    {
+        title: 'Khách', key: 'receiver', width: 160, fixed: 'left',
+        render: (row) => h('div', { class: 'flex flex-col text-stone-700' }, [
+            h('span', { class: 'block truncate text-sm font-medium', title: row.receiverName }, row.receiverName),
+            h('span', { class: 'text-xs tabular-nums text-stone-400' }, row.phone),
+        ]),
     },
-  },
-]
-
-const STATUS_TABS = computed<Array<{ key: OrderStatus | 'ALL'; label: string; dot?: string }>>(() => [
-  { key: 'ALL' as const, label: `Tất cả (${orders.value?.length ?? 0})` },
-  ...ORDER_STATUSES.map((s) => ({ key: s as OrderStatus | 'ALL', label: `${ORDER_STATUS_LABEL[s]}${counts.value.get(s) ? ` (${counts.value.get(s)})` : ''}`, dot: STATUS_TONE_CLASS[STATUS_TONE[s]] })),
-])
-
-const onDetailStatusChange = (s: string) => {
-  if (detail.value) changeStatus(detail.value.id, s as OrderStatus)
-}
-const statusSelectOptions = computed(() => {  const d = detail.value
-  if (!d) return []
-  return [
-    { label: ORDER_STATUS_LABEL[d.status], value: d.status as string, disabled: true },
-    ...allowedNextStatuses(d.status).map((s) => ({
-      label: ORDER_STATUS_LABEL[s],
-      value: s as string,
-      disabled: s === 'CONFIRMED' && !canConfirmOrder(d),
-    })),
-  ]
-})
+    { title: 'Địa chỉ', key: 'address', width: 190, render: (row) => h('span', { class: 'text-sm text-stone-500' }, row.address) },
+    {
+        title: 'Món đặt', key: 'items', width: 100,
+        render: (row) => h(NTag, { size: 'small', round: false, bordered: false }, () => `${row.items.reduce((sum, i) => sum + i.quantity, 0)} món`),
+    },
+    { title: 'Tổng tiền', key: 'total', width: 130, render: (row) => h('b', { class: 'text-sm tabular-nums' }, formatVND(row.total)) },
+    {
+        title: 'Trạng thái', key: 'status', width: 160,
+        render: (row) => h(StatusDot, { tone: STATUS_TONE[row.status], label: ORDER_STATUS_LABEL[row.status] ?? row.status }),
+    },
+    {
+        title: 'Thao tác nhanh', key: 'actions', width: 270,
+        render: (row) => {
+            const nexts = allowedNextStatuses(row.status);
+            const primaryNext = nexts.find((s) => s !== 'CANCELLED');
+            const blockedByQr = primaryNext === 'CONFIRMED' && !canConfirmOrder(row);
+            return h('div', { class: 'flex items-center gap-1.5' }, [
+                primaryNext
+                    ? h(NTooltip, { ...(blockedByQr ? { title: 'Khách chưa thanh toán' } : {}) }, {
+                        trigger: () => h('span', {}, [
+                            h(NButton, {
+                                type: 'primary',
+                                size: 'small',
+                                loading: busyIds.value.has(row.id),
+                                disabled: blockedByQr,
+                                onClick: () => void changeStatus(row.id, primaryNext),
+                            }, () => (primaryNext === 'CONFIRMED' ? 'Duyệt đơn' : primaryNext === 'PREPARING' ? 'Giao hàng' : 'Hoàn thành')),
+                        ]),
+                    })
+                    : null,
+                h(NButton, { size: 'small', onClick: () => { detailId.value = row.id; } }, () => 'Chi tiết'),
+                h(NButton, {
+                    size: 'small',
+                    disabled: finalState(row),
+                    title: finalState(row) ? 'Đơn đã chốt nên không sửa được' : undefined,
+                    onClick: () => openEdit(row),
+                }, () => 'Sửa'),
+                h(NButton, {
+                    size: 'small', type: 'error', ghost: true,
+                    loading: busyIds.value.has(row.id),
+                    'aria-label': 'Xóa đơn',
+                    title: 'Xóa đơn',
+                    onClick: () => confirmRemove({ title: 'Xóa đơn này?', onOk: () => remove(row.id) }),
+                }, () => h(NIcon, { size: 15 }, () => h(TrashOutline))),
+            ]);
+        },
+    },
+];
+const STATUS_TABS = computed(() => [
+    { key: 'ALL', label: `Tất cả (${orders.value?.length ?? 0})` },
+    ...ORDER_STATUSES.map((s) => ({ key: s, label: `${ORDER_STATUS_LABEL[s]}${counts.value.get(s) ? ` (${counts.value.get(s)})` : ''}`, dot: STATUS_TONE_CLASS[STATUS_TONE[s]] })),
+]);
+const onDetailStatusChange = (s) => {
+    if (detail.value)
+        changeStatus(detail.value.id, s);
+};
+const statusSelectOptions = computed(() => {
+    const d = detail.value;
+    if (!d)
+        return [];
+    return [
+        { label: ORDER_STATUS_LABEL[d.status], value: d.status, disabled: true },
+        ...allowedNextStatuses(d.status).map((s) => ({
+            label: ORDER_STATUS_LABEL[s],
+            value: s,
+            disabled: s === 'CONFIRMED' && !canConfirmOrder(d),
+        })),
+    ];
+});
 </script>
 
 <template>
@@ -319,12 +274,12 @@ const statusSelectOptions = computed(() => {  const d = detail.value
     <PageCard>
       <TableSkeleton v-if="loading && !orders" />
       <NEmpty v-else-if="rows.length === 0" class="py-10" description="Không có đơn hàng nào." />
-      <NDataTable v-else :columns="columns" :data="rows" :row-key="(row: Order) => row.id" :pagination="{ pageSize: 10 }" :scroll-x="1200" size="small" />
+      <NDataTable v-else :columns="columns" :data="rows" :row-key="(row) => row.id" :pagination="{ pageSize: 10 }" :scroll-x="1200" size="small" />
     </PageCard>
 
     <!-- Chi tiet don -->
     <!-- NDrawer khong render slot header; phai bo NDrawerContent de co tieu de va nut dong. -->
-    <NDrawer :show="detailId !== null" placement="right" :width="480" :auto-focus="false" @update:show="(v: boolean) => !v && (detailId = null)">
+    <NDrawer :show="detailId !== null" placement="right" :width="480" :auto-focus="false" @update:show="(v) => !v && (detailId = null)">
       <NDrawerContent closable header-class="px-4 py-3" body-content-class="px-4 py-3">
         <template #header>
           <span class="text-base font-semibold text-stone-900">{{ detail ? `Đơn #${orderCode(detail.id)}` : 'Chi tiết đơn' }}</span>

@@ -1,7 +1,6 @@
-<script setup lang="ts">
-import { NButton } from 'naive-ui'
-
-defineProps<{ onBrowse: () => void; onAsk: () => void }>()
+<script setup>
+import { NButton } from 'naive-ui';
+defineProps({ "onBrowse": { type: Function, required: true }, "onAsk": { type: Function, required: true } });
 </script>
 
 <template>

@@ -1,5 +1,6 @@
-<script setup lang="ts">
-defineProps<{ title: string }>()
+<script setup>
+"use strict";
+defineProps({ "title": { type: String, required: true } });
 </script>
 
 <template>

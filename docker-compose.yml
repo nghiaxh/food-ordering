@@ -41,7 +41,7 @@ services:
       UPLOAD_DIR: /app/uploads
     ports:
       - "8080:8080"
-    # tsx watch tu reload khi file doi; khong can buoc compile rieng.
+    # node --watch tu reload khi file doi; khong can buoc compile rieng.
     healthcheck:
       test:
         [
@@ -58,9 +58,7 @@ services:
       # nen khong dung pattern do o day.
       - ./server/src:/app/src
       - ./server/drizzle:/app/drizzle
-      - ./server/drizzle.config.ts:/app/drizzle.config.ts:ro
-      - ./server/tsconfig.json:/app/tsconfig.json:ro
-      - ./server/tsconfig.build.json:/app/tsconfig.build.json:ro
+      - ./server/drizzle.config.js:/app/drizzle.config.js:ro
       - uploads:/app/uploads
 
   client-dev:
@@ -89,8 +87,7 @@ services:
       - ./client/src:/app/src
       - ./client/public:/app/public
       - ./client/index.html:/app/index.html:ro
-      - ./client/vite.config.ts:/app/vite.config.ts:ro
-      - ./client/tsconfig.json:/app/tsconfig.json:ro
+      - ./client/vite.config.js:/app/vite.config.js:ro
 
   server-prod:
     build:

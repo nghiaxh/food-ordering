@@ -1,135 +1,112 @@
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { NButton, NIcon } from 'naive-ui'
-import { AlertCircleOutline } from '@vicons/ionicons5'
-import { getFood } from '@/user/menu/api'
-import { createReview, deleteReview, getReviews, updateReview } from '@/user/review/api'
-import useAsyncData from '@/composables/useAsyncData'
-import useAsyncAction from '@/composables/useAsyncAction'
-import { useAuthStore } from '@/user/auth/store'
-import { useCartStore } from '@/user/cart/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import { formatVND } from '@/shared/utils/format'
-import { spicyLabel } from '@/shared/utils/food-tags'
-import { reviewStats } from '@/shared/utils/reviews'
-import { apiErrorMessage } from '@/shared/utils/api-error'
-import { message } from '@/shared/api/message'
-import RatingStars from '@/user/review/components/RatingStars.vue'
-import ReviewSection from '@/user/review/components/ReviewSection.vue'
-import QuantityStepper from '@/components/QuantityStepper.vue'
-
-const route = useRoute()
-const router = useRouter()
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { NButton, NIcon } from 'naive-ui';
+import { AlertCircleOutline } from '@vicons/ionicons5';
+import { getFood } from '@/user/menu/api';
+import { createReview, deleteReview, getReviews, updateReview } from '@/user/review/api';
+import useAsyncData from '@/composables/useAsyncData';
+import useAsyncAction from '@/composables/useAsyncAction';
+import { useAuthStore } from '@/user/auth/store';
+import { useCartStore } from '@/user/cart/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { formatVND } from '@/shared/utils/format';
+import { spicyLabel } from '@/shared/utils/food-tags';
+import { reviewStats } from '@/shared/utils/reviews';
+import { apiErrorMessage } from '@/shared/utils/api-error';
+import { message } from '@/shared/api/message';
+import RatingStars from '@/user/review/components/RatingStars.vue';
+import ReviewSection from '@/user/review/components/ReviewSection.vue';
+import QuantityStepper from '@/components/QuantityStepper.vue';
+const route = useRoute();
+const router = useRouter();
 // Nut quay lai uu tien `state.from` do the mon truyen (kem query bo loc); nguoc lai ve "/".
-const from = computed(() => (history.state as { from?: string } | null)?.from)
-const foodId = computed(() => Number(route.params.id))
-const qty = ref(1)
-const adding = ref(false)
-const auth = useAuthStore()
-const cart = useCartStore()
-const ui = useUiStore()
-
-const {
-  data: food,
-  loading: foodLoading,
-  error: foodError,
-  refresh: reloadFood,
-} = useAsyncData((signal) => getFood(foodId.value, signal), () => [foodId.value])
-
-const {
-  data: reviews,
-  loading: reviewsLoading,
-  error: reviewsError,
-  refresh: refreshReviews,
-} = useAsyncData((signal) => getReviews(foodId.value, signal), () => [foodId.value])
-
-const { run: submitReview, pending: reviewPending } = useAsyncAction(
-  (payload: { foodId: number; rating: number; comment?: string }) => createReview(payload),
-)
-const { run: editReview, pending: editPending } = useAsyncAction(
-  (payload: { id: number; rating: number; comment?: string }) =>
-    updateReview(payload.id, { rating: payload.rating, comment: payload.comment }),
-)
-const { run: removeReview } = useAsyncAction((id: number) => deleteReview(id))
-
-const goBack = () => router.push(from.value ?? '/')
-
+const from = computed(() => history.state?.from);
+const foodId = computed(() => Number(route.params.id));
+const qty = ref(1);
+const adding = ref(false);
+const auth = useAuthStore();
+const cart = useCartStore();
+const ui = useUiStore();
+const { data: food, loading: foodLoading, error: foodError, refresh: reloadFood, } = useAsyncData((signal) => getFood(foodId.value, signal), () => [foodId.value]);
+const { data: reviews, loading: reviewsLoading, error: reviewsError, refresh: refreshReviews, } = useAsyncData((signal) => getReviews(foodId.value, signal), () => [foodId.value]);
+const { run: submitReview, pending: reviewPending } = useAsyncAction((payload) => createReview(payload));
+const { run: editReview, pending: editPending } = useAsyncAction((payload) => updateReview(payload.id, { rating: payload.rating, comment: payload.comment }));
+const { run: removeReview } = useAsyncAction((id) => deleteReview(id));
+const goBack = () => router.push(from.value ?? '/');
 const addToCart = async () => {
-  const current = food.value
-  if (!current?.available || adding.value) return
-  if (!auth.user) {
-    message.info('Đăng nhập để thêm món vào giỏ')
-    router.push({ path: '/login', state: { from: { pathname: route.path, search: route.fullPath.slice(route.path.length) } } })
-    return
-  }
-  const quantity = qty.value
-  adding.value = true
-  try {
-    const ok = await cart.add(current, quantity)
-    if (ok) {
-      message.success(`Đã thêm ${quantity} phần ${current.name} vào giỏ`)
-      ui.openDrawer('cart')
+    const current = food.value;
+    if (!current?.available || adding.value)
+        return;
+    if (!auth.user) {
+        message.info('Đăng nhập để thêm món vào giỏ');
+        router.push({ path: '/login', state: { from: { pathname: route.path, search: route.fullPath.slice(route.path.length) } } });
+        return;
     }
-  } finally {
-    adding.value = false
-  }
-}
-
-const onReview = async (payload: { foodId: number; rating: number; comment?: string }) => {
-  if (!auth.user) {
-    message.warning('Vui lòng đăng nhập để đánh giá')
-    return { ok: false as const, error: new Error('Chưa đăng nhập') }
-  }
-  const res = await submitReview(payload)
-  if (res.ok) {
-    message.success('Cảm ơn bạn đã đánh giá!')
-    void refreshReviews()
-  } else {
-    message.error(apiErrorMessage(res.error) ?? 'Gửi đánh giá thất bại. Vui lòng thử lại.')
-  }
-  return res
-}
-
-const onEditReview = async (id: number, payload: { rating: number; comment?: string }) => {
-  const res = await editReview({ id, ...payload })
-  if (res.ok) {
-    message.success('Đã cập nhật đánh giá!')
-    void refreshReviews()
-  } else {
-    message.error(apiErrorMessage(res.error) ?? 'Cập nhật đánh giá thất bại.')
-  }
-  return res
-}
-
-const onDeleteReview = async (id: number) => {
-  const res = await removeReview(id)
-  if (res.ok) {
-    message.success('Đã xóa đánh giá')
-    void refreshReviews()
-  } else {
-    message.error(apiErrorMessage(res.error) ?? 'Xóa đánh giá thất bại.')
-  }
-  return res
-}
-
-const unit = computed(() => (food.value ? (food.value.discountedPrice ?? food.value.price) : 0))
-const scrollToReviews = () => document.getElementById('danh-gia')?.scrollIntoView({ behavior: 'smooth' })
-const saving = computed(() => (food.value ? Math.max(0, food.value.price - unit.value) : 0))
-const stats = computed(() => reviewStats(reviews.value ?? []))
-const unavailable = computed(() => !!food.value && !food.value.available)
-const allergens = computed(() =>
-  food.value?.allergens ? food.value.allergens.split(',').map((t) => t.trim()).filter(Boolean) : [],
-)
+    const quantity = qty.value;
+    adding.value = true;
+    try {
+        const ok = await cart.add(current, quantity);
+        if (ok) {
+            message.success(`Đã thêm ${quantity} phần ${current.name} vào giỏ`);
+            ui.openDrawer('cart');
+        }
+    }
+    finally {
+        adding.value = false;
+    }
+};
+const onReview = async (payload) => {
+    if (!auth.user) {
+        message.warning('Vui lòng đăng nhập để đánh giá');
+        return { ok: false, error: new Error('Chưa đăng nhập') };
+    }
+    const res = await submitReview(payload);
+    if (res.ok) {
+        message.success('Cảm ơn bạn đã đánh giá!');
+        void refreshReviews();
+    }
+    else {
+        message.error(apiErrorMessage(res.error) ?? 'Gửi đánh giá thất bại. Vui lòng thử lại.');
+    }
+    return res;
+};
+const onEditReview = async (id, payload) => {
+    const res = await editReview({ id, ...payload });
+    if (res.ok) {
+        message.success('Đã cập nhật đánh giá!');
+        void refreshReviews();
+    }
+    else {
+        message.error(apiErrorMessage(res.error) ?? 'Cập nhật đánh giá thất bại.');
+    }
+    return res;
+};
+const onDeleteReview = async (id) => {
+    const res = await removeReview(id);
+    if (res.ok) {
+        message.success('Đã xóa đánh giá');
+        void refreshReviews();
+    }
+    else {
+        message.error(apiErrorMessage(res.error) ?? 'Xóa đánh giá thất bại.');
+    }
+    return res;
+};
+const unit = computed(() => (food.value ? (food.value.discountedPrice ?? food.value.price) : 0));
+const scrollToReviews = () => document.getElementById('danh-gia')?.scrollIntoView({ behavior: 'smooth' });
+const saving = computed(() => (food.value ? Math.max(0, food.value.price - unit.value) : 0));
+const stats = computed(() => reviewStats(reviews.value ?? []));
+const unavailable = computed(() => !!food.value && !food.value.available);
+const allergens = computed(() => food.value?.allergens ? food.value.allergens.split(',').map((t) => t.trim()).filter(Boolean) : []);
 const specs = computed(() => [
-  { label: 'Phân loại', value: food.value?.category?.name ?? 'Khác' },
-  { label: 'Khẩu phần', value: `${food.value?.servingSize} người` },
-  { label: 'Độ cay', value: spicyLabel(food.value?.spicyLevel ?? 0) },
-  { label: 'Chế độ ăn', value: food.value?.dietaryTags || 'Thông thường' },
-])
-
+    { label: 'Phân loại', value: food.value?.category?.name ?? 'Khác' },
+    { label: 'Khẩu phần', value: `${food.value?.servingSize} người` },
+    { label: 'Độ cay', value: spicyLabel(food.value?.spicyLevel ?? 0) },
+    { label: 'Chế độ ăn', value: food.value?.dietaryTags || 'Thông thường' },
+]);
 // Doi mon (dieu huong tu trang chi tiet nay sang mon khac) thi reset so luong ve 1.
-watch(foodId, () => { qty.value = 1 })
+watch(foodId, () => { qty.value = 1; });
 </script>
 
 <template>

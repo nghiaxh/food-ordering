@@ -1,238 +1,195 @@
-<script setup lang="ts">
-import { computed, h, reactive, ref, watch } from 'vue'
-import {
-  NAlert,
-  NButton,
-  NDataTable,
-  NEmpty,
-  NForm,
-  NFormItem,
-  NIcon,
-  NInput,
-  NInputNumber,
-  NModal,
-  NPopover,
-  NProgress,
-  NSelect,
-  NSwitch,
-  NTag,
-  NUpload,
-  NUploadDragger,
-  type DataTableColumns,
-} from 'naive-ui'
-import {
-  CloudUploadOutline,
-  InformationCircleOutline,
-  RefreshOutline,
-} from '@vicons/ionicons5'
-import {
-  adminGetSettings,
-  adminSaveSetting,
-  adminGetDocuments,
-  adminGetDocumentChunks,
-  adminSaveDocument,
-  adminDeleteDocument,
-  adminUploadDocument,
-  adminReingestDocument,
-} from '@/admin/chatbot/api'
-import { getChatbotStatus } from '@/user/chatbot/api'
-import useAsyncData from '@/composables/useAsyncData'
-import useAsyncAction from '@/composables/useAsyncAction'
-import type { ChatbotStatus, KnowledgeChunkView, KnowledgeDoc } from '@/shared/types'
-import { apiErrorMessage } from '@/shared/utils/api-error'
-import { message } from '@/shared/api/message'
-import { confirmRemove } from '@/admin/components/shared'
-import PageCard from '@/admin/components/PageCard.vue'
-import PageHeader from '@/admin/components/PageHeader.vue'
-import FormModal from '@/components/FormModal.vue'
-
+<script setup>
+import { computed, h, reactive, ref, watch } from 'vue';
+import { NAlert, NButton, NDataTable, NEmpty, NForm, NFormItem, NIcon, NInput, NInputNumber, NModal, NPopover, NProgress, NSelect, NSwitch, NTag, NUpload, NUploadDragger, } from 'naive-ui';
+import { CloudUploadOutline, InformationCircleOutline, RefreshOutline, } from '@vicons/ionicons5';
+import { adminGetSettings, adminSaveSetting, adminGetDocuments, adminGetDocumentChunks, adminSaveDocument, adminDeleteDocument, adminUploadDocument, adminReingestDocument, } from '@/admin/chatbot/api';
+import { getChatbotStatus } from '@/user/chatbot/api';
+import useAsyncData from '@/composables/useAsyncData';
+import useAsyncAction from '@/composables/useAsyncAction';
+import { apiErrorMessage } from '@/shared/utils/api-error';
+import { message } from '@/shared/api/message';
+import { confirmRemove } from '@/admin/components/shared';
+import PageCard from '@/admin/components/PageCard.vue';
+import PageHeader from '@/admin/components/PageHeader.vue';
+import FormModal from '@/components/FormModal.vue';
 const CATEGORY_OPTIONS = [
-  { value: 'HOURS', label: 'Giờ mở cửa' },
-  { value: 'DELIVERY', label: 'Giao hàng' },
-  { value: 'PAYMENT', label: 'Thanh toán' },
-  { value: 'ORDER', label: 'Đặt / hủy đơn' },
-  { value: 'SHOP', label: 'Địa chỉ quán' },
-  { value: 'ALLERGY', label: 'Dị ứng, thành phần' },
-  { value: 'OTHER', label: 'Khác' },
-]
-const statusLabel = (status?: string, enabled = true): string => {
-  if (status === 'PENDING') return 'Đang xử lý'
-  if (status === 'EMBEDDING') return 'Đang embed'
-  if (status === 'FAILED') return 'Lỗi'
-  return enabled ? 'Sẵn sàng' : 'Tạm ngừng'
-}
-const categoryLabel = (v?: string | null): string =>
-  CATEGORY_OPTIONS.find((o) => o.value === v)?.label ?? (v || 'Khác')
-const maxSuggestions = ref(5)
-const extraRules = ref('')
-
-const docModal = ref(false)
-const editingDoc = ref<KnowledgeDoc | null>(null)
-const docForm = reactive({ title: '', category: '', keywords: '', content: '', enabled: true })
-const chunksDoc = ref<KnowledgeDoc | null>(null)
-const chunks = ref<KnowledgeChunkView[]>([])
-
-const uploadModal = ref(false)
-const uploading = ref(false)
-const uploadPercent = ref(0)
-const uploadName = ref('')
-
-const { data, loading, error, refresh } = useAsyncData(
-  () => Promise.all([adminGetSettings(), getChatbotStatus(), adminGetDocuments()]),
-  () => [],
-)
-
+    { value: 'HOURS', label: 'Giờ mở cửa' },
+    { value: 'DELIVERY', label: 'Giao hàng' },
+    { value: 'PAYMENT', label: 'Thanh toán' },
+    { value: 'ORDER', label: 'Đặt / hủy đơn' },
+    { value: 'SHOP', label: 'Địa chỉ quán' },
+    { value: 'ALLERGY', label: 'Dị ứng, thành phần' },
+    { value: 'OTHER', label: 'Khác' },
+];
+const statusLabel = (status, enabled = true) => {
+    if (status === 'PENDING')
+        return 'Đang xử lý';
+    if (status === 'EMBEDDING')
+        return 'Đang embed';
+    if (status === 'FAILED')
+        return 'Lỗi';
+    return enabled ? 'Sẵn sàng' : 'Tạm ngừng';
+};
+const categoryLabel = (v) => CATEGORY_OPTIONS.find((o) => o.value === v)?.label ?? (v || 'Khác');
+const maxSuggestions = ref(5);
+const extraRules = ref('');
+const docModal = ref(false);
+const editingDoc = ref(null);
+const docForm = reactive({ title: '', category: '', keywords: '', content: '', enabled: true });
+const chunksDoc = ref(null);
+const chunks = ref([]);
+const uploadModal = ref(false);
+const uploading = ref(false);
+const uploadPercent = ref(0);
+const uploadName = ref('');
+const { data, loading, error, refresh } = useAsyncData(() => Promise.all([adminGetSettings(), getChatbotStatus(), adminGetDocuments()]), () => []);
 watch(data, (value) => {
-  if (!value) return
-  const settings = Object.fromEntries(value[0].map((s) => [s.settingKey, s.settingValue]))
-  maxSuggestions.value = Math.min(5, Math.max(1, Number(settings.max_suggestions ?? 5) || 5))
-  extraRules.value = settings.extra_rules ?? ''
-}, { immediate: true })
-
-const status = computed<ChatbotStatus | null>(() => (data.value?.[1] as ChatbotStatus | undefined) ?? null)
-const documents = computed(() => data.value?.[2] ?? [])
-
-const { run: saveSettings, pending: savingSettings } = useAsyncAction(() =>
-  Promise.all([
+    if (!value)
+        return;
+    const settings = Object.fromEntries(value[0].map((s) => [s.settingKey, s.settingValue]));
+    maxSuggestions.value = Math.min(5, Math.max(1, Number(settings.max_suggestions ?? 5) || 5));
+    extraRules.value = settings.extra_rules ?? '';
+}, { immediate: true });
+const status = computed(() => data.value?.[1] ?? null);
+const documents = computed(() => data.value?.[2] ?? []);
+const { run: saveSettings, pending: savingSettings } = useAsyncAction(() => Promise.all([
     adminSaveSetting('max_suggestions', String(maxSuggestions.value)),
     adminSaveSetting('extra_rules', extraRules.value),
-  ]),
-)
+]));
 const onSaveSettings = async () => {
-  const res = await saveSettings()
-  if (res.ok) {
-    message.success('Đã lưu cài đặt chatbot')
-    void refresh()
-  } else {
-    message.error(apiErrorMessage(res.error) ?? 'Lưu thất bại')
-  }
-}
-
-const openEditDoc = (d: KnowledgeDoc) => {
-  editingDoc.value = d
-  Object.assign(docForm, { title: d.title ?? '', category: d.category ?? '', keywords: d.keywords ?? '', content: d.content ?? '', enabled: d.enabled })
-  docModal.value = true
-}
+    const res = await saveSettings();
+    if (res.ok) {
+        message.success('Đã lưu cài đặt chatbot');
+        void refresh();
+    }
+    else {
+        message.error(apiErrorMessage(res.error) ?? 'Lưu thất bại');
+    }
+};
+const openEditDoc = (d) => {
+    editingDoc.value = d;
+    Object.assign(docForm, { title: d.title ?? '', category: d.category ?? '', keywords: d.keywords ?? '', content: d.content ?? '', enabled: d.enabled });
+    docModal.value = true;
+};
 const saveDoc = async () => {
-  if (!docForm.title.trim() || !docForm.content.trim()) {
-    message.error('Tiêu đề và nội dung là bắt buộc')
-    return
-  }
-  try {
-    await adminSaveDocument(editingDoc.value?.id ?? null, { ...docForm })
-    message.success('Đã lưu tài liệu')
-    docModal.value = false
-    void refresh()
-  } catch (e) {
-    message.error(apiErrorMessage(e) ?? 'Lưu thất bại')
-  }
-}
-const deleteDoc = (d: KnowledgeDoc) => {
-  confirmRemove({
-    title: 'Xóa tài liệu này?',
-    content: 'Chatbot sẽ không tra được nội dung này nữa.',
-    onOk: async () => {
-      try {
-        await adminDeleteDocument(d.id)
-        message.success('Đã xóa tài liệu')
-        void refresh()
-      } catch (e) {
-        message.error(apiErrorMessage(e) ?? 'Xóa thất bại')
-      }
+    if (!docForm.title.trim() || !docForm.content.trim()) {
+        message.error('Tiêu đề và nội dung là bắt buộc');
+        return;
+    }
+    try {
+        await adminSaveDocument(editingDoc.value?.id ?? null, { ...docForm });
+        message.success('Đã lưu tài liệu');
+        docModal.value = false;
+        void refresh();
+    }
+    catch (e) {
+        message.error(apiErrorMessage(e) ?? 'Lưu thất bại');
+    }
+};
+const deleteDoc = (d) => {
+    confirmRemove({
+        title: 'Xóa tài liệu này?',
+        content: 'Chatbot sẽ không tra được nội dung này nữa.',
+        onOk: async () => {
+            try {
+                await adminDeleteDocument(d.id);
+                message.success('Đã xóa tài liệu');
+                void refresh();
+            }
+            catch (e) {
+                message.error(apiErrorMessage(e) ?? 'Xóa thất bại');
+            }
+        },
+    });
+};
+const handleUpload = async ({ file }) => {
+    const raw = file.file;
+    if (!raw) {
+        message.error('Không đọc được tệp tải lên');
+        return;
+    }
+    if (raw.size > 10 * 1024 * 1024) {
+        message.error('Tệp vượt quá 10 MB');
+        return;
+    }
+    uploadName.value = raw.name;
+    uploadPercent.value = 0;
+    uploading.value = true;
+    try {
+        const res = await adminUploadDocument(raw, '', '', '', (percent) => {
+            uploadPercent.value = percent;
+        });
+        uploadPercent.value = 100;
+        message.success(`Đã nạp tài liệu "${res.title}"`);
+        uploadModal.value = false;
+        void refresh();
+    }
+    catch (e) {
+        message.error(apiErrorMessage(e) ?? 'Tải lên thất bại');
+    }
+    finally {
+        uploading.value = false;
+    }
+};
+const reingest = async (id) => {
+    try {
+        await adminReingestDocument(id);
+        message.success('Đã cập nhật tài liệu');
+        void refresh();
+    }
+    catch (e) {
+        message.error(apiErrorMessage(e) ?? 'Cập nhật thất bại');
+    }
+};
+const viewChunks = async (d) => {
+    chunksDoc.value = d;
+    try {
+        chunks.value = await adminGetDocumentChunks(d.id);
+    }
+    catch {
+        chunks.value = [];
+    }
+};
+const docColumns = [
+    {
+        title: 'Tiêu đề',
+        key: 'title',
+        render: (row) => h('span', { class: 'font-medium text-stone-800' }, row.title),
     },
-  })
-}
-const handleUpload = async ({ file }: { file: { file?: File | null } }) => {
-  const raw = file.file
-  if (!raw) {
-    message.error('Không đọc được tệp tải lên')
-    return
-  }
-  if (raw.size > 10 * 1024 * 1024) {
-    message.error('Tệp vượt quá 10 MB')
-    return
-  }
-  uploadName.value = raw.name
-  uploadPercent.value = 0
-  uploading.value = true
-  try {
-    const res = await adminUploadDocument(raw, '', '', '', (percent) => {
-      uploadPercent.value = percent
-    })
-    uploadPercent.value = 100
-    message.success(`Đã nạp tài liệu "${res.title}"`)
-    uploadModal.value = false
-    void refresh()
-  } catch (e) {
-    message.error(apiErrorMessage(e) ?? 'Tải lên thất bại')
-  } finally {
-    uploading.value = false
-  }
-}
-const reingest = async (id: number) => {
-  try {
-    await adminReingestDocument(id)
-    message.success('Đã cập nhật tài liệu')
-    void refresh()
-  } catch (e) {
-    message.error(apiErrorMessage(e) ?? 'Cập nhật thất bại')
-  }
-}
-const viewChunks = async (d: KnowledgeDoc) => {
-  chunksDoc.value = d
-  try {
-    chunks.value = await adminGetDocumentChunks(d.id)
-  } catch {
-    chunks.value = []
-  }
-}
-
-const docColumns: DataTableColumns<KnowledgeDoc> = [
-  {
-    title: 'Tiêu đề',
-    key: 'title',
-    render: (row) => h('span', { class: 'font-medium text-stone-800' }, row.title),
-  },
-  {
-    title: 'Nhóm',
-    key: 'category',
-    width: 140,
-    render: (row) =>
-      h(
-        NTag,
-        { round: false, size: 'small', bordered: false, class: 'bg-stone-100 text-stone-600' },
-        () => categoryLabel(row.category),
-      ),
-  },
-  {
-    title: 'Trạng thái',
-    key: 'status',
-    width: 120,
-    render: (row) => {
-      const dot = row.status === 'PENDING' || row.status === 'EMBEDDING'
-        ? 'bg-amber-500'
-        : row.status === 'FAILED' || !row.enabled
-          ? 'bg-stone-400'
-          : 'bg-emerald-500'
-      return h('span', { class: 'inline-flex items-center gap-1.5 text-xs text-stone-600' }, [
-        h('span', { class: `h-1.5 w-1.5 rounded-full ${dot}` }),
-        statusLabel(row.status, row.enabled),
-      ])
+    {
+        title: 'Nhóm',
+        key: 'category',
+        width: 140,
+        render: (row) => h(NTag, { round: false, size: 'small', bordered: false, class: 'bg-stone-100 text-stone-600' }, () => categoryLabel(row.category)),
     },
-  },
-  {
-    title: 'Thao tác',
-    key: 'actions',
-    width: 210,
-    render: (row) =>
-      h('div', { class: 'flex flex-wrap items-center gap-1.5' }, [
-        h(NButton, { size: 'tiny', onClick: () => openEditDoc(row) }, () => 'Sửa'),
-        h(NButton, { size: 'tiny', onClick: () => viewChunks(row) }, () => 'Xem'),
-        h(NButton, { size: 'tiny', onClick: () => reingest(row.id) }, () => 'Cập nhật'),
-        h(NButton, { size: 'tiny', type: 'error', ghost: true, onClick: () => deleteDoc(row) }, () => 'Xóa'),
-      ]),
-  },
-]
+    {
+        title: 'Trạng thái',
+        key: 'status',
+        width: 120,
+        render: (row) => {
+            const dot = row.status === 'PENDING' || row.status === 'EMBEDDING'
+                ? 'bg-amber-500'
+                : row.status === 'FAILED' || !row.enabled
+                    ? 'bg-stone-400'
+                    : 'bg-emerald-500';
+            return h('span', { class: 'inline-flex items-center gap-1.5 text-xs text-stone-600' }, [
+                h('span', { class: `h-1.5 w-1.5 rounded-full ${dot}` }),
+                statusLabel(row.status, row.enabled),
+            ]);
+        },
+    },
+    {
+        title: 'Thao tác',
+        key: 'actions',
+        width: 210,
+        render: (row) => h('div', { class: 'flex flex-wrap items-center gap-1.5' }, [
+            h(NButton, { size: 'tiny', onClick: () => openEditDoc(row) }, () => 'Sửa'),
+            h(NButton, { size: 'tiny', onClick: () => viewChunks(row) }, () => 'Xem'),
+            h(NButton, { size: 'tiny', onClick: () => reingest(row.id) }, () => 'Cập nhật'),
+            h(NButton, { size: 'tiny', type: 'error', ghost: true, onClick: () => deleteDoc(row) }, () => 'Xóa'),
+        ]),
+    },
+];
 </script>
 
 <template>
@@ -264,7 +221,7 @@ const docColumns: DataTableColumns<KnowledgeDoc> = [
                 :max="5"
                 size="small"
                 class="w-full"
-                @update:value="(v: number | null) => (maxSuggestions = v ?? 5)"
+                @update:value="(v) => (maxSuggestions = v ?? 5)"
               />
             </NFormItem>
           </div>
@@ -277,7 +234,7 @@ const docColumns: DataTableColumns<KnowledgeDoc> = [
                 :autosize="{ minRows: 2, maxRows: 6 }"
                 placeholder="Ví dụ: Ưu tiên gợi ý món bán chạy, nhắc nhở khách về thành phần dị ứng nếu được hỏi..."
                 size="small"
-                @update:value="(v: string) => (extraRules = v)"
+                @update:value="(v) => (extraRules = v)"
               />
               <div class="flex items-center justify-end">
                 <NButton v-if="extraRules.trim()" size="tiny" quaternary type="default" @click="extraRules = ''">
@@ -324,7 +281,7 @@ const docColumns: DataTableColumns<KnowledgeDoc> = [
         v-else
         :columns="docColumns"
         :data="documents"
-        :row-key="(row: KnowledgeDoc) => row.id"
+        :row-key="(row) => row.id"
         :pagination="false"
         size="small"
       />
@@ -333,22 +290,22 @@ const docColumns: DataTableColumns<KnowledgeDoc> = [
     <FormModal :title="editingDoc?.title ?? 'Sửa tài liệu'" :show="docModal" :on-close="() => { docModal = false }" :on-submit="saveDoc">
       <NForm :show-feedback="false" class="space-y-3 pt-1">
         <NFormItem label="Tiêu đề tài liệu">
-          <NInput :value="docForm.title" placeholder="Ví dụ: Giờ mở cửa" size="small" @update:value="(v: string) => { docForm.title = v }" />
+          <NInput :value="docForm.title" placeholder="Ví dụ: Giờ mở cửa" size="small" @update:value="(v) => { docForm.title = v }" />
         </NFormItem>
         <div class="grid gap-3 sm:grid-cols-2">
           <NFormItem label="Nhóm chủ đề">
-            <NSelect :value="docForm.category || undefined" :options="CATEGORY_OPTIONS" placeholder="Chọn nhóm" size="small" @update:value="(v: string) => { docForm.category = v }" />
+            <NSelect :value="docForm.category || undefined" :options="CATEGORY_OPTIONS" placeholder="Chọn nhóm" size="small" @update:value="(v) => { docForm.category = v }" />
           </NFormItem>
           <NFormItem label="Từ khóa (cách nhau dấu phẩy)">
-            <NInput :value="docForm.keywords" placeholder="giờ mở cửa, mấy giờ đóng cửa" size="small" @update:value="(v: string) => { docForm.keywords = v }" />
+            <NInput :value="docForm.keywords" placeholder="giờ mở cửa, mấy giờ đóng cửa" size="small" @update:value="(v) => { docForm.keywords = v }" />
           </NFormItem>
         </div>
         <NFormItem label="Nội dung">
-          <NInput :value="docForm.content" type="textarea" :autosize="{ minRows: 4, maxRows: 10 }" placeholder="Nội dung bot trả lời khi khách hỏi..." size="small" @update:value="(v: string) => { docForm.content = v }" />
+          <NInput :value="docForm.content" type="textarea" :autosize="{ minRows: 4, maxRows: 10 }" placeholder="Nội dung bot trả lời khi khách hỏi..." size="small" @update:value="(v) => { docForm.content = v }" />
         </NFormItem>
         <NFormItem label="Trạng thái">
           <div class="flex items-center gap-2">
-            <NSwitch :value="docForm.enabled" size="small" @update:value="(v: boolean) => { docForm.enabled = v }" />
+            <NSwitch :value="docForm.enabled" size="small" @update:value="(v) => { docForm.enabled = v }" />
             <span class="text-xs text-stone-600">{{ docForm.enabled ? 'Cho phép chatbot tra cứu' : 'Chatbot sẽ bỏ qua' }}</span>
           </div>
         </NFormItem>
@@ -376,7 +333,7 @@ const docColumns: DataTableColumns<KnowledgeDoc> = [
       </div>
     </NModal>
 
-    <NModal :show="chunksDoc !== null" preset="card" :title="chunksDoc ? `Nội dung đã chia của &quot;${chunksDoc.title}&quot;` : 'Nội dung đã chia'" :style="{ maxWidth: '38rem' }" @update:show="(v: boolean) => !v && (chunksDoc = null)">
+    <NModal :show="chunksDoc !== null" preset="card" :title="chunksDoc ? `Nội dung đã chia của &quot;${chunksDoc.title}&quot;` : 'Nội dung đã chia'" :style="{ maxWidth: '38rem' }" @update:show="(v) => !v && (chunksDoc = null)">
       <div class="max-h-[420px] space-y-2.5 overflow-auto pr-1">
         <p v-if="chunks.length === 0" class="text-sm text-stone-500">Chưa có phần nội dung (có thể chưa tạo lại sau khi sửa).</p>
         <div v-for="c in chunks" :key="c.id" class="rounded-xl border border-stone-200/70 bg-stone-50/70 p-3 text-sm text-stone-700">

@@ -1,281 +1,270 @@
-<script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { NAlert, NButton, NCard, NConfigProvider, NEmpty, NIcon, NModal, NSkeleton, NTag, useDialog } from 'naive-ui'
-import { CheckmarkCircle, TimeOutline, QrCodeOutline, ImageOutline } from '@vicons/ionicons5'
-import QRCode from 'qrcode'
-import { cancelOrder, getMyOrders } from '@/user/order/api'
-import { payOrder } from '@/user/payment/api'
-import useAsyncData from '@/composables/useAsyncData'
-import { useCartStore } from '@/user/cart/store'
-import { useUiStore } from '@/shared/stores/uiStore'
-import { canCancelOrder, ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, orderCode } from '@/shared/utils/orders'
-import { formatVND } from '@/shared/utils/format'
-import { message } from '@/shared/api/message'
-import { USER_THEME_OVERRIDES } from '@/shared/theme'
-import OrderTimeline from '@/user/order/components/OrderTimeline.vue'
-import type { GlobalThemeOverrides } from 'naive-ui'
-import type { Order, OrderStatus } from '@/shared/types'
-
-const HOTLINE = '0292.888.9999'
-const STATUSES = Object.keys(ORDER_STATUS_LABEL) as OrderStatus[]
-
-const ordersTheme: GlobalThemeOverrides = USER_THEME_OVERRIDES
-
+<script setup>
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { NAlert, NButton, NCard, NConfigProvider, NEmpty, NIcon, NModal, NSkeleton, NTag, useDialog } from 'naive-ui';
+import { CheckmarkCircle, TimeOutline, QrCodeOutline, ImageOutline } from '@vicons/ionicons5';
+import QRCode from 'qrcode';
+import { cancelOrder, getMyOrders } from '@/user/order/api';
+import { payOrder } from '@/user/payment/api';
+import useAsyncData from '@/composables/useAsyncData';
+import { useCartStore } from '@/user/cart/store';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { canCancelOrder, ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, orderCode } from '@/shared/utils/orders';
+import { formatVND } from '@/shared/utils/format';
+import { message } from '@/shared/api/message';
+import { USER_THEME_OVERRIDES } from '@/shared/theme';
+import OrderTimeline from '@/user/order/components/OrderTimeline.vue';
+const HOTLINE = '0292.888.9999';
+const STATUSES = Object.keys(ORDER_STATUS_LABEL);
+const ordersTheme = USER_THEME_OVERRIDES;
 /** Mau NTag theo trang thai don; Naive lo phan to mau, khong viet hex tai cho. */
-const STATUS_TAG_TYPE: Record<OrderStatus, 'default' | 'primary' | 'info' | 'success' | 'warning' | 'error'> = {
-  PENDING: 'warning',
-  CONFIRMED: 'info',
-  PREPARING: 'info',
-  COMPLETED: 'success',
-  CANCELLED: 'error',
-}
-
-const isOrderStatus = (value: unknown): value is OrderStatus =>
-  typeof value === 'string' && (STATUSES as string[]).includes(value)
-
-const route = useRoute()
-const router = useRouter()
-const dialog = useDialog()
-const cart = useCartStore()
-const ui = useUiStore()
-
-const reorderingId = ref<number | null>(null)
-const paying = ref<Order | null>(null)
+const STATUS_TAG_TYPE = {
+    PENDING: 'warning',
+    CONFIRMED: 'info',
+    PREPARING: 'info',
+    COMPLETED: 'success',
+    CANCELLED: 'error',
+};
+const isOrderStatus = (value) => typeof value === 'string' && STATUSES.includes(value);
+const route = useRoute();
+const router = useRouter();
+const dialog = useDialog();
+const cart = useCartStore();
+const ui = useUiStore();
+const reorderingId = ref(null);
+const paying = ref(null);
 // Ma QR chi hien thi 1 phut roi het han o phia giao dien; giay con lai de khach doi chieu.
-const qrSeconds = ref(60)
-const qrDataUrl = ref('')
-const qrError = ref('')
-let qrTimer: number | undefined
+const qrSeconds = ref(60);
+const qrDataUrl = ref('');
+const qrError = ref('');
+let qrTimer;
 // Moi lan mo modal QR tang so nay; ket qua await cua lan cu khong duoc dung timer cua lan moi.
-let qrToken = 0
+let qrToken = 0;
 // Hen tai lai danh sach sau khi don cham han; moi don chi mot hen de khong ban request lien tuc.
-const expiryRefreshTimers = new Map<number, number>()
+const expiryRefreshTimers = new Map();
 // Mot moc thoi gian chung cho ca danh sach de dem nguoc han thanh toan khong lech giua cac don.
-const now = ref(Date.now())
+const now = ref(Date.now());
 const clockTimer = window.setInterval(() => {
-  now.value = Date.now()
-}, 1000)
-
+    now.value = Date.now();
+}, 1000);
 const startQrTimer = () => {
-  window.clearInterval(qrTimer)
-  qrTimer = window.setInterval(() => {
-    if (qrSeconds.value > 0) qrSeconds.value -= 1
-    if (qrSeconds.value === 0) window.clearInterval(qrTimer)
-  }, 1000)
-}
-
+    window.clearInterval(qrTimer);
+    qrTimer = window.setInterval(() => {
+        if (qrSeconds.value > 0)
+            qrSeconds.value -= 1;
+        if (qrSeconds.value === 0)
+            window.clearInterval(qrTimer);
+    }, 1000);
+};
 watch(paying, async (order) => {
-  const token = ++qrToken
-  window.clearInterval(qrTimer)
-  qrTimer = undefined
-  qrSeconds.value = 60
-  qrDataUrl.value = ''
-  qrError.value = ''
-  if (order?.paymentMethod !== 'QR') return
-  try {
-    const url = await QRCode.toDataURL(`FOOD-${order.id}-${order.total}`, {
-      errorCorrectionLevel: 'M',
-      width: 168,
-      margin: 1,
-    })
-    // Modal da dong hoac doi don trong luc tao anh: bo anh, khong bat timer mo coi.
-    if (token !== qrToken || !paying.value) return
-    qrDataUrl.value = url
-    startQrTimer()
-  } catch {
-    if (token !== qrToken || !paying.value) return
-    qrError.value = 'Không tạo được mã QR. Vui lòng thử lại.'
-  }
-})
+    const token = ++qrToken;
+    window.clearInterval(qrTimer);
+    qrTimer = undefined;
+    qrSeconds.value = 60;
+    qrDataUrl.value = '';
+    qrError.value = '';
+    if (order?.paymentMethod !== 'QR')
+        return;
+    try {
+        const url = await QRCode.toDataURL(`FOOD-${order.id}-${order.total}`, {
+            errorCorrectionLevel: 'M',
+            width: 168,
+            margin: 1,
+        });
+        // Modal da dong hoac doi don trong luc tao anh: bo anh, khong bat timer mo coi.
+        if (token !== qrToken || !paying.value)
+            return;
+        qrDataUrl.value = url;
+        startQrTimer();
+    }
+    catch {
+        if (token !== qrToken || !paying.value)
+            return;
+        qrError.value = 'Không tạo được mã QR. Vui lòng thử lại.';
+    }
+});
 onBeforeUnmount(() => {
-  qrToken += 1
-  window.clearInterval(qrTimer)
-  window.clearInterval(clockTimer)
-  for (const timer of expiryRefreshTimers.values()) window.clearTimeout(timer)
-  expiryRefreshTimers.clear()
-})
-
+    qrToken += 1;
+    window.clearInterval(qrTimer);
+    window.clearInterval(clockTimer);
+    for (const timer of expiryRefreshTimers.values())
+        window.clearTimeout(timer);
+    expiryRefreshTimers.clear();
+});
 /** Nut "Tao ma moi": dong ho cu da dung o 0 nen phai dung lai interval, chi reset so giay la khong du. */
 const restartQr = () => {
-  qrSeconds.value = 60
-  startQrTimer()
-}
-
+    qrSeconds.value = 60;
+    startQrTimer();
+};
 /** Thu tao lai ma QR khi tao anh that bai. */
 const retryQr = () => {
-  if (!paying.value) return
-  qrError.value = ''
-  paying.value = { ...paying.value }
-}
-
-const confirmingPayment = ref(false)
-
+    if (!paying.value)
+        return;
+    qrError.value = '';
+    paying.value = { ...paying.value };
+};
+const confirmingPayment = ref(false);
 /** Khach hang xac nhan da chuyen khoan xong de he thong cap nhat trang thai don. */
 const handleConfirmPaid = async () => {
-  if (!paying.value || confirmingPayment.value) return
-  const orderId = paying.value.id
-  confirmingPayment.value = true
-  try {
-    const updated = await payOrder(orderId)
-    // Cap nhat truc tiep vao danh sach orders de UI dong bo ngay lap tuc
-    if (orders.value) {
-      const idx = orders.value.findIndex((o) => o.id === orderId)
-      if (idx !== -1) {
-        orders.value[idx] = updated
-      }
+    if (!paying.value || confirmingPayment.value)
+        return;
+    const orderId = paying.value.id;
+    confirmingPayment.value = true;
+    try {
+        const updated = await payOrder(orderId);
+        // Cap nhat truc tiep vao danh sach orders de UI dong bo ngay lap tuc
+        if (orders.value) {
+            const idx = orders.value.findIndex((o) => o.id === orderId);
+            if (idx !== -1) {
+                orders.value[idx] = updated;
+            }
+        }
+        paying.value = null;
+        message.success('Đã ghi nhận thanh toán');
     }
-    paying.value = null
-    message.success('Đã ghi nhận thanh toán')
-  } catch (err: any) {
-    message.error(err?.response?.data?.message ?? 'Xác nhận thanh toán thất bại')
-  } finally {
-    confirmingPayment.value = false
-  }
-}
-
-const qrExpired = computed(() => paying.value?.paymentMethod === 'QR' && qrSeconds.value === 0)
-const qrLabel = computed(() => `${Math.floor(qrSeconds.value / 60)}:${String(qrSeconds.value % 60).padStart(2, '0')}`)
-
+    catch (err) {
+        message.error(err?.response?.data?.message ?? 'Xác nhận thanh toán thất bại');
+    }
+    finally {
+        confirmingPayment.value = false;
+    }
+};
+const qrExpired = computed(() => paying.value?.paymentMethod === 'QR' && qrSeconds.value === 0);
+const qrLabel = computed(() => `${Math.floor(qrSeconds.value / 60)}:${String(qrSeconds.value % 60).padStart(2, '0')}`);
 // Han tra tien do server tinh tu luc tao don; client chi dem nguoc, khong tu dat lai 30 phut.
-const paymentSecondsLeft = (order: Order): number | null => {
-  if (!order.paymentDeadlineAt) return null
-  return Math.max(0, Math.ceil((new Date(order.paymentDeadlineAt).getTime() - now.value) / 1000))
-}
-
-const paymentCountdown = (order: Order): string => {
-  const left = paymentSecondsLeft(order)
-  if (left === null) return ''
-  if (left === 0) return 'Đã hết hạn thanh toán, đơn sẽ sớm được hủy'
-  const minutes = Math.floor(left / 60)
-  const seconds = String(left % 60).padStart(2, '0')
-  return `Tự hủy sau ${minutes}:${seconds} nếu chưa thanh toán`
-}
-
-const statusParam = computed(() => route.query.status)
-const filter = computed<OrderStatus | 'ALL'>(() => (isOrderStatus(statusParam.value) ? statusParam.value : 'ALL'))
+const paymentSecondsLeft = (order) => {
+    if (!order.paymentDeadlineAt)
+        return null;
+    return Math.max(0, Math.ceil((new Date(order.paymentDeadlineAt).getTime() - now.value) / 1000));
+};
+const paymentCountdown = (order) => {
+    const left = paymentSecondsLeft(order);
+    if (left === null)
+        return '';
+    if (left === 0)
+        return 'Đã hết hạn thanh toán, đơn sẽ sớm được hủy';
+    const minutes = Math.floor(left / 60);
+    const seconds = String(left % 60).padStart(2, '0');
+    return `Tự hủy sau ${minutes}:${seconds} nếu chưa thanh toán`;
+};
+const statusParam = computed(() => route.query.status);
+const filter = computed(() => (isOrderStatus(statusParam.value) ? statusParam.value : 'ALL'));
 // Thong bao dan toi `/orders?orderId=...`: cuon toi dung don sau khi du lieu tai xong.
 const highlightId = computed(() => {
-  const parsed = Number(route.query.orderId)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null
-})
-
-const { data: orders, loading, error, refresh } = useAsyncData((signal) => getMyOrders(signal), () => [])
-
-watch(
-  [loading, orders, highlightId],
-  ([isLoading]) => {
-    if (isLoading || highlightId.value === null) return
-    document.getElementById(`order-${highlightId.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  },
-  { immediate: true },
-)
-
+    const parsed = Number(route.query.orderId);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+});
+const { data: orders, loading, error, refresh } = useAsyncData((signal) => getMyOrders(signal), () => []);
+watch([loading, orders, highlightId], ([isLoading]) => {
+    if (isLoading || highlightId.value === null)
+        return;
+    document.getElementById(`order-${highlightId.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}, { immediate: true });
 watch(error, (e) => {
-  if (e) message.error('Không tải được danh sách đơn hàng')
-})
-
+    if (e)
+        message.error('Không tải được danh sách đơn hàng');
+});
 /**
  * Don cham han chua duoc server huy ngay vi sweeper chay moi 60s: hen tai lai sau 65s.
  * Tai lai xong neu don van PENDING thi vong dem nguoc ke tiep se hen lai, khong ban request lien tuc.
  */
-const scheduleExpiryRefresh = (id: number) => {
-  if (expiryRefreshTimers.has(id)) return
-  const timer = window.setTimeout(async () => {
-    expiryRefreshTimers.delete(id)
-    await refresh()
-  }, 65_000)
-  expiryRefreshTimers.set(id, timer)
-}
-
+const scheduleExpiryRefresh = (id) => {
+    if (expiryRefreshTimers.has(id))
+        return;
+    const timer = window.setTimeout(async () => {
+        expiryRefreshTimers.delete(id);
+        await refresh();
+    }, 65_000);
+    expiryRefreshTimers.set(id, timer);
+};
 watch(now, () => {
-  for (const order of orders.value ?? []) {
-    if (paymentSecondsLeft(order) !== 0) continue
-    if (paying.value?.id === order.id) {
-      paying.value = null
-      message.warning('Đơn đã hết thời gian thanh toán và sẽ sớm được hủy')
+    for (const order of orders.value ?? []) {
+        if (paymentSecondsLeft(order) !== 0)
+            continue;
+        if (paying.value?.id === order.id) {
+            paying.value = null;
+            message.warning('Đơn đã hết thời gian thanh toán và sẽ sớm được hủy');
+        }
+        scheduleExpiryRefresh(order.id);
     }
-    scheduleExpiryRefresh(order.id)
-  }
-})
-
-const setFilter = (next: OrderStatus | 'ALL') => {
-  const query = new URLSearchParams()
-  for (const [key, raw] of Object.entries(route.query)) {
-    const value = Array.isArray(raw) ? raw[0] : raw
-    if (value != null && key !== 'orderId') query.set(key, String(value))
-  }
-  query.delete('status')
-  if (next !== 'ALL') query.set('status', next)
-  router.replace({ query: Object.fromEntries(query) })
-}
-
-const reorder = async (order: Order) => {
-  if (reorderingId.value !== null) return
-  reorderingId.value = order.id
-  const available = order.items.flatMap((i) => (i.food?.available ? [{ food: i.food, quantity: i.quantity }] : []))
-  const skipped = order.items.filter((i) => !i.food?.available).map((i) => i.food?.name ?? 'Món đã xóa')
-  const failed: string[] = []
-  try {
-    for (const item of available) {
-      // cart.add tra false khi server tu choi (mon vua ngung ban, mat mang): dem lai de
-      // khong bao "da them" sai so mon.
-      if (!(await cart.add(item.food, item.quantity))) failed.push(item.food.name)
+});
+const setFilter = (next) => {
+    const query = new URLSearchParams();
+    for (const [key, raw] of Object.entries(route.query)) {
+        const value = Array.isArray(raw) ? raw[0] : raw;
+        if (value != null && key !== 'orderId')
+            query.set(key, String(value));
     }
-  } finally {
-    reorderingId.value = null
-  }
-  if (available.length === 0) {
-    message.warning('Các món trong đơn này đã ngừng phục vụ, không thể đặt lại')
-    return
-  }
-  const added = available.length - failed.length
-  if (added === 0) {
-    message.error('Không thêm được món nào vào giỏ. Vui lòng thử lại.')
-    return
-  }
-  if (failed.length > 0 || skipped.length > 0) {
-    message.warning(`Đã thêm ${added}/${available.length} món vào giỏ. Bỏ qua: ${[...skipped, ...failed].join(', ')}`)
-  } else {
-    message.success('Đã thêm toàn bộ món vào giỏ')
-  }
-  ui.openDrawer('cart')
-}
-
-const cancel = async (order: Order) => {
-  try {
-    await cancelOrder(order.id)
-    message.success(`Đã hủy đơn #${orderCode(order.id)}`)
-    await refresh()
-  } catch {
-    message.error('Không hủy được đơn này')
-    await refresh()
-  }
-}
-
+    query.delete('status');
+    if (next !== 'ALL')
+        query.set('status', next);
+    router.replace({ query: Object.fromEntries(query) });
+};
+const reorder = async (order) => {
+    if (reorderingId.value !== null)
+        return;
+    reorderingId.value = order.id;
+    const available = order.items.flatMap((i) => (i.food?.available ? [{ food: i.food, quantity: i.quantity }] : []));
+    const skipped = order.items.filter((i) => !i.food?.available).map((i) => i.food?.name ?? 'Món đã xóa');
+    const failed = [];
+    try {
+        for (const item of available) {
+            // cart.add tra false khi server tu choi (mon vua ngung ban, mat mang): dem lai de
+            // khong bao "da them" sai so mon.
+            if (!(await cart.add(item.food, item.quantity)))
+                failed.push(item.food.name);
+        }
+    }
+    finally {
+        reorderingId.value = null;
+    }
+    if (available.length === 0) {
+        message.warning('Các món trong đơn này đã ngừng phục vụ, không thể đặt lại');
+        return;
+    }
+    const added = available.length - failed.length;
+    if (added === 0) {
+        message.error('Không thêm được món nào vào giỏ. Vui lòng thử lại.');
+        return;
+    }
+    if (failed.length > 0 || skipped.length > 0) {
+        message.warning(`Đã thêm ${added}/${available.length} món vào giỏ. Bỏ qua: ${[...skipped, ...failed].join(', ')}`);
+    }
+    else {
+        message.success('Đã thêm toàn bộ món vào giỏ');
+    }
+    ui.openDrawer('cart');
+};
+const cancel = async (order) => {
+    try {
+        await cancelOrder(order.id);
+        message.success(`Đã hủy đơn #${orderCode(order.id)}`);
+        await refresh();
+    }
+    catch {
+        message.error('Không hủy được đơn này');
+        await refresh();
+    }
+};
 // Huy la thao tac khong hoan tac duoc nen phai co buoc xac nhan; server cung kiem lai rang buoc.
-const confirmCancel = (order: Order) => {
-  dialog.warning({
-    title: 'Hủy đơn này?',
-    content: 'Bạn chỉ có thể tự hủy đơn khi đơn chưa thanh toán và còn chờ xác nhận.',
-    positiveText: 'Hủy đơn',
-    negativeText: 'Giữ đơn',
-    onPositiveClick: () => cancel(order),
-  })
-}
-
+const confirmCancel = (order) => {
+    dialog.warning({
+        title: 'Hủy đơn này?',
+        content: 'Bạn chỉ có thể tự hủy đơn khi đơn chưa thanh toán và còn chờ xác nhận.',
+        positiveText: 'Hủy đơn',
+        negativeText: 'Giữ đơn',
+        onPositiveClick: () => cancel(order),
+    });
+};
 // Thanh toan QR/COD hien chi hien thi ma va huong dan; khong tu dong danh dau da thanh toan.
-
-const visible = computed(() => orders.value?.filter((o) => filter.value === 'ALL' || o.status === filter.value) ?? [])
+const visible = computed(() => orders.value?.filter((o) => filter.value === 'ALL' || o.status === filter.value) ?? []);
 const counts = computed(() => {
-  const acc: Record<string, number> = {}
-  for (const status of STATUSES) acc[status] = orders.value?.filter((o) => o.status === status).length ?? 0
-  return acc
-})
-const tabClass = (active: boolean) =>
-  `inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-3 py-1 text-[13px] font-medium transition ${
-    active ? 'bg-orange-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200 hover:bg-orange-50 hover:text-orange-700'
-  }`
+    const acc = {};
+    for (const status of STATUSES)
+        acc[status] = orders.value?.filter((o) => o.status === status).length ?? 0;
+    return acc;
+});
+const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-3 py-1 text-[13px] font-medium transition ${active ? 'bg-orange-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200 hover:bg-orange-50 hover:text-orange-700'}`;
 </script>
 
 <template>
@@ -413,7 +402,7 @@ const tabClass = (active: boolean) =>
         </div>
       </template>
 
-      <NModal :show="paying !== null" preset="card" :title="paying ? `Thanh toán đơn #${orderCode(paying.id)}` : ''" :style="{ maxWidth: '26rem' }" @update:show="(v: boolean) => !v && (paying = null)">
+      <NModal :show="paying !== null" preset="card" :title="paying ? `Thanh toán đơn #${orderCode(paying.id)}` : ''" :style="{ maxWidth: '26rem' }" @update:show="(v) => !v && (paying = null)">
         <div v-if="paying" class="flex flex-col items-center gap-2.5 py-1 text-center">
           <div v-if="paying.paymentMethod === 'QR'" class="flex flex-col items-center gap-1.5">
             <div class="relative rounded-md bg-white p-1.5 ring-1 ring-stone-200">
