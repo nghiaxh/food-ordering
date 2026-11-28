@@ -9,7 +9,7 @@ COPY . .
 EXPOSE 5173
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
-# build: tao dist tinh
+# build: vite tao dist tinh
 FROM node:26-alpine AS build
 WORKDIR /app
 COPY package*.json ./
