@@ -72,12 +72,15 @@ docker compose --profile tools up -d drizzle-studio
 
 ## Tài khoản demo
 
-Server tự tạo dữ liệu mẫu khi bảng người dùng còn trống: 5 danh mục, 32 món, 4 khuyến mãi, 15 đơn, 12 đánh giá. Đã có người dùng thì toàn bộ seed bị bỏ qua nên không nhân đôi dữ liệu.
+Server tự tạo dữ liệu mẫu khi bảng người dùng còn trống: 5 danh mục, 32 món, 5 khuyến mãi, 62 đơn, 60 đánh giá, 20 địa chỉ, 31 thông báo, giỏ hàng cho 6 khách và 4 phiên chatbot mẫu. Đã có người dùng thì toàn bộ seed bị bỏ qua nên không nhân đôi dữ liệu.
 
 Mật khẩu của mỗi tài khoản bằng phần trước dấu `@` trong email.
 
 | Vai trò | Tên | Email | Mật khẩu |
 |---|---|---|---|
+| ADMIN | Đặng Hoàng Nghĩa | nghiahoang@demo.com | nghiahoang |
+| Customer | Đàm Vĩnh Hưng | hungvinh@demo.com | hungvinh |
+| Customer | Trần Trọng Hân | hantrong@demo.com | hantrong |
 | ADMIN | Nguyễn Hoàng Nam | namnguyen@demo.com | namnguyen |
 | ADMIN | Trần Thu Hương | huongtran@demo.com | huongtran |
 | Customer | Phạm Văn Tuấn | tuanpham@demo.com | tuanpham |
