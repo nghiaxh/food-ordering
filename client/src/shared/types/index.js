@@ -6,6 +6,7 @@
  * Food: { id, name, category, description, ingredients, price, imageUrl,
  *   servingSize, spicyLevel, dietaryTags, allergens, available, ratingAvg, reviewCount,
  *   discountedPrice?, discountAmount?, discountPercent?, discountLabel? }
+ *   discountPercent la phan tram lam tron tu discountAmount thuc te (null neu khong giam).
  * Favorites: GET /favorites tra Food[], POST/DELETE /favorites/:foodId tra { foodId? }
  * AuthUser: { token, id, email, fullName, role: 'CUSTOMER' | 'ADMIN' }
  * User: { id, email, fullName, phone, address, role, active, createdAt }

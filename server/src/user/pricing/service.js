@@ -102,7 +102,9 @@ export async function decorateFoods(foodList, client = db) {
             ...food,
             discountedPrice: unitPrice - amount,
             discountAmount: amount,
-            discountPercent: best?.discountType === "PERCENT" ? Number(best.discountValue) : null,
+            discountPercent: amount > 0 && unitPrice > 0
+                ? Math.max(1, Math.round((amount / unitPrice) * 100))
+                : null,
             discountLabel: best?.name ?? null,
         };
     });

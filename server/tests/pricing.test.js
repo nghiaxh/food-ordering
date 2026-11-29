@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bestFor, computeRandomPicks, discountAmount, isValid, matches, minOrderReached, toQuoteLine, } from "../src/user/pricing/engine.js";
+import { decorateFoods } from "../src/user/pricing/service.js";
 // 2026-11-08 la Chu nhat; cac test ngay/khung gio lay moc nay.
 const NOW = new Date("2026-11-08T12:00:00+07:00");
 const promo = (partial) => ({
@@ -63,9 +64,10 @@ describe("isValid", () => {
     });
 });
 describe("discountAmount", () => {
-    it("PERCENT lấy theo phần trăm của giá, làm tròn HALF_UP 2 số lẻ", () => {
+    it("PERCENT lấy theo phần trăm của giá, làm tròn HALF_UP đến đồng", () => {
         expect(discountAmount(50000, promo({ discountValue: "20" }))).toBe(10000);
-        expect(discountAmount(10001, promo({ discountValue: "10" }))).toBeCloseTo(1000.1, 2);
+        expect(discountAmount(10001, promo({ discountValue: "10" }))).toBe(1000);
+        expect(discountAmount(335, promo({ discountValue: "10" }))).toBe(34);
     });
     it("FIXED lấy đúng số tiền và bị kẹp trần bởi maxDiscount", () => {
         expect(discountAmount(50000, promo({ discountType: "FIXED", discountValue: "15000" }))).toBe(15000);
@@ -74,6 +76,32 @@ describe("discountAmount", () => {
     it("không bao giờ giảm quá giá món hoặc âm", () => {
         expect(discountAmount(5000, promo({ discountType: "FIXED", discountValue: "99999" }))).toBe(5000);
         expect(discountAmount(50000, promo({ discountType: "FIXED", discountValue: "-1" }))).toBe(0);
+    });
+});
+describe("decorateFoods: discountPercent", () => {
+    const alwaysOn = (partial) => promo({
+        startsAt: new Date("2020-01-01T00:00:00+07:00"),
+        endsAt: new Date("2035-01-01T00:00:00+07:00"),
+        ...partial,
+    });
+    const clientWith = (list) => ({ query: { promotions: { findMany: async () => list } } });
+    it("FIXED cũng có phần trăm để lọc deal và hiện huy hiệu", async () => {
+        const [decorated] = await decorateFoods([food(7, 2)], clientWith([
+            alwaysOn({ discountType: "FIXED", discountValue: "15000" }),
+        ]));
+        expect(decorated.discountAmount).toBe(15000);
+        expect(decorated.discountPercent).toBe(30);
+    });
+    it("phần trăm tính theo số tiền thực giảm sau khi kẹp maxDiscount", async () => {
+        const [decorated] = await decorateFoods([food(7, 2)], clientWith([
+            alwaysOn({ discountType: "PERCENT", discountValue: "50", maxDiscount: "10000" }),
+        ]));
+        expect(decorated.discountAmount).toBe(10000);
+        expect(decorated.discountPercent).toBe(20);
+    });
+    it("không có khuyến mãi thì không có phần trăm", async () => {
+        const [decorated] = await decorateFoods([food(7, 2)], clientWith([]));
+        expect(decorated.discountPercent).toBeNull();
     });
 });
 describe("minOrderReached", () => {
