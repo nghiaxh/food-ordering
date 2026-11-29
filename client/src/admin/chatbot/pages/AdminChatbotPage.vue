@@ -301,7 +301,8 @@ const docColumns = [
           </NFormItem>
         </div>
         <NFormItem label="Nội dung">
-          <NInput :value="docForm.content" type="textarea" :autosize="{ minRows: 4, maxRows: 10 }" placeholder="Nội dung bot trả lời khi khách hỏi..." size="small" @update:value="(v) => { docForm.content = v }" />
+          <NInput :value="docForm.content" type="textarea" :autosize="{ minRows: 4, maxRows: 10 }" placeholder="Nội dung bot trả lời khi khách hỏi..." size="small" :disabled="!!editingDoc?.fileName" @update:value="(v) => { docForm.content = v }" />
+          <p v-if="editingDoc?.fileName" class="mt-1 text-xs text-stone-500">Nội dung trích từ tệp gốc; dùng "Cập nhật" để chia lại chunk.</p>
         </NFormItem>
         <NFormItem label="Trạng thái">
           <div class="flex items-center gap-2">
