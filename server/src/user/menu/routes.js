@@ -9,7 +9,6 @@ const searchSchema = z.object({
     minPrice: z.coerce.number().nonnegative().optional(),
     maxPrice: z.coerce.number().nonnegative().optional(),
     people: z.coerce.number().int().positive().optional(),
-    ingredient: z.string().optional(),
 });
 const idParam = (raw) => {
     const id = Number(raw);
