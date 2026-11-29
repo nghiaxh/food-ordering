@@ -213,10 +213,9 @@ Khi không dùng được:
   (`requireRole('CUSTOMER')`) trả về `Food[]` đã decorate giá. Store `user/favorite/store.js` tải
   theo trạng thái đăng nhập ở `App.vue`; nút tim trên thẻ và trang chi tiết đưa khách vãng lai
   sang `/login`, trang `/favorites` nằm trong menu tài khoản.
-- **Tìm theo nguyên liệu và điểm sao**: `GET /api/foods` nhận `ingredient`, khớp ILIKE trên cả
-  `ingredients` và `description` với ký tự LIKE được escape. `toFoodJson` trả `ratingAvg` và
-  `reviewCount` do một aggregate query trong `menu/service.js` tính cho cả danh sách; các lọc
-  `diet`/`spicy`/`available`/`deal`/`sort`/`page` vẫn xử lý ở client.
+- **Điểm sao của món**: `toFoodJson` trả `ratingAvg` và `reviewCount` do một aggregate query trong
+  `menu/service.js` tính cho cả danh sách; các lọc `diet`/`spicy`/`available`/`deal`/`sort`/`page`
+  vẫn xử lý ở client. `GET /api/foods` không còn lọc theo nguyên liệu.
 - **Mốc thời gian đơn hàng**: `orders` có `confirmedAt`, `preparingAt`, `completedAt`,
   `cancelledAt`. Helper `statusPatch` trong `user/order/transitions.js` được dùng ở hủy của khách,
   sweeper hết hạn, đổi trạng thái và tạo đơn của admin để mọi đường đều ghi mốc; timeline khách
@@ -252,7 +251,7 @@ Khi không dùng được:
 - **Giao diện kiểu kiosk**: thực đơn là trang chủ `/`, có hero ngắn, dải danh mục dạng chip chữ
   và "Ưu đãi hôm nay" trước lưới món. Chi tiết món là **trang riêng** `/foods/:id` trong
   `DefaultLayout` (không còn Drawer hay route con). Bộ lọc của trang chủ nằm trên URL (`category`,
-  `keyword`, `ingredient`, `min`, `max`, `people`, `sort`, `diet`, `spicy`, `available`, `deal`, `page`), đọc bằng
+  `keyword`, `min`, `max`, `people`, `sort`, `diet`, `spicy`, `available`, `deal`, `page`), đọc bằng
   `useRoute().query`. `people` lọc món có `servingSize >= people`, gửi lên server qua `GET /api/foods`
   và điều khiển bằng dropdown "Khẩu phần" với các lựa chọn `Mọi khẩu phần`, `1 người`, `2 người`,
   `3 người`, `4 người`, `Trên 5 người` (gửi `people=6`). Khối danh mục + lọc
