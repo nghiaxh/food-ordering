@@ -1,9 +1,11 @@
-import { and, asc, eq, inArray, lte, gt, sql, notInArray } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, gt, or, sql, notInArray } from "drizzle-orm";
 import { foods } from "../../db/schema.js";
 import { db } from "../../lib/db.js";
 import { plain } from "../../lib/text-normalizer.js";
 const DRINK_DESSERT_SLUGS = new Set(["do-uong", "trang-mieng"]);
 const DRINK_WORDS = ["uong", "tra", "ca phe", "sinh to", "nuoc", "che", "banh", "trang mieng", "dessert"];
+// Cot nullable: NOT ILIKE voi NULL tra NULL va loai mat ca dong, nen phai chap nhan NULL.
+const notContains = (column, term) => or(sql`${column} IS NULL`, sql`${column} NOT ILIKE ${"%" + term + "%"}`);
 const asksForDrinkOrDessert = (criteria) => {
     const text = plain([...criteria.groups, ...criteria.dishIds.map(String)].join(" "));
     return DRINK_WORDS.some((k) => text.includes(k));
@@ -31,15 +33,15 @@ export const filterMenu = async (criteria, options) => {
         whereConditions.push(gt(foods.spicyLevel, 0));
     if (criteria.spicyMax === 0) {
         whereConditions.push(sql `${foods.name} NOT ILIKE ${"%ớt%"}`);
-        whereConditions.push(sql `${foods.ingredients} NOT ILIKE ${"%ớt%"}`);
+        whereConditions.push(notContains(foods.ingredients, "ớt"));
     }
     const cap = perDishCap(criteria);
     if (cap != null)
         whereConditions.push(sql `${foods.price}::numeric <= ${cap}`);
     if (criteria.exclude?.length) {
         for (const a of criteria.exclude) {
-            whereConditions.push(sql `${foods.allergens} NOT ILIKE ${"%" + a + "%"}`);
-            whereConditions.push(sql `${foods.ingredients} NOT ILIKE ${"%" + a + "%"}`);
+            whereConditions.push(notContains(foods.allergens, a));
+            whereConditions.push(notContains(foods.ingredients, a));
         }
     }
     if (criteria.diets?.length) {

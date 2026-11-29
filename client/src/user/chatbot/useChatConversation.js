@@ -201,11 +201,14 @@ export const useChatConversation = () => {
         statusText.value = null;
     };
     const handleRetry = () => {
-        const lastUser = [...messages.value].reverse().find((m) => m.sender === 'USER');
-        if (!lastUser)
+        // Bo cap tin that bai truoc khi gui lai, tranh nhan doi cau hoi va tin bao loi.
+        const lastUserIndex = messages.value.map((m) => m.sender).lastIndexOf('USER');
+        if (lastUserIndex < 0)
             return;
+        const text = messages.value[lastUserIndex].content;
+        messages.value = messages.value.slice(0, lastUserIndex);
         error.value = false;
-        void handleSend(lastUser.content);
+        void handleSend(text);
     };
     const resetChat = () => {
         requestEpoch += 1;

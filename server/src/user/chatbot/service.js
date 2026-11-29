@@ -47,6 +47,10 @@ export const chatbotStatus = async () => {
 export const chat = async (email, input) => {
     if (!provider.isConfigured())
         throw new HttpError(503, MISSING_KEY_NOTICE);
+    // Chan tu truoc khi doc ng canh: /status da bao khong dung duoc thi chat cung phai tu choi nhu vay.
+    const status = await chatbotStatus();
+    if (!status.available)
+        throw new HttpError(503, status.notice ?? MISSING_KEY_NOTICE);
     const sessionId = input.sessionId?.trim() || randomUUID();
     const user = await db.query.users.findFirst({ where: eq(users.email, email) });
     if (!user)
