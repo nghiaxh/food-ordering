@@ -218,7 +218,7 @@ const columns = [
                                 loading: busyIds.value.has(row.id),
                                 disabled: blockedByQr,
                                 onClick: () => void changeStatus(row.id, primaryNext),
-                            }, () => (primaryNext === 'CONFIRMED' ? 'Duyệt đơn' : primaryNext === 'PREPARING' ? 'Giao hàng' : 'Hoàn thành')),
+                            }, () => (primaryNext === 'CONFIRMED' ? 'Duyệt đơn' : primaryNext === 'PREPARING' ? 'Giao hàng' : 'Đã giao')),
                         ]),
                     })
                     : null,

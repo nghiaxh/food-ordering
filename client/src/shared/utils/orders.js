@@ -32,7 +32,7 @@ export function allowedNextStatuses(status) {
     const next = nextStatus(status);
     if (!next)
         return [];
-    // Trạng thái PREPARING ("Đang vận chuyển") chỉ đổi tiếp khi Hoàn thành, không cho hủy theo quy tắc hệ thống.
+    // Trang thai PREPARING ("Dang van chuyen") chi doi tiep khi Da giao, khong cho huy theo quy tac he thong.
     const canCancel = status === 'PENDING' || status === 'CONFIRMED';
     return canCancel ? [next, 'CANCELLED'] : [next];
 }
