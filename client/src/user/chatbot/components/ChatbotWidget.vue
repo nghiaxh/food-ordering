@@ -106,7 +106,10 @@ const showStarters = computed(() => !unavailable.value && !loading.value && mess
 const SpeechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const voiceSupported = Boolean(SpeechRecognition);
 const listening = ref(false);
+const voiceNotice = ref('');
+const inputRef = ref(null);
 let recognition;
+let noticeTimer;
 const stopVoice = () => {
     recognition?.stop();
     recognition = undefined;
@@ -125,12 +128,18 @@ const toggleVoice = () => {
     recognition.maxAlternatives = 1;
     recognition.onresult = (event) => {
         const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-        if (transcript)
+        if (transcript) {
             setInput(`${input.value.trim()} ${transcript}`.trim());
+            inputRef.value?.focus?.();
+            voiceNotice.value = 'Đã chuyển giọng nói thành văn bản';
+            window.clearTimeout(noticeTimer);
+            noticeTimer = window.setTimeout(() => { voiceNotice.value = ''; }, 3000);
+        }
     };
     recognition.onerror = (event) => {
         listening.value = false;
         recognition = undefined;
+        voiceNotice.value = '';
         if (event.error !== 'no-speech' && event.error !== 'aborted')
             message.error('Không nhận được giọng nói. Vui lòng thử lại hoặc gõ tay.');
     };
@@ -139,6 +148,7 @@ const toggleVoice = () => {
         recognition = undefined;
     };
     try {
+        voiceNotice.value = '';
         recognition.start();
         listening.value = true;
     }
@@ -147,7 +157,10 @@ const toggleVoice = () => {
         recognition = undefined;
     }
 };
-onBeforeUnmount(stopVoice);
+onBeforeUnmount(() => {
+    stopVoice();
+    window.clearTimeout(noticeTimer);
+});
 </script>
 
 <template>
@@ -347,7 +360,21 @@ onBeforeUnmount(stopVoice);
       </div>
 
       <div v-if="!historyOpen && !isGuest" class="shrink-0 border-t border-stone-100 bg-white p-2.5">
+        <div
+          v-if="listening || voiceNotice"
+          data-testid="chat-voice-status"
+          class="mb-1 flex items-center gap-2 text-xs"
+          :class="listening ? 'text-orange-700' : 'text-stone-500'"
+          aria-live="polite"
+        >
+          <span v-if="listening" class="relative flex h-2 w-2" aria-hidden="true">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75" />
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-orange-600" />
+          </span>
+          <span>{{ listening ? 'Đang nghe... bấm nút mic để dừng' : voiceNotice }}</span>
+        </div>
         <NInput
+          ref="inputRef"
           type="textarea"
           :value="input"
           :disabled="unavailable"
@@ -367,6 +394,7 @@ onBeforeUnmount(stopVoice);
                   type="button"
                   data-testid="chat-voice-button"
                   :aria-label="listening ? 'Dừng ghi âm' : 'Nhập bằng giọng nói'"
+                  :aria-pressed="listening"
                   :disabled="unavailable || loading"
                   class="mr-1 grid h-9 w-9 cursor-pointer place-items-center rounded-full border-0 transition disabled:cursor-not-allowed disabled:bg-stone-200"
                   :class="listening ? 'bg-red-600 text-white' : 'bg-orange-50 text-orange-700 hover:bg-orange-100'"
