@@ -31,6 +31,8 @@ test('Favorite survives reload and can be removed from the favorites page', asyn
     await expect(page.locator('.grid > div').first()).toBeVisible();
     await page.getByRole('button', { name: /Bỏ yêu thích/ }).first().click();
     await expect(page.getByText('Bạn chưa lưu món nào')).toBeVisible();
-    const res = await page.request.get(`${API_URL}/favorites`, { headers: authHeaders(session.token) });
-    expect(await res.json()).toEqual([]);
+    await expect.poll(async () => {
+        const res = await page.request.get(`${API_URL}/favorites`, { headers: authHeaders(session.token) });
+        return res.json();
+    }).toEqual([]);
 });

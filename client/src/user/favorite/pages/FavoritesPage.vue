@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { NButton, NEmpty, NIcon } from 'naive-ui';
 import { HeartOutline } from '@vicons/ionicons5';
@@ -9,6 +9,8 @@ import FoodCard from '@/user/menu/components/FoodCard.vue';
 const router = useRouter();
 const favorite = useFavoriteStore();
 const foods = ref([]);
+// Nut tim cap nhat store ngay; loc theo id de thẻ va empty state theo kip thao tac.
+const visibleFoods = computed(() => foods.value.filter((food) => favorite.isFavorite(food.id)));
 const loading = ref(true);
 const error = ref(false);
 const load = async () => {
@@ -39,18 +41,22 @@ onMounted(load);
     </div>
 
     <NEmpty v-else-if="error" class="mt-12" description="Không tải được danh sách yêu thích">
-      <NButton type="primary" class="mt-4" @click="load">Thử lại</NButton>
+      <template #extra>
+        <NButton type="primary" class="mt-4" @click="load">Thử lại</NButton>
+      </template>
     </NEmpty>
 
-    <div v-else-if="foods.length === 0" class="mt-12">
+    <div v-else-if="visibleFoods.length === 0" class="mt-12">
       <NEmpty description="Bạn chưa lưu món nào">
         <template #icon><NIcon :size="32"><HeartOutline /></NIcon></template>
-        <NButton type="primary" class="mt-4" @click="router.push('/')">Khám phá thực đơn</NButton>
+        <template #extra>
+          <NButton type="primary" class="mt-4" @click="router.push('/')">Khám phá thực đơn</NButton>
+        </template>
       </NEmpty>
     </div>
 
     <div v-else class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-      <FoodCard v-for="food in foods" :key="food.id" :food="food" />
+      <FoodCard v-for="food in visibleFoods" :key="food.id" :food="food" />
     </div>
   </div>
 </template>
