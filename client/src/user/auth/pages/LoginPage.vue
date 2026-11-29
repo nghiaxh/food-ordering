@@ -76,17 +76,17 @@ const onSubmit = async () => {
           size="medium"
         >
           <template #suffix>
-            <button type="button" class="grid h-full cursor-pointer place-items-center border-0 bg-transparent p-0 text-stone-400 hover:text-stone-600" :aria-label="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="showPassword = !showPassword">
+            <NButton class="grid h-full cursor-pointer place-items-center border-0 bg-transparent p-0 text-stone-400 hover:text-stone-600" :aria-label="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" @click="showPassword = !showPassword">
               <NIcon :size="18"><EyeOffOutline v-if="showPassword" /><EyeOutline v-else /></NIcon>
-            </button>
+            </NButton>
           </template>
         </NInput>
       </NFormItem>
       <div class="mb-3 flex items-center justify-between gap-2">
         <NCheckbox v-model:checked="remember"><span class="text-sm text-stone-600">Ghi nhớ đăng nhập</span></NCheckbox>
-        <button v-if="usingRememberedEmail" type="button" class="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-orange-700 hover:underline" @click="switchAccount">
+        <NButton v-if="usingRememberedEmail" class="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-orange-700 hover:underline" @click="switchAccount">
           Đổi tài khoản
-        </button>
+        </NButton>
       </div>
       <NButton type="primary" size="large" attr-type="submit" strong block :loading="loading">
         Đăng nhập
@@ -99,3 +99,4 @@ const onSubmit = async () => {
     </p>
   </AuthShell>
 </template>
+

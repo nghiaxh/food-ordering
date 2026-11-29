@@ -143,38 +143,37 @@ const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-cent
       <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <NTooltip v-if="user && isDesktop" placement="bottom">
           <template #trigger>
-            <button type="button" :aria-label="notifications.unread > 0 ? `Thông báo, ${notifications.unread} chưa đọc` : 'Thông báo'" :class="iconButtonClass" @click="ui.openDrawer('notifications')">
+            <NButton :aria-label="notifications.unread > 0 ? `Thông báo, ${notifications.unread} chưa đọc` : 'Thông báo'" :class="iconButtonClass" @click="ui.openDrawer('notifications')">
               <NBadge :value="notifications.unread" :show="notifications.unread > 0" dot color="#ea580c">
                 <NIcon :size="20"><NotificationsOutline /></NIcon>
               </NBadge>
-            </button>
+            </NButton>
           </template>
           Thông báo
         </NTooltip>
 
         <NTooltip placement="bottom">
           <template #trigger>
-            <button type="button" aria-label="Giỏ hàng" :class="iconButtonClass" @click="openCart">
+            <NButton aria-label="Giỏ hàng" :class="iconButtonClass" @click="openCart">
               <NBadge :value="cart.count" :show="cart.count > 0" :max="99" color="#ea580c">
                 <NIcon :size="20"><CartOutline /></NIcon>
               </NBadge>
-            </button>
+            </NButton>
           </template>
           Giỏ hàng
         </NTooltip>
 
         <NTooltip v-if="user && isDesktop" placement="bottom">
           <template #trigger>
-            <button type="button" :aria-label="isAdmin ? 'Trang quản trị' : 'Đơn hàng'" :class="iconButtonClass" @click="router.push(isAdmin ? '/admin' : '/orders')">
+            <NButton :aria-label="isAdmin ? 'Trang quản trị' : 'Đơn hàng'" :class="iconButtonClass" @click="router.push(isAdmin ? '/admin' : '/orders')">
               <NIcon :size="20"><GridOutline v-if="isAdmin" /><ReceiptOutline v-else /></NIcon>
-            </button>
+            </NButton>
           </template>
           {{ isAdmin ? 'Trang quản trị' : 'Đơn hàng' }}
         </NTooltip>
 
         <NDropdown v-if="user" trigger="click" placement="bottom-end" :options="menuOptions" @select="onSelectMenu">
-          <button
-            type="button"
+          <NButton
             :aria-label="notifications.unread > 0 ? `Menu tài khoản, ${notifications.unread} thông báo chưa đọc` : 'Menu tài khoản'"
             class="relative flex cursor-pointer items-center gap-2 rounded-full p-0.5 transition hover:bg-orange-50"
           >
@@ -183,10 +182,11 @@ const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-cent
                 {{ user.fullName?.charAt(0).toUpperCase() }}
               </NAvatar>
             </NBadge>
-          </button>
+          </NButton>
         </NDropdown>
         <NButton v-else type="primary" size="small" @click="router.push('/login')">Đăng nhập</NButton>
       </div>
     </div>
   </header>
 </template>
+

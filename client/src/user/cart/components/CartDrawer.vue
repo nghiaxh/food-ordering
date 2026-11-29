@@ -47,11 +47,13 @@ const removeLine = (food, quantity) => {
     void cart.remove(food.id);
     message.success(() => h('span', { class: 'flex items-center gap-3' }, [
         h('span', { class: 'min-w-0 truncate' }, `Đã xóa ${food.name}`),
-        h('button', {
-            type: 'button',
-            class: 'shrink-0 cursor-pointer border-0 bg-transparent p-0 font-semibold text-orange-600 underline underline-offset-2 hover:text-orange-800',
+        h(NButton, {
+            text: true,
+            type: 'primary',
+            size: 'small',
+            class: 'shrink-0 font-semibold underline underline-offset-2',
             onClick: () => void cart.add(food, quantity),
-        }, 'Hoàn tác'),
+        }, { default: () => 'Hoàn tác' }),
     ]), { duration: 5000 });
 };
 const discountTotal = computed(() => quote.value?.discountTotal ?? 0);
@@ -168,14 +170,13 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0);
                     </span>
                   </div>
                 </div>
-                <button
-                  type="button"
+                <NButton
                   aria-label="Xóa món"
                   class="absolute right-0 top-2 grid h-7 w-7 cursor-pointer place-items-center rounded-full text-stone-400 transition hover:bg-stone-100 hover:text-red-500"
                   @click="item.food && removeLine(item.food, item.quantity)"
                 >
                   <NIcon :size="16"><CloseOutline /></NIcon>
-                </button>
+                </NButton>
               </div>
             </div>
 
@@ -232,3 +233,4 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0);
     </NDrawer>
   </NConfigProvider>
 </template>
+

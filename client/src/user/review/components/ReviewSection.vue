@@ -113,15 +113,14 @@ const remove = async (review) => {
                 <NIcon :size="9"><Checkmark /></NIcon> Đã đặt hàng
               </span>
               <span v-if="r.mine" class="ml-auto flex shrink-0 items-center gap-2 text-xs font-medium">
-                <button type="button" class="text-orange-700 hover:underline" @click="startEdit(r)">Sửa</button>
-                <button
-                  type="button"
+                <NButton class="text-orange-700 hover:underline" @click="startEdit(r)">Sửa</NButton>
+                <NButton
                   :disabled="deletingId === r.id"
                   class="text-red-600 hover:underline disabled:opacity-50"
                   @click="remove(r)"
                 >
                   {{ deletingId === r.id ? 'Đang xóa' : 'Xóa' }}
-                </button>
+                </NButton>
               </span>
             </div>
             <div class="mt-0.5 flex items-center gap-2">
@@ -158,3 +157,4 @@ const remove = async (review) => {
     </template>
   </section>
 </template>
+

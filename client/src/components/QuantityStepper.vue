@@ -1,6 +1,6 @@
 <script setup>
 import { RemoveOutline, Add } from '@vicons/ionicons5';
-import { NIcon } from 'naive-ui';
+import { NButton, NIcon } from 'naive-ui';
 const props = defineProps({ "value": { type: Number, required: true }, "min": { type: Number, default: 1 }, "max": { type: Number, default: 99 }, "disabled": { type: Boolean, default: false }, "size": { type: null, default: 'md' }, "label": { type: String, default: 'Số lượng' } });
 const emit = defineEmits(["update:value"]);
 // Bo chon so luong dung chung cho gio, checkout va trang chi tiet mon. Khong dung
@@ -16,8 +16,7 @@ const step = (delta) => {
 
 <template>
   <div class="flex shrink-0 items-center overflow-hidden rounded-full ring-1 ring-stone-200" role="group" :aria-label="props.label">
-    <button
-      type="button"
+    <NButton
       aria-label="Giảm số lượng"
       :disabled="props.disabled || props.value <= props.min"
       class="flex cursor-pointer items-center justify-center text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
@@ -25,12 +24,11 @@ const step = (delta) => {
       @click="step(-1)"
     >
       <NIcon :size="iconSize()"><RemoveOutline /></NIcon>
-    </button>
+    </NButton>
     <span class="text-center font-semibold tabular-nums text-stone-900" :class="text()" aria-live="polite">
       {{ props.value }}
     </span>
-    <button
-      type="button"
+    <NButton
       aria-label="Tăng số lượng"
       :disabled="props.disabled || props.value >= props.max"
       class="flex cursor-pointer items-center justify-center text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
@@ -38,6 +36,7 @@ const step = (delta) => {
       @click="step(1)"
     >
       <NIcon :size="iconSize()"><Add /></NIcon>
-    </button>
+    </NButton>
   </div>
 </template>
+

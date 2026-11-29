@@ -1,4 +1,5 @@
 <script setup>
+import { NButton } from 'naive-ui';
 import FoodCard from '@/user/menu/components/FoodCard.vue';
 const props = defineProps({ "foods": { type: Array, required: true } });
 const emit = defineEmits(["seeAll"]);
@@ -11,13 +12,12 @@ const emit = defineEmits(["seeAll"]);
       <div class="flex items-baseline gap-2">
         <h2 class="text-base font-bold tracking-tight text-stone-900 sm:text-lg">Ưu đãi hôm nay</h2>
       </div>
-      <button
-        type="button"
+      <NButton
         class="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-orange-800 hover:underline"
         @click="emit('seeAll')"
       >
         Xem tất cả
-      </button>
+      </NButton>
     </div>
 
     <div class="-mx-1 mt-2 flex snap-x gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -27,3 +27,4 @@ const emit = defineEmits(["seeAll"]);
     </div>
   </section>
 </template>
+
