@@ -19,6 +19,10 @@ export const toFoodJson = (food) => {
         extras.discountPercent = food.discountPercent;
     if (food.discountLabel !== undefined)
         extras.discountLabel = food.discountLabel;
+    if (food.ratingAvg !== undefined)
+        extras.ratingAvg = Number(food.ratingAvg);
+    if (food.reviewCount !== undefined)
+        extras.reviewCount = Number(food.reviewCount);
     return {
         id: food.id,
         name: food.name,

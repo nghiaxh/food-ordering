@@ -1,7 +1,7 @@
 <script setup>
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { NButton, NIcon } from 'naive-ui';
-import { Heart, HeartOutline } from '@vicons/ionicons5';
+import { Heart, HeartOutline, Star } from '@vicons/ionicons5';
 import { formatVND } from '@/shared/utils/format';
 import { foodChips, discountText } from '@/shared/utils/food-tags';
 import { useAuthStore } from '@/user/auth/store';
@@ -95,6 +95,11 @@ const onCardClick = (event) => {
           {{ chip.label }}
         </span>
       </div>
+
+      <span v-if="(props.food.reviewCount ?? 0) > 0" class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-orange-700">
+        <NIcon :size="11"><Star /></NIcon>
+        {{ Number(props.food.ratingAvg).toFixed(1) }} ({{ props.food.reviewCount }})
+      </span>
 
       <div class="mt-auto pt-2">
         <div class="flex flex-wrap items-baseline gap-1.5">
