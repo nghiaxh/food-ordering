@@ -112,6 +112,7 @@ export async function adminCreateOrder(req) {
     return toOrderJson(full);
 }
 export async function adminUpdateOrder(id, req) {
+    // Khach hang cua don co dinh tu luc tao; req.customerEmail duoc gui len nhung bi bo qua.
     const order = await db.query.orders.findFirst({ where: eq(orders.id, id), with: ORDER_WITH });
     if (!order)
         throw notFound("Không tìm thấy đơn");
