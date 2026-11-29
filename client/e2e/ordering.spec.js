@@ -18,6 +18,7 @@ test.beforeEach(async ({ request, page }) => {
 test('Adds a dish from its detail page and opens the cart', async ({ page }) => {
     await openFoodAndAdd(page, { id: foodId, name: FOOD_NAME });
     const drawer = page.getByRole('dialog');
+    await expect(drawer.getByText('Giỏ hàng', { exact: true })).toBeVisible();
     await expect(drawer.getByTestId('cart-line')).toHaveCount(1);
     await expect(drawer.getByTestId('cart-line-total')).toHaveText(UNIT_PRICE);
     await expect(drawer.getByTestId('cart-total')).toHaveText(UNIT_PRICE);
