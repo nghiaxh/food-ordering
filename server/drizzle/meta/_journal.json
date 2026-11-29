@@ -57,6 +57,13 @@
       "when": 1795953852463,
       "tag": "0007_omniscient_kate_bishop",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795954525081,
+      "tag": "0008_drop_search_vector",
+      "breakpoints": true
     }
   ]
 }
