@@ -106,8 +106,6 @@ export async function adminCreateOrder(req) {
         }
         return created;
     });
-    if (!order)
-        throw new Error("Không thể tạo đơn hàng");
     const full = await db.query.orders.findFirst({ where: eq(orders.id, order.id), with: ORDER_WITH });
     return toOrderJson(full);
 }

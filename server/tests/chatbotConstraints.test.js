@@ -10,7 +10,7 @@ describe("readConstraints", () => {
     it("doc khong cay", () => {
         const c = readConstraints("mon chay khong cay", []);
         expect(c.spicyMax).toBe(0);
-        expect(c.chay).toBe(true);
+        expect(c.diets).toContain("chay");
     });
     it("doc teencode ko cay nhu khong cay", () => {
         const c = readConstraints("gợi ý món ko cay dưới 100k cho 2 người", []);
@@ -20,7 +20,6 @@ describe("readConstraints", () => {
     });
     it("'khong chay' khong phai yeu cau mon chay", () => {
         const c = readConstraints("minh khong chay, an mon man", []);
-        expect(c.chay).toBe(false);
         expect(c.diets).toEqual([]);
     });
     it("doc loai tru hai san", () => {

@@ -128,52 +128,17 @@ const isModelLevelError = (error) => {
     const status = statusOf(error);
     return status === 0 || status === 400 || status === 404 || RETRYABLE_STATUS.has(status);
 };
-const detectChatModel = async (key) => {
-    const ai = new GoogleGenAI({ apiKey: key });
-    const pager = await ai.models.list();
-    const models = pager.models ?? [];
-    const chatModel = models.find((m) => (m.supportedGenerationMethods ?? []).includes("generateContent"));
-    if (!chatModel?.name)
-        throw new Error("Khong tim thay model chat Gemini");
-    return chatModel.name.replace(/^models\//, "");
-};
-const detectEmbedModel = async (key) => {
-    const ai = new GoogleGenAI({ apiKey: key });
-    const pager = await ai.models.list();
-    const models = pager.models ?? [];
-    const embModel = models.find((m) => (m.supportedGenerationMethods ?? []).includes("embedContent"));
-    if (!embModel?.name)
-        throw new Error("Khong tim thay model embedding Gemini");
-    return embModel.name.replace(/^models\//, "");
-};
+// env.js luon ep danh sach model co gia tri mac dinh nen khong can tu do tu API.
 const getChatModels = async () => {
     if (cachedChatModels)
         return cachedChatModels;
-    const fromEnv = parseList((process.env.AI_MODELS ?? "").trim() || (env.AI_MODELS ?? "").trim());
-    if (fromEnv.length > 0) {
-        cachedChatModels = fromEnv;
-        return fromEnv;
-    }
-    const key = availableKeys()[0] ?? keys[0];
-    if (!key)
-        throw new Error("Thieu khoa API cua dich vu AI");
-    const detected = await detectChatModel(key);
-    cachedChatModels = [detected];
+    cachedChatModels = parseList((process.env.AI_MODELS ?? "").trim() || (env.AI_MODELS ?? "").trim());
     return cachedChatModels;
 };
 const getEmbedModels = async () => {
     if (cachedEmbedModels)
         return cachedEmbedModels;
-    const fromEnv = parseList((process.env.EMBEDDING_MODELS ?? "").trim() || (env.EMBEDDING_MODELS ?? "").trim());
-    if (fromEnv.length > 0) {
-        cachedEmbedModels = fromEnv;
-        return fromEnv;
-    }
-    const key = availableKeys()[0] ?? keys[0];
-    if (!key)
-        throw new Error("Thieu khoa API cua dich vu AI");
-    const detected = await detectEmbedModel(key);
-    cachedEmbedModels = [detected];
+    cachedEmbedModels = parseList((process.env.EMBEDDING_MODELS ?? "").trim() || (env.EMBEDDING_MODELS ?? "").trim());
     return cachedEmbedModels;
 };
 const generateWithKey = async (key, model, systemPrompt, userPrompt, jsonMode, options) => {

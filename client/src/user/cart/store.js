@@ -38,7 +38,6 @@ export const useCartStore = defineStore('cart', {
     }),
     getters: {
         count: (state) => state.items.reduce((n, i) => n + i.quantity, 0),
-        total: (state) => state.items.reduce((sum, i) => sum + (i.food?.price ?? 0) * i.quantity, 0),
         selectedItems: (state) => state.items.filter((i) => i.food != null && state.selectedIds.includes(i.food.id)),
         hasSelection: (state) => state.items.some((i) => i.food != null && state.selectedIds.includes(i.food.id)),
     },
