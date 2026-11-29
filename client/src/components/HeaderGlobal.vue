@@ -10,6 +10,7 @@ import { useCartStore } from '@/user/cart/store';
 import { useNotificationStore } from '@/user/notification/store';
 import { useUiStore } from '@/shared/stores/uiStore';
 import { message } from '@/shared/api/message';
+import { HEADER_ICON_BUTTON_CLASS } from '@/shared/theme';
 const route = useRoute();
 const router = useRouter();
 const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -114,7 +115,6 @@ const menuOptions = computed(() => [
     { key: 'account', label: 'Tài khoản', icon: () => h(NIcon, { size: 16 }, () => h(PersonOutline)) },
     { key: 'logout', label: 'Đăng xuất', icon: () => h(NIcon, { size: 16 }, () => h(LogOutOutline)) },
 ]);
-const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-center rounded-full text-stone-600 transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-2';
 </script>
 
 <template>
@@ -143,7 +143,7 @@ const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-cent
       <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <NTooltip v-if="user && isDesktop" placement="bottom">
           <template #trigger>
-            <button type="button" :aria-label="notifications.unread > 0 ? `Thông báo, ${notifications.unread} chưa đọc` : 'Thông báo'" :class="iconButtonClass" @click="ui.openDrawer('notifications')">
+            <button type="button" :aria-label="notifications.unread > 0 ? `Thông báo, ${notifications.unread} chưa đọc` : 'Thông báo'" :class="HEADER_ICON_BUTTON_CLASS" @click="ui.openDrawer('notifications')">
               <NBadge :value="notifications.unread" :show="notifications.unread > 0" dot color="#ea580c">
                 <NIcon :size="20"><NotificationsOutline /></NIcon>
               </NBadge>
@@ -154,7 +154,7 @@ const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-cent
 
         <NTooltip placement="bottom">
           <template #trigger>
-            <button type="button" aria-label="Giỏ hàng" :class="iconButtonClass" @click="openCart">
+            <button type="button" aria-label="Giỏ hàng" :class="HEADER_ICON_BUTTON_CLASS" @click="openCart">
               <NBadge :value="cart.count" :show="cart.count > 0" :max="99" color="#ea580c">
                 <NIcon :size="20"><CartOutline /></NIcon>
               </NBadge>
@@ -165,7 +165,7 @@ const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-cent
 
         <NTooltip v-if="user && isDesktop" placement="bottom">
           <template #trigger>
-            <button type="button" :aria-label="isAdmin ? 'Trang quản trị' : 'Đơn hàng'" :class="iconButtonClass" @click="router.push(isAdmin ? '/admin' : '/orders')">
+            <button type="button" :aria-label="isAdmin ? 'Trang quản trị' : 'Đơn hàng'" :class="HEADER_ICON_BUTTON_CLASS" @click="router.push(isAdmin ? '/admin' : '/orders')">
               <NIcon :size="20"><GridOutline v-if="isAdmin" /><ReceiptOutline v-else /></NIcon>
             </button>
           </template>

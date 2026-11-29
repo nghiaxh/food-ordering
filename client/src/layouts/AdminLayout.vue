@@ -9,7 +9,7 @@ import { adminGetOrders } from '@/admin/order/api';
 import { useAuthStore } from '@/user/auth/store';
 import { useNotificationStore } from '@/user/notification/store';
 import { useUiStore } from '@/shared/stores/uiStore';
-import { APP_THEME_OVERRIDES } from '@/shared/theme';
+import { APP_THEME_OVERRIDES, HEADER_ICON_BUTTON_CLASS } from '@/shared/theme';
 const NAV_GROUPS = [
     { title: 'Bán hàng', items: [
             { label: 'Tổng quan', to: '/admin/dashboard', icon: HomeOutline },
@@ -83,23 +83,34 @@ const onSelectMenu = (key) => {
             </template>
             Về trang chủ
           </NTooltip>
-          <div class="ml-auto flex items-center gap-1">
-            <NButton
-              text
-              class="rounded-full"
-              :aria-label="unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'"
-              @click="ui.openDrawer('notifications')"
-            >
-              <NBadge :value="unread" :show="unread > 0" dot color="#ea580c">
-                <NIcon :size="20"><NotificationsOutline /></NIcon>
-              </NBadge>
-            </NButton>
+          <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <NTooltip placement="bottom">
+              <template #trigger>
+                <button
+                  type="button"
+                  :class="HEADER_ICON_BUTTON_CLASS"
+                  :aria-label="unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'"
+                  @click="ui.openDrawer('notifications')"
+                >
+                  <NBadge :value="unread" :show="unread > 0" dot color="#ea580c">
+                    <NIcon :size="20"><NotificationsOutline /></NIcon>
+                  </NBadge>
+                </button>
+              </template>
+              Thông báo
+            </NTooltip>
             <NDropdown trigger="click" placement="bottom-end" :options="menuOptions" @select="onSelectMenu">
-              <NButton text class="rounded-full" aria-label="Menu tài khoản">
-                <NAvatar round :size="36" color="#ea580c" class="text-base font-semibold">
-                  {{ user?.fullName?.charAt(0).toUpperCase() }}
-                </NAvatar>
-              </NButton>
+              <button
+                type="button"
+                :aria-label="unread > 0 ? `Menu tài khoản, ${unread} thông báo chưa đọc` : 'Menu tài khoản'"
+                class="relative flex cursor-pointer items-center gap-2 rounded-full p-0.5 transition hover:bg-orange-50"
+              >
+                <NBadge :value="unread" :show="unread > 0" dot color="#ea580c">
+                  <NAvatar round :size="36" color="#ea580c" class="text-base font-semibold">
+                    {{ user?.fullName?.charAt(0).toUpperCase() }}
+                  </NAvatar>
+                </NBadge>
+              </button>
             </NDropdown>
           </div>
         </div>
