@@ -27,6 +27,15 @@ describe("promotionRequestSchema", () => {
         expect(promotionRequestSchema.safeParse({ ...base, usageLimit: null }).success).toBe(true);
         expect(promotionRequestSchema.safeParse({ ...base, usageLimit: -1 }).success).toBe(false);
     });
+    it("phần trăm giảm không vượt quá 100, FIXED không bị giới hạn", () => {
+        expect(promotionRequestSchema.safeParse({ ...base, discountValue: 100 }).success).toBe(true);
+        expect(promotionRequestSchema.safeParse({ ...base, discountValue: 150 }).success).toBe(false);
+        expect(promotionRequestSchema.safeParse({
+            ...base,
+            discountType: "FIXED",
+            discountValue: 150000,
+        }).success).toBe(true);
+    });
     it("hạn mức đơn tối thiểu không được âm", () => {
         expect(promotionRequestSchema.safeParse({ ...base, minOrderTotal: 100000 }).success).toBe(true);
         expect(promotionRequestSchema.safeParse({ ...base, minOrderTotal: null }).success).toBe(true);
