@@ -45,6 +45,7 @@ export async function fillItems(client, items) {
             quantity: line.quantity,
             price: line.unitPrice,
             discountAmount: line.lineDiscount,
+            promotionId: line.promotionId,
         });
     }
     return { items: created, priced };
@@ -87,6 +88,7 @@ export async function createOrder(email, req) {
                 quantity: it.quantity,
                 price: String(it.price),
                 discountAmount: String(it.discountAmount),
+                promotionId: it.promotionId,
             })));
         }
         // Luot dung khuyen mai chi bi tru trong cung transaction voi viec tao don.

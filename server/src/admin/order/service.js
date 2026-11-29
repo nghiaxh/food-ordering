@@ -4,7 +4,7 @@ import { db } from "../../lib/db.js";
 import { badRequest, notFound } from "../../lib/errors.js";
 import { toOrderJson } from "../../lib/serializers.js";
 import { toReceiptJson } from "../../user/order/receipt.js";
-import { markUsed, priceOrder, unmarkUsed } from "../../user/pricing/service.js";
+import { markUsed, storedPromotions, unmarkUsed } from "../../user/pricing/service.js";
 import { canEditItems, isCreatableStatus, ORDER_STATUS_LABEL, parseStatus, statusPatch, } from "../../user/order/transitions.js";
 import { adminOrderSchema } from "./schema.js";
 import { ORDER_WITH, fillItems, transition, updatePayment, trimNote, notify } from "../../user/order/service.js";
@@ -89,6 +89,7 @@ export async function adminCreateOrder(req) {
                 quantity: it.quantity,
                 price: String(it.price),
                 discountAmount: String(it.discountAmount),
+                promotionId: it.promotionId,
             })));
         }
         await markUsed(priced.appliedPromotions, tx);
@@ -149,6 +150,7 @@ export async function adminUpdateOrder(id, req) {
                 quantity: it.quantity,
                 price: String(it.price),
                 discountAmount: String(it.discountAmount),
+                promotionId: it.promotionId,
             })));
             await syncPromotionUsage(tx, order, priced.appliedPromotions);
             await tx
@@ -161,7 +163,8 @@ export async function adminUpdateOrder(id, req) {
         }
         // Cap nhat thanh toan truoc khi doi trang thai: don QR chi duoc xac nhan khi da thu tien,
         // nen guard trong transition phai nhin thay trang thai thanh toan moi cua cung request.
-        if (req.paid != null) {
+        // Don da chot chi sua thong tin giao hang, nen bo qua paid thay vi cho dao PAID/UNPAID.
+        if (req.paid != null && canEditItems(order)) {
             const current = await tx.query.orders.findFirst({
                 where: eq(orders.id, id),
                 with: { user: true },
@@ -202,18 +205,11 @@ export async function adminUpdateOrder(id, req) {
 }
 /**
  * Cap nhat so luot dung khuyen mai khi admin doi mon cua don.
- * order_items khong luu id khuyen mai nen phai tinh lai gia mon cu (theo thoi diem tao don) de suy ra
- * KM da ap, roi tru so da dem cu va ghi them so moi. KM xuat hien o ca hai danh sach se duoc tru
- * roi cong lai nen tong so luot dung khong doi.
+ * Id KM duoc luu tren tung dong luc tao/sua don, nen hoan luot dung cu theo id da luu thay vi
+ * tinh lai tu gia hien tai. KM xuat hien o ca hai danh sach se duoc tru roi cong lai.
  */
 async function syncPromotionUsage(tx, order, applied) {
-    const oldItems = order.items
-        .filter((item) => item.foodId != null)
-        .map((item) => ({ foodId: item.foodId, quantity: item.quantity }));
-    if (oldItems.length === 0)
-        return;
-    const oldPriced = await priceOrder(oldItems, tx, order.createdAt);
-    await unmarkUsed(oldPriced.appliedPromotions, tx);
+    await unmarkUsed(storedPromotions(order.items), tx);
     await markUsed(applied, tx);
 }
 export async function adminDeleteOrder(id) {

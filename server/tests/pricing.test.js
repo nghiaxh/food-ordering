@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bestFor, computeRandomPicks, discountAmount, isValid, matches, minOrderReached, toQuoteLine, } from "../src/user/pricing/engine.js";
-import { decorateFoods } from "../src/user/pricing/service.js";
+import { decorateFoods, storedPromotions } from "../src/user/pricing/service.js";
 // 2026-11-08 la Chu nhat; cac test ngay/khung gio lay moc nay.
 const NOW = new Date("2026-11-08T12:00:00+07:00");
 const promo = (partial) => ({
@@ -38,6 +38,16 @@ const rulesOf = (auto, randomPicks = new Map()) => ({
     auto,
     randomPicks,
     availableFoodIds: [],
+});
+describe("storedPromotions", () => {
+    it("lay id KM da luu, bo dong khong co KM va loai trung lap", () => {
+        expect(storedPromotions([
+            { promotionId: 3 },
+            { promotionId: null },
+            { promotionId: 3 },
+            { promotionId: 7 },
+        ])).toEqual([{ id: 3 }, { id: 7 }]);
+    });
 });
 describe("isValid", () => {
     it("từ chối khuyến mãi chưa tới ngày bắt đầu hoặc đã hết hạn", () => {

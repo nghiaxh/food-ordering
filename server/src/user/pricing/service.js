@@ -64,6 +64,7 @@ export async function priceOrder(items, client = db, now = new Date()) {
             unitPrice,
             lineDiscount,
             discountLabel: label,
+            promotionId: auto?.id ?? null,
         });
     }
     const total = lines.reduce((sum, l) => sum + (l.unitPrice * l.quantity - l.lineDiscount), 0);
@@ -123,6 +124,10 @@ export async function markUsed(applied, tx) {
             throw badRequest("Khuyến mãi đã hết lượt dùng, vui lòng thử lại");
     }
 }
+/** Doc id KM da luu tren dong mon de hoan luot dung ma khong tin vao rules hien tai. */
+export const storedPromotions = (items) => [...new Map(items
+    .filter((item) => item.promotionId != null)
+    .map((item) => [item.promotionId, { id: item.promotionId }])).values()];
 /** Giam luot dung khi don bi sua mon: KM cu khong con duoc ap nen so da dem phai duoc trai lai. */
 export async function unmarkUsed(applied, tx) {
     for (const p of applied) {
