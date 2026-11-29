@@ -397,4 +397,3 @@ const addrAddressRules = [{ required: true, message: 'Nhập địa chỉ giao h
     </div>
   </NConfigProvider>
 </template>
-

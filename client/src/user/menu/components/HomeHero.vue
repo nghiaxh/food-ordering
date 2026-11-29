@@ -31,4 +31,3 @@ defineProps({ "onBrowse": { type: Function, required: true }, "onAsk": { type: F
     </div>
   </section>
 </template>
-

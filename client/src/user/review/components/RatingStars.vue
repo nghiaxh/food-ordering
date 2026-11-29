@@ -42,4 +42,3 @@ const active = computed(() => (hovered.value > 0 ? hovered.value : Math.max(0, M
     </NButton>
   </div>
 </template>
-

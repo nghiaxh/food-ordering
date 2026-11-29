@@ -237,4 +237,3 @@ watch(foodId, () => { qty.value = 1; });
     </div>
   </div>
 </template>
-

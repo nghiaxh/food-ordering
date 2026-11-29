@@ -466,4 +466,3 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
     </div>
   </NConfigProvider>
 </template>
-

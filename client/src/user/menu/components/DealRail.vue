@@ -27,4 +27,3 @@ const emit = defineEmits(["seeAll"]);
     </div>
   </section>
 </template>
-

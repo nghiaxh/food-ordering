@@ -157,4 +157,3 @@ const remove = async (review) => {
     </template>
   </section>
 </template>
-

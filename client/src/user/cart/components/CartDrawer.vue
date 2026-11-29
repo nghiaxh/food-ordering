@@ -233,4 +233,3 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0);
     </NDrawer>
   </NConfigProvider>
 </template>
-

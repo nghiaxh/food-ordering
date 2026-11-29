@@ -39,4 +39,3 @@ const step = (delta) => {
     </NButton>
   </div>
 </template>
-

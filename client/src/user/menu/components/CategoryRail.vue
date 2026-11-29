@@ -24,4 +24,3 @@ const chip = (active) => `inline-flex h-9 shrink-0 cursor-pointer items-center w
     </NButton>
   </div>
 </template>
-

@@ -308,4 +308,3 @@ const askAi = () => {
     </div>
   </div>
 </template>
-
