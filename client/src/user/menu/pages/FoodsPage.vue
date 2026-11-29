@@ -53,7 +53,10 @@ const keyword = computed(() => str(route.query.keyword));
 const ingredient = computed(() => str(route.query.ingredient));
 const minPrice = computed(() => num(route.query.min));
 const maxPrice = computed(() => num(route.query.max));
-const people = computed(() => Math.min(6, Math.max(1, num(route.query.people) ?? 1)));
+const people = computed(() => {
+    const value = num(route.query.people);
+    return value == null || value <= 0 ? 0 : Math.min(6, value);
+});
 const pageParam = computed(() => num(route.query.page));
 const sort = computed(() => str(route.query.sort) ?? 'default');
 const sortLabel = computed(() => SORTS.find((s) => s.value === sort.value)?.label ?? 'Mặc định');

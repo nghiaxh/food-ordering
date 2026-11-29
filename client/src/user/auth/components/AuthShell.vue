@@ -1,7 +1,5 @@
 <script setup>
-import { useRouter } from 'vue-router';
 const props = defineProps({ "title": { type: String, required: true }, "maxWidth": { type: String, default: 'max-w-[400px]' } });
-const router = useRouter();
 </script>
 
 <template>
@@ -14,14 +12,6 @@ const router = useRouter();
     }"
   >
     <div class="absolute inset-0 bg-gradient-to-b from-stone-950/45 via-stone-950/65 to-stone-950/80 backdrop-blur-[2px]" aria-hidden="true" />
-
-    <button
-      type="button"
-      class="absolute left-4 top-4 z-20 cursor-pointer rounded-md bg-white/80 px-3 py-1.5 text-sm font-medium text-stone-700 shadow-sm backdrop-blur transition hover:bg-white"
-      @click="router.push('/')"
-    >
-      Trang chủ
-    </button>
 
     <div :class="`relative z-10 w-full ${props.maxWidth} rounded-2xl bg-white p-5 shadow-xl shadow-stone-950/30 ring-1 ring-stone-950/5 sm:p-6`">
       <h1 class="text-center text-xl font-bold tracking-tight text-stone-900">{{ props.title }}</h1>

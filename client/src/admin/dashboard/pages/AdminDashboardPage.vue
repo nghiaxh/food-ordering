@@ -91,7 +91,7 @@ const approve = async (order) => {
         </div>
         <p v-if="!topFoods || topFoods.length === 0" class="px-3 py-6 text-center text-sm text-stone-400">Chưa có dữ liệu bán hàng.</p>
         <ul v-else class="space-y-2.5 px-3 py-2.5">
-          <li v-for="f in topFoods" :key="f.name">
+          <li v-for="f in topFoods" :key="f.foodId">
             <div class="flex items-baseline justify-between gap-3 text-sm">
               <span class="min-w-0 truncate text-stone-700">{{ f.name }}</span>
               <span class="shrink-0 tabular-nums text-stone-500">{{ f.quantity }} phần</span>
@@ -108,7 +108,7 @@ const approve = async (order) => {
       <RouterLink v-for="shortcut in [
         { to: '/admin/foods', label: 'Quản lý món ăn', hint: 'Giá, ảnh, trạng thái phục vụ' },
         { to: '/admin/promotions', label: 'Chương trình khuyến mãi', hint: 'Giảm giá tự động theo dòng món' },
-        { to: '/admin/chatbot', label: 'Cấu hình chatbot', hint: 'Nhà cung cấp AI và mô hình' },
+        { to: '/admin/chatbot', label: 'Cấu hình chatbot', hint: 'Số món gợi ý và quy tắc riêng' },
       ]" :key="shortcut.to" :to="shortcut.to" class="rounded-md border border-stone-200 bg-white px-3 py-2 transition hover:border-orange-300">
         <div class="text-sm font-medium text-stone-800">{{ shortcut.label }}</div>
         <div class="mt-0.5 text-xs text-stone-500">{{ shortcut.hint }}</div>
