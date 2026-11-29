@@ -54,7 +54,7 @@ export function discountAmount(basePrice, p) {
     let amount;
     if (p.discountType === "PERCENT") {
         // HALF_UP: lam tron sau khi nhan, khop phuong phap BigDecimal.
-        amount = Math.round(basePrice * Number(p.discountValue)) / 100;
+        amount = Math.round((basePrice * Number(p.discountValue)) / 100);
     }
     else {
         amount = Number(p.discountValue);
