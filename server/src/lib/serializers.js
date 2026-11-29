@@ -73,6 +73,11 @@ export const toOrderJson = (order) => ({
     address: order.address,
     note: order.note,
     createdAt: order.createdAt.toISOString(),
+    /** Moc that cua tung buoc; null neu don chua di qua buoc do. */
+    confirmedAt: order.confirmedAt?.toISOString() ?? null,
+    preparingAt: order.preparingAt?.toISOString() ?? null,
+    completedAt: order.completedAt?.toISOString() ?? null,
+    cancelledAt: order.cancelledAt?.toISOString() ?? null,
     /** Han tra tien de client dem nguoc; null voi COD, don da tra tien hoac da chot. */
     paymentDeadlineAt: paymentDeadlineAt(order, PAYMENT_TIMEOUT_MS),
     items: (order.items ?? []).map(toOrderItemJson),

@@ -7,6 +7,17 @@ export const ORDER_STATUS_LABEL = {
     CANCELLED: "Đã hủy",
 };
 export const canEditItems = (order) => order.status === "PENDING" && order.paymentStatus === "UNPAID";
+export const STATUS_TIMESTAMP_FIELD = {
+    CONFIRMED: "confirmedAt",
+    PREPARING: "preparingAt",
+    COMPLETED: "completedAt",
+    CANCELLED: "cancelledAt",
+};
+/** Patch cap nhat DB: gan moc thoi gian cho trang thai moi de client hien timeline that. */
+export const statusPatch = (next, now = new Date()) => {
+    const field = STATUS_TIMESTAMP_FIELD[next];
+    return field ? { status: next, [field]: now } : { status: next };
+};
 // Luat chuyen trang thai don hang mot chieu; tach khoi service de test doc lap.
 export function isValidTransition(from, to) {
     if (from === "COMPLETED" || from === "CANCELLED")

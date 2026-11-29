@@ -333,7 +333,7 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
               </div>
             </div>
 
-            <OrderTimeline :status="o.status" />
+            <OrderTimeline :order="o" />
 
             <p
               v-if="paymentCountdown(o)"

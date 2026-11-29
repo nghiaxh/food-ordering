@@ -43,6 +43,13 @@
       "when": 1795921650848,
       "tag": "0005_daffy_sersi",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795922131880,
+      "tag": "0006_steep_earthquake",
+      "breakpoints": true
     }
   ]
 }

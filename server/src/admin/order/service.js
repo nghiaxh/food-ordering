@@ -4,7 +4,7 @@ import { db } from "../../lib/db.js";
 import { badRequest, notFound } from "../../lib/errors.js";
 import { toOrderJson } from "../../lib/serializers.js";
 import { markUsed, priceOrder, unmarkUsed } from "../../user/pricing/service.js";
-import { canEditItems, isCreatableStatus, ORDER_STATUS_LABEL, parseStatus, } from "../../user/order/transitions.js";
+import { canEditItems, isCreatableStatus, ORDER_STATUS_LABEL, parseStatus, statusPatch, } from "../../user/order/transitions.js";
 import { adminOrderSchema } from "./schema.js";
 import { ORDER_WITH, fillItems, transition, updatePayment, trimNote, notify } from "../../user/order/service.js";
 const notifyMsg = (id, next) => ({
@@ -31,7 +31,7 @@ export async function adminUpdateStatus(id, status) {
     const saved = await db.transaction(async (tx) => {
         await tx
             .update(orders)
-            .set({ status: next })
+            .set(statusPatch(next))
             .where(eq(orders.id, id));
         if (content)
             await notify(tx, order, content);
@@ -74,7 +74,7 @@ export async function adminCreateOrder(req) {
             address: req.address,
             paymentMethod: req.paymentMethod,
             note: trimNote(req.note),
-            status,
+            ...statusPatch(status),
             total: String(priced.total),
             discountTotal: String(priced.discountTotal),
         })
@@ -184,7 +184,7 @@ export async function adminUpdateOrder(id, req) {
                     paymentStatus: current.paymentStatus,
                 };
                 transition(draft, next);
-                await tx.update(orders).set({ status: next }).where(eq(orders.id, id));
+                await tx.update(orders).set(statusPatch(next)).where(eq(orders.id, id));
                 const content = notifyMsg(id, next);
                 if (content) {
                     const withUser = await tx.query.orders.findFirst({

@@ -2,6 +2,7 @@ import { and, eq, lte } from "drizzle-orm";
 import { env } from "../../config/env.js";
 import { notifications, orders } from "../../db/schema.js";
 import { db } from "../../lib/db.js";
+import { statusPatch } from "./transitions.js";
 const TIMEOUT_MINUTES = env.ORDER_PAYMENT_TIMEOUT_MINUTES;
 const TIMEOUT_MS = TIMEOUT_MINUTES * 60_000;
 const SWEEP_INTERVAL_MS = 60_000;
@@ -10,7 +11,7 @@ export async function sweepExpiredOrders(now = new Date()) {
     return db.transaction(async (tx) => {
         const cancelled = await tx
             .update(orders)
-            .set({ status: "CANCELLED" })
+            .set(statusPatch("CANCELLED", now))
             .where(and(eq(orders.status, "PENDING"), eq(orders.paymentStatus, "UNPAID"), eq(orders.paymentMethod, "QR"), lte(orders.createdAt, cutoff)))
             .returning({ id: orders.id, userId: orders.userId });
         if (cancelled.length > 0) {

@@ -105,6 +105,10 @@ export const orders = pgTable("orders", {
     address: text("address").notNull(),
     note: varchar("note", { length: 255 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
+    confirmedAt: timestamp("confirmed_at"),
+    preparingAt: timestamp("preparing_at"),
+    completedAt: timestamp("completed_at"),
+    cancelledAt: timestamp("cancelled_at"),
 });
 export const orderItems = pgTable("order_items", {
     id: serial("id").primaryKey(),

@@ -4,7 +4,7 @@ import { db } from "../../lib/db.js";
 import { badRequest, forbidden, notFound, unauthorized } from "../../lib/errors.js";
 import { toOrderJson } from "../../lib/serializers.js";
 import { markUsed, priceOrder } from "../pricing/service.js";
-import { isValidTransition, ORDER_STATUS_LABEL } from "./transitions.js";
+import { isValidTransition, ORDER_STATUS_LABEL, statusPatch } from "./transitions.js";
 export const ORDER_WITH = {
     items: { with: { food: { with: { category: true } } } },
     user: true,
@@ -126,7 +126,7 @@ export async function cancelOrder(email, id) {
     const saved = await db.transaction(async (tx) => {
         await tx
             .update(orders)
-            .set({ status: "CANCELLED" })
+            .set(statusPatch("CANCELLED"))
             .where(eq(orders.id, order.id));
         await notify(tx, order, `Đơn hàng #${id} đã được hủy theo yêu cầu của bạn.`);
         return tx.query.orders.findFirst({

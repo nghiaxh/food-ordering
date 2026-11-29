@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEditItems, isValidTransition, ORDER_STATUS_LABEL, parseStatus, } from "../src/user/order/transitions.js";
+import { canEditItems, isValidTransition, ORDER_STATUS_LABEL, parseStatus, statusPatch, } from "../src/user/order/transitions.js";
 // Vong doi don: PENDING -> CONFIRMED -> PREPARING -> COMPLETED, CANCELLED tu moi trang thai chua chot.
 describe("isValidTransition", () => {
     it("đi đúng một chiều theo quy trình", () => {
@@ -28,6 +28,19 @@ describe("canEditItems", () => {
         expect(canEditItems({ status: "PENDING", paymentStatus: "PAID" })).toBe(false);
         expect(canEditItems({ status: "CONFIRMED", paymentStatus: "UNPAID" })).toBe(false);
         expect(canEditItems({ status: "COMPLETED", paymentStatus: "UNPAID" })).toBe(false);
+    });
+});
+describe("statusPatch", () => {
+    it("gắn mốc thời gian theo trạng thái mới", () => {
+        const at = new Date("2026-11-29T03:00:00Z");
+        expect(statusPatch("CONFIRMED", at)).toEqual({ status: "CONFIRMED", confirmedAt: at });
+        expect(statusPatch("PREPARING", at)).toEqual({ status: "PREPARING", preparingAt: at });
+        expect(statusPatch("COMPLETED", at)).toEqual({ status: "COMPLETED", completedAt: at });
+        expect(statusPatch("CANCELLED", at)).toEqual({ status: "CANCELLED", cancelledAt: at });
+    });
+    it("PENDING không có mốc và không ghi đè mốc cũ", () => {
+        const at = new Date("2026-11-29T03:00:00Z");
+        expect(statusPatch("PENDING", at)).toEqual({ status: "PENDING" });
     });
 });
 describe("parseStatus + ORDER_STATUS_LABEL", () => {
