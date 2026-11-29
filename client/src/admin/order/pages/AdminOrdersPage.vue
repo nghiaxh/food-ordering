@@ -378,7 +378,7 @@ const statusSelectOptions = computed(() => {
     <FormModal :title="editing ? `Đơn #${orderCode(editing.id)}` : 'Thêm đơn'" :show="modal" :saving="saving" :on-close="() => { modal = false }" :on-submit="submit">
       <NForm ref="formRef" :model="form" :show-require-mark="false" size="small" class="mt-3">
         <NFormItem label="Khách hàng" path="customerEmail" :rule="[{ required: true, message: 'Chọn khách hàng', trigger: 'change' }]">
-          <NSelect v-model:value="form.customerEmail" filterable placeholder="Chọn khách để gắn đơn" :options="userOptions" />
+          <NSelect v-model:value="form.customerEmail" filterable placeholder="Chọn khách để gắn đơn" :options="userOptions" :disabled="!!editing" />
         </NFormItem>
 
         <div class="grid gap-x-3 sm:grid-cols-2">
