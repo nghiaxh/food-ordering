@@ -1,7 +1,7 @@
 <script setup>
 const props = defineProps({ "categories": { type: Array, required: true }, "activeId": { type: Number, required: false } });
 const emit = defineEmits(["pick"]);
-const chip = (active) => `inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition ${active ? 'bg-orange-700 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-orange-50'}`;
+const chip = (active) => `inline-flex h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition ${active ? 'bg-orange-600 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-orange-50'}`;
 </script>
 
 <template>

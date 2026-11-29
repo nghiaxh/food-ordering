@@ -49,7 +49,7 @@ const removeLine = (food, quantity) => {
         h('span', { class: 'min-w-0 truncate' }, `Đã xóa ${food.name}`),
         h('button', {
             type: 'button',
-            class: 'shrink-0 cursor-pointer border-0 bg-transparent p-0 font-semibold text-orange-600 underline underline-offset-2 hover:text-orange-800',
+            class: 'shrink-0 cursor-pointer border-0 bg-transparent p-0 font-semibold text-orange-600 underline underline-offset-2 hover:text-orange-700',
             onClick: () => void cart.add(food, quantity),
         }, 'Hoàn tác'),
     ]), { duration: 5000 });
@@ -124,7 +124,7 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0);
                   <RouterLink
                     :to="`/foods/${item.food.id}`"
                     :title="item.food.name"
-                    class="line-clamp-1 block text-[13px] font-semibold leading-snug text-stone-900 hover:text-orange-700"
+                    class="line-clamp-1 block text-[13px] font-semibold leading-snug text-stone-900 hover:text-orange-600"
                     @click="onClose"
                   >
                     {{ item.food.name }}
@@ -197,7 +197,7 @@ const discountTotal = computed(() => quote.value?.discountTotal ?? 0);
                     :class="discountTotal > 0 ? 'mt-1.5 border-t border-orange-200/70 pt-1.5' : ''"
                   >
                     <span class="text-[13px] font-medium text-stone-600">Tổng thanh toán</span>
-                    <span data-testid="cart-total" class="text-lg font-bold tabular-nums text-orange-700 transition-opacity" :class="quoteStale ? 'opacity-60' : ''">{{ formatVND(quote.total) }}</span>
+                    <span data-testid="cart-total" class="text-lg font-bold tabular-nums text-orange-600 transition-opacity" :class="quoteStale ? 'opacity-60' : ''">{{ formatVND(quote.total) }}</span>
                   </div>
                 </template>
                 <div v-else-if="quoteError" class="flex min-h-10 items-center justify-between gap-2 text-xs text-stone-600">

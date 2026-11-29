@@ -143,7 +143,7 @@ const currentPage = computed(() => Math.min(Math.max(1, pageParam.value ?? 1), p
 const visible = computed(() => filtered.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE));
 const deals = computed(() => (foods.value ?? []).filter((f) => (f.discountPercent ?? 0) > 0).slice(0, 8));
 const activePriceBand = computed(() => PRICE_BANDS.findIndex((b) => b.min === minPrice.value && b.max === maxPrice.value));
-const chipClass = (active) => `inline-flex min-h-9 cursor-pointer items-center whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition ${active ? 'bg-orange-700 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-orange-50'}`;
+const chipClass = (active) => `inline-flex min-h-9 cursor-pointer items-center whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition ${active ? 'bg-orange-600 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-orange-50'}`;
 const goToPage = (next) => {
     const target = Math.min(Math.max(1, next), pageCount.value);
     patch({ page: target === 1 ? undefined : target.toString() });
@@ -163,7 +163,7 @@ const pageItems = computed(() => {
     }
     return out;
 });
-const pageButtonClass = (active) => `inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-md px-2 text-sm tabular-nums transition ${active ? 'bg-orange-700 font-semibold text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-orange-50'}`;
+const pageButtonClass = (active) => `inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-md px-2 text-sm tabular-nums transition ${active ? 'bg-orange-600 font-semibold text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 hover:bg-orange-50'}`;
 const sortOptions = SORTS.map((s) => ({ key: s.value, label: s.label }));
 const onSort = (key) => patch({ sort: key === 'default' ? undefined : String(key) });
 const askAi = () => {
@@ -224,7 +224,7 @@ const askAi = () => {
             <span class="ml-2 text-sm font-normal text-stone-500">{{ filtered.length }} món</span>
           </h2>
           <div class="flex shrink-0 items-center gap-3">
-            <button v-if="filtersActive" type="button" class="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-orange-800 hover:underline" @click="clearFilters">
+            <button v-if="filtersActive" type="button" class="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-orange-700 hover:underline" @click="clearFilters">
               Xóa bộ lọc
             </button>
             <NDropdown trigger="click" placement="bottom-end" :options="sortOptions" @select="onSort">

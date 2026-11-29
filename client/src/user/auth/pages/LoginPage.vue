@@ -84,7 +84,7 @@ const onSubmit = async () => {
       </NFormItem>
       <div class="mb-3 flex items-center justify-between gap-2">
         <NCheckbox v-model:checked="remember"><span class="text-sm text-stone-600">Ghi nhớ đăng nhập</span></NCheckbox>
-        <button v-if="usingRememberedEmail" type="button" class="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-orange-700 hover:underline" @click="switchAccount">
+        <button v-if="usingRememberedEmail" type="button" class="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-orange-600 hover:underline" @click="switchAccount">
           Đổi tài khoản
         </button>
       </div>
@@ -95,7 +95,7 @@ const onSubmit = async () => {
 
     <p class="mt-3 text-center text-sm text-stone-500">
       Chưa có tài khoản?
-      <RouterLink to="/register" class="font-semibold text-orange-700 hover:underline">Đăng ký ngay</RouterLink>
+      <RouterLink to="/register" class="font-semibold text-orange-600 hover:underline">Đăng ký ngay</RouterLink>
     </p>
   </AuthShell>
 </template>

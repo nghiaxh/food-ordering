@@ -114,7 +114,7 @@ const menuOptions = computed(() => [
     { key: 'account', label: 'Tài khoản', icon: () => h(NIcon, { size: 16 }, () => h(PersonOutline)) },
     { key: 'logout', label: 'Đăng xuất', icon: () => h(NIcon, { size: 16 }, () => h(LogOutOutline)) },
 ]);
-const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-center rounded-full text-stone-600 transition hover:bg-orange-50 hover:text-orange-800 focus-visible:outline-2';
+const iconButtonClass = 'relative grid h-10 w-10 cursor-pointer place-items-center rounded-full text-stone-600 transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-2';
 </script>
 
 <template>

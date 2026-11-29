@@ -14,14 +14,14 @@ export function discountText(label) {
 }
 const SPICY_CLASSES = [
     'bg-stone-100 text-stone-600',
-    'bg-orange-50 text-orange-700',
+    'bg-orange-50 text-orange-600',
     'bg-red-50 text-red-600',
     'bg-red-100 text-red-700',
 ];
 export function foodChips(food) {
     const chips = [];
     if (food.category?.name)
-        chips.push({ label: food.category.name, className: 'bg-orange-50 text-orange-700' });
+        chips.push({ label: food.category.name, className: 'bg-orange-50 text-orange-600' });
     const spicyIndex = Math.min(Math.max(food.spicyLevel, 0), SPICY_LEVELS.length - 1);
     chips.push({ label: SPICY_LEVELS[spicyIndex], className: SPICY_CLASSES[spicyIndex] });
     chips.push({ label: `Phục vụ ${food.servingSize} người`, className: 'bg-sky-50 text-sky-700' });

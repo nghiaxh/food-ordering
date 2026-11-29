@@ -69,10 +69,10 @@ const remove = async (review) => {
       </div>
 
       <div v-if="props.user" class="mt-4 rounded-2xl border border-stone-200/70 bg-white p-4 sm:p-5">
-        <p v-if="editingId !== null" class="mb-3 text-xs font-medium text-orange-700">Đang sửa đánh giá của bạn</p>
+        <p v-if="editingId !== null" class="mb-3 text-xs font-medium text-orange-600">Đang sửa đánh giá của bạn</p>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <RatingStars :value="rating" :on-change="(value) => (rating = value)" :size="20" />
-          <span class="text-sm font-medium text-orange-700">{{ rating > 0 ? RATING_LABELS[rating] : 'Chọn số sao' }}</span>
+          <span class="text-sm font-medium text-orange-600">{{ rating > 0 ? RATING_LABELS[rating] : 'Chọn số sao' }}</span>
           <span class="ml-auto shrink-0 text-xs tabular-nums text-stone-400">{{ comment.length }}/500</span>
         </div>
         <textarea
@@ -97,7 +97,7 @@ const remove = async (review) => {
       <div v-else class="mt-4 rounded-2xl border border-dashed border-stone-300 bg-stone-50 px-5 py-4">
         <p class="text-sm text-stone-600">
           Đăng nhập để chia sẻ đánh giá của bạn.
-          <RouterLink to="/login" class="font-semibold text-orange-700 hover:underline">Đăng nhập</RouterLink>
+          <RouterLink to="/login" class="font-semibold text-orange-600 hover:underline">Đăng nhập</RouterLink>
         </p>
       </div>
 
@@ -113,7 +113,7 @@ const remove = async (review) => {
                 <NIcon :size="9"><Checkmark /></NIcon> Đã đặt hàng
               </span>
               <span v-if="r.mine" class="ml-auto flex shrink-0 items-center gap-2 text-xs font-medium">
-                <button type="button" class="text-orange-700 hover:underline" @click="startEdit(r)">Sửa</button>
+                <button type="button" class="text-orange-600 hover:underline" @click="startEdit(r)">Sửa</button>
                 <button
                   type="button"
                   :disabled="deletingId === r.id"

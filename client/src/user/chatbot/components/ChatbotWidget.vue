@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
         </NTooltip>
       </div>
 
-      <div v-if="unavailable" class="shrink-0 border-b border-orange-200 bg-orange-50 px-3 py-2 text-center text-xs text-orange-800">
+      <div v-if="unavailable" class="shrink-0 border-b border-orange-200 bg-orange-50 px-3 py-2 text-center text-xs text-orange-700">
         {{ statusNotice }}
       </div>
 
@@ -279,7 +279,7 @@ onBeforeUnmount(() => {
                 <p class="m-0 truncate text-sm font-medium text-stone-800">{{ s.title }}</p>
                 <p class="m-0 mt-0.5 text-xs text-stone-500">{{ s.messageCount }} tin nhắn · {{ formatRelativeTime(s.updatedAt) }}</p>
               </button>
-              <span v-if="s.sessionId === sessionId" class="shrink-0 text-[11px] font-semibold text-orange-700">Đang mở</span>
+              <span v-if="s.sessionId === sessionId" class="shrink-0 text-[11px] font-semibold text-orange-600">Đang mở</span>
               <NPopconfirm positive-text="Xoá" negative-text="Huỷ" @positive-click="onDeleteSession(s.sessionId)">
                 <template #trigger>
                   <button type="button" data-testid="chatbot-history-delete" aria-label="Xoá hội thoại" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-stone-400 transition hover:bg-stone-100 hover:text-red-500">
@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
                     v-for="s in m.quickReplies"
                     :key="s"
                     :disabled="loading || unavailable"
-                    class="cursor-pointer rounded-md bg-orange-50 px-2.5 py-1.5 text-xs text-orange-800 ring-1 ring-orange-200/70 transition hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="cursor-pointer rounded-md bg-orange-50 px-2.5 py-1.5 text-xs text-orange-700 ring-1 ring-orange-200/70 transition hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-50"
                     @click="handleSend(s)"
                   >
                     {{ s }}
@@ -348,7 +348,7 @@ onBeforeUnmount(() => {
               <button type="button"
                 v-for="s in GREETING_STARTERS"
                 :key="s"
-                class="cursor-pointer rounded-md bg-orange-50 px-2.5 py-1.5 text-xs text-orange-800 ring-1 ring-orange-200/70 transition hover:bg-orange-100"
+                class="cursor-pointer rounded-md bg-orange-50 px-2.5 py-1.5 text-xs text-orange-700 ring-1 ring-orange-200/70 transition hover:bg-orange-100"
                 @click="handleSend(s)"
               >
                 {{ s }}
@@ -362,7 +362,7 @@ onBeforeUnmount(() => {
 
           <button type="button"
             v-if="error && !loading"
-            class="cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-medium text-orange-700 ring-1 ring-stone-200 transition hover:bg-orange-50"
+            class="cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-medium text-orange-600 ring-1 ring-stone-200 transition hover:bg-orange-50"
             @click="handleRetry"
           >
             Thử lại
@@ -388,7 +388,7 @@ onBeforeUnmount(() => {
           v-if="listening || voiceNotice"
           data-testid="chat-voice-status"
           class="mb-1 flex items-center gap-2 text-xs"
-          :class="listening ? 'text-orange-700' : 'text-stone-500'"
+          :class="listening ? 'text-orange-600' : 'text-stone-500'"
           aria-live="polite"
         >
           <span v-if="listening" class="flex items-end gap-0.5" aria-hidden="true">
@@ -397,7 +397,7 @@ onBeforeUnmount(() => {
             <span class="h-2 w-0.5 animate-pulse rounded-full bg-orange-600 [animation-delay:300ms]" />
           </span>
           <span class="min-w-0 flex-1">{{ listening ? 'Đang nghe...' : voiceNotice }}</span>
-          <button v-if="listening" type="button" class="shrink-0 cursor-pointer border-0 bg-transparent px-1 text-xs font-semibold text-orange-700 hover:underline" @click="stopVoice">Dừng</button>
+          <button v-if="listening" type="button" class="shrink-0 cursor-pointer border-0 bg-transparent px-1 text-xs font-semibold text-orange-600 hover:underline" @click="stopVoice">Dừng</button>
         </div>
         <!-- Chu hien theo thoi gian that; an voi screen reader de khong doc tung chu. -->
         <div
@@ -431,7 +431,7 @@ onBeforeUnmount(() => {
                   :aria-pressed="listening"
                   :disabled="unavailable || loading"
                   class="mr-1 grid h-9 w-9 cursor-pointer place-items-center rounded-full border-0 transition disabled:cursor-not-allowed disabled:bg-stone-200"
-                  :class="listening ? 'bg-red-600 text-white' : 'bg-orange-50 text-orange-700 hover:bg-orange-100'"
+                  :class="listening ? 'bg-red-600 text-white' : 'bg-orange-50 text-orange-600 hover:bg-orange-100'"
                   @click="toggleVoice"
                 >
                   <NIcon :size="17"><MicOutline /></NIcon>

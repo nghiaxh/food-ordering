@@ -283,7 +283,7 @@ const counts = computed(() => {
         acc[status] = orders.value?.filter((o) => o.status === status).length ?? 0;
     return acc;
 });
-const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-3 py-1 text-[13px] font-medium transition ${active ? 'bg-orange-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200 hover:bg-orange-50 hover:text-orange-700'}`;
+const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-3 py-1 text-[13px] font-medium transition ${active ? 'bg-orange-600 text-white' : 'bg-white text-stone-600 ring-1 ring-stone-200 hover:bg-orange-50 hover:text-orange-600'}`;
 </script>
 
 <template>
@@ -390,7 +390,7 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
 
             <div class="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-stone-200 pt-2">
               <span class="text-xs text-stone-500">{{ PAYMENT_METHOD_LABEL[o.paymentMethod] ?? o.paymentMethod }}</span>
-              <span class="text-sm font-bold tabular-nums text-orange-700">{{ formatVND(o.total) }}</span>
+              <span class="text-sm font-bold tabular-nums text-orange-600">{{ formatVND(o.total) }}</span>
             </div>
 
             <div class="mt-2 flex flex-wrap items-center gap-1.5">
@@ -440,10 +440,10 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
                 Mã QR đã hết hạn
               </div>
             </div>
-            <button v-if="qrExpired" type="button" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-50" @click="restartQr">
+            <button v-if="qrExpired" type="button" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-600 hover:bg-orange-50" @click="restartQr">
               Tạo mã mới
             </button>
-            <button v-else-if="qrError" type="button" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-50" @click="retryQr">
+            <button v-else-if="qrError" type="button" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-600 hover:bg-orange-50" @click="retryQr">
               Thử lại
             </button>
             <p v-else class="text-[11px] text-stone-500" aria-live="polite">Mã QR hết hạn sau {{ qrLabel }}</p>
