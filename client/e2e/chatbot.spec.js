@@ -29,6 +29,28 @@ test('Chat panel expands, collapses and closes with Escape', async ({ page }) =>
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('chatbot-panel')).toHaveCount(0);
 });
+test('Retry after a failed reply does not duplicate the question', async ({ page }) => {
+    await signIn(page);
+    await openChat(page);
+    let attempts = 0;
+    await page.route('**/api/chatbot/chat', async (route) => {
+        attempts += 1;
+        if (attempts === 1) {
+            await route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ message: 'Trợ lý đang gặp sự cố' }) });
+            return;
+        }
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ reply: 'Đã rõ', foods: [], intent: 'THANKS' }) });
+    });
+    const userMessages = page.getByTestId('chatbot-user-message');
+    const before = await userMessages.count();
+    await page.getByLabel('Nhập câu hỏi cho chatbot').fill('Cho mình 2 người');
+    await page.getByRole('button', { name: 'Gửi câu hỏi' }).click();
+    await expect(page.getByTestId('chatbot-bot-message').last()).toContainText('sự cố', { timeout: 20_000 });
+    await expect(userMessages).toHaveCount(before + 1);
+    await page.getByRole('button', { name: 'Thử lại' }).click();
+    await expect(page.getByTestId('chatbot-bot-message').last()).toHaveText('Đã rõ', { timeout: 20_000 });
+    await expect(userMessages).toHaveCount(before + 1);
+});
 test.describe('mobile viewport', () => {
     test.use({ viewport: { width: 390, height: 844 } });
     test('Hides the expand button because the panel already fills the screen', async ({ page }) => {
