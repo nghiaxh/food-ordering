@@ -29,7 +29,8 @@ client-server, không có build tooling ở root; `client/` và `server/` build 
   25s sau một 429 thật và xoay khoá khác (`AiRateLimitedException`), model 503/timeout nghỉ 60s
   rồi xoay model kế tiếp, deadline tổng 45s. Timeout riêng theo bước (`AI_TIMEOUTS.reply` 20s,
   `embed` 8s); `thinkingBudget: 0` gửi cho mọi model chat, model nào trả 400 thì bỏ cờ và ghi nhớ
-  theo model. Prompt trả lời chỉ gửi tên/giá/loại của tối đa 10 món.
+  theo model. Prompt trả lời gửi tối đa 40 món đã lọc, mỗi dòng gồm id/tên/giá/loại/độ cay; AI chỉ
+  chọn id, thẻ món vẫn lấy giá từ DB.
 - **Infra** - `docker-compose.yml` 1 file, 3 profile: `prod` (db + server-prod +
   client-prod), `dev` (db + server-dev + client-dev với volume mount, hot reload) và `tools`
   (Drizzle Studio). Service `database` không khai báo `profiles` nên Postgres luôn chạy theo mọi
@@ -96,7 +97,7 @@ nên không có chuyện AI bịa món.
 - Upload, parse, chunk không gọi AI, luôn chạy. Chunk v2: tách theo đoạn, giữ tiêu đề, overlap 80 ký tự, không cắt giữa từ.
 - Embed chunk chỉ khi `isConfigured()` = true; thiếu khóa/provider lỗi thì chunk vẫn lưu, thiếu vector.
 - Retrieval: `searchChunks` nhúng câu hỏi, cosine top 5, ngưỡng 0.55, chỉ tài liệu `enabled`; thiếu vector -> rỗng.
-- Trả lời: `service.js` ghép bullet trích chunk (cắt 400 ký tự) kèm `citations`, không gọi AI lượt 2; rỗng -> "Mình chưa có thông tin xác thực...".
+- Trả lời: `service.js` ghép bullet trích chunk (cắt 400 ký tự) kèm `citations`, không gọi AI lượt 2; rỗng -> "Tôi chưa có thông tin xác thực...".
 - Bỏ hoàn toàn tsvector và `keywordSearchKnowledge`. Không còn fallback keyword.
 - Model embedding: 768 chiều, chọn theo `EMBEDDING_MODELS` (danh sách, mặc định `gemini-embedding-2`).
 - Image Postgres: `pgvector/pgvector:0.8.7-pg18`. Extension `vector`, cột `vector(768)`, HNSW index `vector_cosine_ops`.
@@ -228,13 +229,14 @@ Khi không dùng được:
 - **Contract DTO giữa client và server được ghi chú thủ công** trong
   `client/src/shared/types/index.js`. Sửa DTO nhớ cập nhật comment đó và file `api.js` của module tương ứng.
 - **Lọc món bằng SQL**: `chatbot/service.js` `filterMenu` dựng điều kiện Drizzle (`available`,
-  `inArray`/`notInArray` cho `lastFoodIds`, `spicyLevel`, ILIKE NOT cho thành phần dị ứng, giá
-  `<= floor(budget / people)`), sắp theo giá tăng dần và ưu tiên món chính. Không còn
+  `inArray`/`notInArray` cho `lastFoodIds`, `spicyLevel`, `IS NULL OR NOT ILIKE` cho thành phần dị ứng
+  và nguyên liệu (cột nullable), giá `<= floor(budget / people)`), sắp theo giá tăng dần và ưu tiên món chính. Không còn
   `filter.js`/`scoring.js`/`plan.js`: không chấm điểm, không chọn bộ.
-- **RAG chỉ dùng pgvector**: bỏ tsvector và `keywordSearchKnowledge`. Provider không dùng được -> RAG
-  trả "Mình chưa có thông tin". Upload + chunk không gọi AI, luôn chạy. Embed chỉ khi `isConfigured()`.
+- **RAG chỉ dùng pgvector**: bỏ tsvector và `keywordSearchKnowledge` (migration `0008_drop_search_vector` xoá cột
+  và index cũ). Provider không dùng được -> RAG trả "Tôi chưa có thông tin". Upload + chunk không gọi AI,
+  luôn chạy. Embed chỉ khi `isConfigured()`.
 - **AI chỉ hoạt động khi `isConfigured()`**: cần ít nhất một khoá Gemini còn sống trong `AI_API_KEYS`.
-  Thiếu cấu hình thì `chat()` trả 503, không có code mode gợi ý món.
+  Thiếu cấu hình hoặc mọi model hỏng thì `chat()` trả 503 trước khi lọc món, không có code mode gợi ý món.
 - **Hai danh sách model riêng**: chat theo `AI_MODELS`; embedding theo `EMBEDDING_MODELS`; mỗi biến
   nhận một giá trị hoặc danh sách, trống thì dùng danh sách mặc định. Cùng provider nên dùng chung khoá.
 - **Pipeline**: `intent` -> `filterMenu` (SQL) -> `composeFoodReply` (AI call). Thẻ món lấy ID/giá từ DB.
@@ -308,8 +310,8 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 **Client** (`./client`):
 - Dev server: `npm run dev` (http://localhost:5173)
 - Build: `npm run build` (vite build → `dist/`)
-- Không có lint hay typecheck target; kiểm tra bằng build, unit test và e2e.
-- E2E: `npm run test:e2e` (Playwright, spec ở `client/e2e/`). Cần stack dev đang chạy. CI có job `e2e` dựng stack dev bằng compose và chạy suite này; khi `AI_API_KEYS` rỗng thì 2 ca chatbot cần AI tự skip, các ca còn lại vẫn chạy.
+- Không có lint, typecheck hay unit test target; kiểm tra bằng build và e2e.
+- E2E: `npm run test:e2e` (Playwright, spec ở `client/e2e/`). Cần stack dev đang chạy. CI có job `e2e` dựng stack dev bằng compose và chạy suite này; khi `AI_API_KEYS` rỗng thì 3 ca chatbot cần AI tự skip, các ca còn lại vẫn chạy.
 - API client dùng `VITE_API_URL` làm `baseURL`; `vite.config.js` không có proxy `/api`.
 
 **Server** (`./server`):
