@@ -1,25 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { mockChatbotAvailable, openChatPanel, signIn } from './support/chatbot';
-/** Chromium headless khong co micro that: thay bang mot SpeechRecognition gia de kiem tra luong noi dung. */
+/** Chromium headless khong co micro that: thay bang mot SpeechRecognition gia, dieu khien truc tiep tranh flaky do timer. */
 test('Voice input inserts the transcript into the composer', async ({ page }) => {
     await mockChatbotAvailable(page);
     await page.addInitScript(() => {
         class FakeRecognition {
             start() {
-                // Phat nhiu ket qua tam de kiem tra chu hien dan truoc khi co transcript cuoi.
-                const emit = (text, isFinal) => this.onresult?.({ results: [[{ transcript: text, isFinal }]] });
-                window.setTimeout(() => emit('gợi', false), 400);
-                window.setTimeout(() => emit('gợi ý', false), 900);
-                window.setTimeout(() => emit('gợi ý món chay', true), 1400);
-                window.setTimeout(() => this.onend?.(), 1500);
+                window.__voice = this;
             }
             stop() {
                 this.onend?.();
             }
         }
-        // Chromium headless co san SpeechRecognition: thay ca hai de component khong dung ban native.
         window.SpeechRecognition = FakeRecognition;
         window.webkitSpeechRecognition = FakeRecognition;
+        window.__emitVoice = (text, isFinal) => window.__voice?.onresult?.({ results: [[{ transcript: text, isFinal }]] });
+        window.__endVoice = () => window.__voice?.onend?.();
     });
     await signIn(page);
     await openChatPanel(page);
@@ -32,11 +28,15 @@ test('Voice input inserts the transcript into the composer', async ({ page }) =>
     await expect(status).toContainText('Đang nghe');
     await expect(mic).toHaveAttribute('aria-pressed', 'true');
     await expect(status.getByRole('button', { name: 'Dừng' })).toBeVisible();
-    await expect(preview).toHaveText('gợi', { timeout: 5000 });
-    await expect(preview).toHaveText('gợi ý', { timeout: 5000 });
+    await page.evaluate(() => window.__emitVoice('gợi', false));
+    await expect(preview).toHaveText('gợi');
+    await page.evaluate(() => window.__emitVoice('gợi ý', false));
+    await expect(preview).toHaveText('gợi ý');
     // Chu tam chi hien o preview; o nhap van giu nguyen cho den khi ket thuc phien nghe.
     await expect(input).toHaveValue('');
-    await expect(input).toHaveValue('gợi ý món chay', { timeout: 10_000 });
+    await page.evaluate(() => window.__emitVoice('gợi ý món chay', true));
+    await page.evaluate(() => window.__endVoice());
+    await expect(input).toHaveValue('gợi ý món chay');
     await expect(preview).toHaveCount(0);
     await expect(status).toContainText('Đã chuyển giọng nói thành văn bản');
 });
