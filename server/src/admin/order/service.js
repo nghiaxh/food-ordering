@@ -11,7 +11,7 @@ import { ORDER_WITH, fillItems, transition, updatePayment, trimNote, notify } fr
 const notifyMsg = (id, next) => ({
     CONFIRMED: `Đơn hàng #${id} đã được xác nhận.`,
     PREPARING: `Đơn hàng #${id} đang được vận chuyển.`,
-    COMPLETED: `Đơn hàng #${id} đã hoàn thành. Cảm ơn bạn đã đặt món!`,
+    COMPLETED: `Đơn hàng #${id} đã giao. Cảm ơn bạn đã đặt món!`,
     CANCELLED: `Đơn hàng #${id} đã bị hủy. Liên hệ hotline nếu bạn cần hỗ trợ.`,
 }[next] ?? null);
 // Nghiep vu don hang: tao don (gia tu DB), vong doi trang thai mot chieu, thanh toan gia lap COD/QR.
