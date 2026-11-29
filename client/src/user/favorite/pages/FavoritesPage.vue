@@ -41,13 +41,17 @@ onMounted(load);
     </div>
 
     <NEmpty v-else-if="error" class="mt-12" description="Không tải được danh sách yêu thích">
-      <NButton type="primary" class="mt-4" @click="load">Thử lại</NButton>
+      <template #extra>
+        <NButton type="primary" class="mt-4" @click="load">Thử lại</NButton>
+      </template>
     </NEmpty>
 
     <div v-else-if="visibleFoods.length === 0" class="mt-12">
       <NEmpty description="Bạn chưa lưu món nào">
         <template #icon><NIcon :size="32"><HeartOutline /></NIcon></template>
-        <NButton type="primary" class="mt-4" @click="router.push('/')">Khám phá thực đơn</NButton>
+        <template #extra>
+          <NButton type="primary" class="mt-4" @click="router.push('/')">Khám phá thực đơn</NButton>
+        </template>
       </NEmpty>
     </div>
 
