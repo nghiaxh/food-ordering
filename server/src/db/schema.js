@@ -121,6 +121,8 @@ export const orderItems = pgTable("order_items", {
     discountAmount: numeric("discount_amount", { precision: 12, scale: 2 })
         .default("0")
         .notNull(),
+    // Luu id KM da ap tren tung dong de sua/xoa don hoan luot dung dung ma khong tin gia hien tai.
+    promotionId: integer("promotion_id").references(() => promotions.id, { onDelete: "set null" }),
 });
 export const paymentTransactions = pgTable("payment_transactions", {
     id: serial("id").primaryKey(),
