@@ -260,8 +260,11 @@ Khi không dùng được:
   hàng (danh mục, khoảng giá, số người). Lưới món giữ 2 cột dưới `md`, 4 cột từ `md`, mỗi trang 12
   món và phân trang số trang. Vị trí cuộn lưới lưu ở `sessionStorage['menu-scroll']`, nút quay lại
   của trang chi tiết dùng `state.from` để giữ nguyên query.
-- **Nút bấm**: dùng trực tiếp `NButton` của Naive UI; không viết wrapper nút mới. Không ghi đè
-  chiều cao bằng class `!h-*` đi ngược lại chiều cao mặc định của naive-ui.
+- **Nút bấm**: trong khu khách dùng `<button type="button">` với class Tailwind tự dựng. CSS
+  `.n-button` của naive-ui đè lên `display`/padding/chiều cao custom, từng làm nút mobile vẫn hiện
+  dù có `hidden` và phải vá bằng `!hidden`/`!grid`, nên không convert các nút custom này sang
+  `NButton`. Các form/admin đã dùng `NButton` từ trước thì giữ nguyên; không viết wrapper nút mới
+  và không ghi đè chiều cao bằng class `!h-*`.
 - **Thanh điều hướng một hàng ở mọi kích thước**: logo (`BrandMark`, bấm về `/`), ô tìm kiếm
   co giãn, nút đơn hàng, nút giỏ, avatar/nút đăng nhập. Từ `lg` chuông và đơn hàng có nút riêng
   trên header (chuông mang chấm đỏ chưa đọc); dưới `lg` hai mục này nằm trong menu tài khoản
