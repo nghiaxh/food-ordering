@@ -261,11 +261,12 @@ onBeforeUnmount(stopVoice);
           :aria-busy="loading"
           tabindex="0"
           class="flex-1 space-y-3 overflow-y-auto bg-stone-50/70 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-400/60"
+          :class="ui.chatExpanded ? 'mx-auto w-full max-w-3xl' : ''"
           @scroll.passive="onListScroll"
         >
           <template v-if="showBody">
             <div v-for="(m, index) in messages" :key="index" :class="m.sender === 'BOT' ? '' : 'flex justify-end'">
-              <div :class="m.sender === 'BOT' ? (ui.chatExpanded ? 'max-w-[60%]' : 'max-w-[92%]') : (ui.chatExpanded ? 'max-w-[60%]' : 'max-w-[85%]')">
+              <div :class="m.sender === 'BOT' ? 'max-w-[92%]' : 'max-w-[85%]'">
                 <div v-if="m.sender === 'BOT'" data-testid="chatbot-bot-message" class="chat-rise whitespace-pre-wrap rounded-2xl rounded-bl-md bg-white px-3 py-2 text-sm leading-relaxed text-stone-700 ring-1 ring-stone-200/70">
                   {{ m.content }}
                 </div>
@@ -354,6 +355,7 @@ onBeforeUnmount(stopVoice);
           :input-props="{ 'aria-label': 'Nhập câu hỏi cho chatbot' }"
           :autosize="{ minRows: 1, maxRows: 4 }"
           class="!pr-1.5"
+          :class="ui.chatExpanded ? 'mx-auto w-full max-w-3xl' : ''"
           size="large"
           @update:value="setInput"
           @keydown.enter="onEnterKey"
