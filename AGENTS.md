@@ -140,8 +140,10 @@ Khi không dùng được:
   `/api/auth/login`, GET `/api/foods/**` `/api/categories/**` `/api/reviews/**`
   `/api/uploads/**`, `/api/chatbot/status`; `/api/chatbot/chat` và
   `/api/chatbot/sessions/**` yêu cầu đăng nhập;
-  `/api/admin/**` yêu cầu role `ADMIN`; `/api/cart/**`, `/api/orders`, `/api/orders/**` yêu cầu
-  role `CUSTOMER`; phần còn lại cần đăng nhập. Mọi lỗi đi qua `middleware/error.js` và trả
+  `/api/admin/**` yêu cầu role `ADMIN`; `/api/cart/**`, `/api/favorites/**`, `/api/orders`,
+  `/api/orders/**` yêu cầu role `CUSTOMER`; phần còn lại cần đăng nhập. Khách chỉ đọc được biên
+  lai đơn của mình qua `/api/orders/:id/receipt`, admin đọc mọi đơn qua
+  `/api/admin/orders/:id/receipt`. Mọi lỗi đi qua `middleware/error.js` và trả
   `{ message }` tiếng Việt với đúng mã 4xx/5xx, không lộ chi tiết nội bộ.
   Token sinh bằng `src/lib/jwt.js`, middleware tra CSDL mỗi request để tài khoản bị
   khoá mất quyền ngay. CORS mở cho demo.
@@ -201,6 +203,25 @@ Khi không dùng được:
 - **Ràng buộc biên**: mật khẩu ≥ 8 ký tự, SĐT `^0\d{9}$` (cả đơn khách lẫn đơn admin tạo/sửa),
   giỏ không nhận món ngừng phục vụ, trạng thái đơn đi đúng một chiều, không sửa/khoá/xoá tài khoản
   quản trị. Chi tiết kiểm thử xem README và CI.
+- **Món yêu thích**: bảng `favorites` có unique theo cặp user và món, API `/api/favorites`
+  (`requireRole('CUSTOMER')`) trả về `Food[]` đã decorate giá. Store `user/favorite/store.js` tải
+  theo trạng thái đăng nhập ở `App.vue`; nút tim trên thẻ và trang chi tiết đưa khách vãng lai
+  sang `/login`, trang `/favorites` nằm trong menu tài khoản.
+- **Tìm theo nguyên liệu và điểm sao**: `GET /api/foods` nhận `ingredient`, khớp ILIKE trên cả
+  `ingredients` và `description` với ký tự LIKE được escape. `toFoodJson` trả `ratingAvg` và
+  `reviewCount` do một aggregate query trong `menu/service.js` tính cho cả danh sách; các lọc
+  `diet`/`spicy`/`available`/`deal`/`sort`/`page` vẫn xử lý ở client.
+- **Mốc thời gian đơn hàng**: `orders` có `confirmedAt`, `preparingAt`, `completedAt`,
+  `cancelledAt`. Helper `statusPatch` trong `user/order/transitions.js` được dùng ở hủy của khách,
+  sweeper hết hạn, đổi trạng thái và tạo đơn của admin để mọi đường đều ghi mốc; timeline khách
+  đọc từ `toOrderJson`. Migration liên quan là `0005` (favorites) và `0006` (mốc thời gian).
+- **Biên lai đơn hàng**: `user/order/receipt.js` dựng DTO từ DB lúc đọc, giá không lấy từ cache.
+  Khách gọi `/api/orders/:id/receipt` (dùng `ownOrder`), admin gọi `/api/admin/orders/:id/receipt`.
+  Giao diện dùng chung `client/src/shared/components/OrderReceipt.vue` và in bằng `window.print()`;
+  CSS `@media print` trong `index.css` dùng `visibility` vì nội dung modal được teleport ra body.
+- **Nhận giọng nói chatbot**: Web Speech API trong `ChatbotWidget.vue`, `lang = 'vi-VN'`, chỉ chèn
+  transcript vào ô nhập rồi để khách bấm gửi; nút bị disable khi trình duyệt không hỗ trợ hoặc
+  trợ lý đang tắt, không cần khoá AI.
 - **Contract DTO giữa client và server được ghi chú thủ công** trong
   `client/src/shared/types/index.js`. Sửa DTO nhớ cập nhật comment đó và file `api.js` của module tương ứng.
 - **Lọc món bằng SQL**: `chatbot/service.js` `filterMenu` dựng điều kiện Drizzle (`available`,
@@ -222,7 +243,7 @@ Khi không dùng được:
 - **Giao diện kiểu kiosk**: thực đơn là trang chủ `/`, có hero ngắn, dải danh mục dạng chip chữ
   và "Ưu đãi hôm nay" trước lưới món. Chi tiết món là **trang riêng** `/foods/:id` trong
   `DefaultLayout` (không còn Drawer hay route con). Bộ lọc của trang chủ nằm trên URL (`category`,
-  `keyword`, `min`, `max`, `people`, `sort`, `diet`, `spicy`, `available`, `deal`, `page`), đọc bằng
+  `keyword`, `ingredient`, `min`, `max`, `people`, `sort`, `diet`, `spicy`, `available`, `deal`, `page`), đọc bằng
   `useRoute().query`. `people` lọc món có `servingSize >= people`, gửi lên server qua `GET /api/foods`
   và điều khiển bằng dropdown "Khẩu phần" với các lựa chọn `Mọi khẩu phần`, `1 người`, `2 người`,
   `3 người`, `4 người`, `Trên 5 người` (gửi `people=6`). Khối danh mục + lọc

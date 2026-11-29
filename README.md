@@ -16,14 +16,14 @@ Nền tảng đặt món trực tuyến tích hợp trợ lý AI tư vấn món 
 
 **Khách hàng**
 
-- Đăng ký, đăng nhập bằng JWT, xem thực đơn theo danh mục, tìm kiếm và lọc theo tên, loại, giá, ăn kiêng, độ cay.
-- Xem chi tiết món, thêm vào giỏ theo tài khoản, đặt món COD hoặc QR, theo dõi đơn và thanh toán.
-- Đánh giá sao cho món trong đơn hoàn thành, nhận thông báo, đặt lại đơn cũ, hủy đơn chờ xác nhận.
-- Chatbot tư vấn theo khẩu vị, dị ứng, số người và ngân sách, gợi ý món kèm thẻ đặt món (cần đăng nhập).
+- Đăng ký, đăng nhập bằng JWT, xem thực đơn theo danh mục, tìm kiếm theo tên và nguyên liệu, lọc theo giá, khẩu phần, ăn kiêng, độ cay; điểm đánh giá trung bình hiện ngay trên thẻ món.
+- Lưu món yêu thích để đặt lại nhanh, xem chi tiết món, thêm vào giỏ theo tài khoản, đặt món COD hoặc QR, theo dõi đơn có mốc thời gian thực và thanh toán.
+- Xuất biên lai đơn hàng để in, đánh giá sao cho món trong đơn hoàn thành, nhận thông báo, đặt lại đơn cũ, hủy đơn chờ xác nhận.
+- Chatbot tư vấn theo khẩu vị, dị ứng, số người và ngân sách, gợi ý món kèm thẻ đặt món (cần đăng nhập), có thể nhập câu hỏi bằng giọng nói.
 
 **Quản trị viên**
 
-- Tổng quan doanh thu, đơn chờ, món bán chạy, duyệt đơn, quản lý món, danh mục, đơn hàng, người dùng.
+- Tổng quan doanh thu, đơn chờ, món bán chạy, duyệt đơn, quản lý món, danh mục, đơn hàng, người dùng, xuất biên lai của mọi đơn.
 - Quản lý khuyến mãi tự động theo toàn thực đơn, danh mục hoặc món, theo ngày và khung giờ.
 - Cấu hình chatbot, quản lý tài liệu tri thức, báo cáo doanh thu và xuất Excel, tải ảnh món lên server.
 
@@ -122,7 +122,7 @@ cd client
 npm run test:e2e
 ```
 
-CI có job `e2e` tự dựng stack dev bằng Docker Compose rồi chạy suite này trên mỗi PR. Khi `AI_API_KEYS` rỗng, hai ca chatbot cần AI được bỏ qua, các ca còn lại vẫn chạy.
+CI có job `e2e` tự dựng stack dev bằng Docker Compose rồi chạy suite này trên mỗi PR. Khi `AI_API_KEYS` rỗng, ba ca chatbot cần AI được bỏ qua, các ca còn lại vẫn chạy.
 
 ## Tài liệu
 
