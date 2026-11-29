@@ -245,7 +245,7 @@ const addrAddressRules = [{ required: true, message: 'Nhập địa chỉ giao h
               >
                 <button type="button" class="block w-full cursor-pointer border-0 bg-transparent p-0 pr-7 text-left" @click="applyAddress(address)">
                   <span class="flex min-w-0 items-center gap-1.5">
-                    <span class="truncate text-[11px] font-semibold text-orange-700">{{ address.label || 'Địa chỉ' }}</span>
+                    <span class="truncate text-[11px] font-semibold text-orange-600">{{ address.label || 'Địa chỉ' }}</span>
                     <NTag v-if="address.isDefault" size="tiny" :bordered="false" :color="DEFAULT_TAG_COLOR">Mặc định</NTag>
                   </span>
                   <span class="mt-1 block truncate text-xs font-medium text-stone-900">{{ address.receiverName }} · {{ address.phone }}</span>
@@ -342,7 +342,7 @@ const addrAddressRules = [{ required: true, message: 'Nhập địa chỉ giao h
                 <div v-if="quote.discountTotal > 0" class="flex justify-between text-emerald-600"><span>Giảm giá</span><span class="tabular-nums">-{{ formatVND(quote.discountTotal) }}</span></div>
                 <div class="flex items-center justify-between border-t border-dashed border-stone-200 pt-2 text-sm font-semibold text-stone-900">
                   <span>Tổng thanh toán</span>
-                  <span class="text-base tabular-nums text-orange-700">{{ formatVND(quote.total) }}</span>
+                  <span class="text-base tabular-nums text-orange-600">{{ formatVND(quote.total) }}</span>
                 </div>
               </template>
               <p v-else class="text-stone-500">{{ quoteError ? 'Không tính được giá, thử lại sau.' : 'Đang cập nhật giá…' }}</p>
@@ -384,7 +384,7 @@ const addrAddressRules = [{ required: true, message: 'Nhập địa chỉ giao h
         <div class="mx-auto flex max-w-3xl items-center gap-3">
           <div class="min-w-0 flex-1">
             <span class="block text-[11px] text-stone-500">Tổng cộng</span>
-            <span class="text-base font-bold tabular-nums text-orange-700">
+            <span class="text-base font-bold tabular-nums text-orange-600">
               {{ quote ? formatVND(quote.total) : quoteError ? 'Lỗi tính giá' : 'Đang tính…' }}
             </span>
             <span v-if="quoteStale" class="ml-1 text-[11px] text-stone-500">đang cập nhật</span>

@@ -112,7 +112,7 @@ const onSubmit = async () => {
 
     <p class="mt-3 text-center text-sm text-stone-500">
       Đã có tài khoản?
-      <RouterLink to="/login" class="font-semibold text-orange-700 hover:underline">Đăng nhập</RouterLink>
+      <RouterLink to="/login" class="font-semibold text-orange-600 hover:underline">Đăng nhập</RouterLink>
     </p>
   </AuthShell>
 </template>

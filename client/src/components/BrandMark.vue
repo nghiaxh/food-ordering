@@ -1,7 +1,7 @@
 <script setup>
 import { RouterLink } from 'vue-router';
 import { NIcon } from 'naive-ui';
-import { HomeOutline } from '@vicons/ionicons5';
+import { GridOutline } from '@vicons/ionicons5';
 defineProps({ "class": { type: String, default: '' } });
 </script>
 
@@ -13,7 +13,7 @@ defineProps({ "class": { type: String, default: '' } });
     :class="$props.class"
   >
     <span class="grid h-9 w-9 place-items-center rounded-xl transition hover:bg-orange-50">
-      <NIcon :size="20" aria-hidden="true"><HomeOutline /></NIcon>
+      <NIcon :size="20" aria-hidden="true"><GridOutline /></NIcon>
     </span>
   </RouterLink>
 </template>

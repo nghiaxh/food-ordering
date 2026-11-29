@@ -60,14 +60,14 @@ const onCardClick = (event) => {
       </RouterLink>
       <div class="pointer-events-none absolute left-2 top-2 flex flex-wrap gap-1">
         <span v-if="!props.food.available" class="rounded-md bg-stone-900/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">Hết món</span>
-        <span v-else-if="!!props.food.discountPercent" class="rounded-md bg-orange-700 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+        <span v-else-if="!!props.food.discountPercent" class="rounded-md bg-orange-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">
           -{{ props.food.discountPercent }}%
         </span>
       </div>
       <NButton
         size="tiny"
         circle
-        class="absolute right-2 top-2 !border-0 !bg-white/90 !text-orange-700 shadow-sm hover:!bg-white"
+        class="absolute right-2 top-2 !border-0 !bg-white/90 !text-orange-600 shadow-sm hover:!bg-white"
         :aria-label="favorite.isFavorite(props.food.id) ? `Bỏ yêu thích ${props.food.name}` : `Yêu thích ${props.food.name}`"
         @click="onToggleFavorite"
       >
@@ -80,7 +80,7 @@ const onCardClick = (event) => {
 
     <div class="flex flex-1 flex-col p-2.5 sm:p-3">
       <RouterLink :to="`/foods/${props.food.id}`" :state="{ from: route.fullPath }" class="min-h-0" @click="saveScroll">
-        <h3 class="line-clamp-2 min-h-[2.5em] text-[13px] font-semibold leading-tight text-stone-900 group-hover:text-orange-800 sm:text-sm">
+        <h3 class="line-clamp-2 min-h-[2.5em] text-[13px] font-semibold leading-tight text-stone-900 group-hover:text-orange-700 sm:text-sm">
           {{ props.food.name }}
         </h3>
       </RouterLink>
@@ -96,14 +96,14 @@ const onCardClick = (event) => {
         </span>
       </div>
 
-      <span v-if="(props.food.reviewCount ?? 0) > 0" class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-orange-700">
+      <span v-if="(props.food.reviewCount ?? 0) > 0" class="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-orange-600">
         <NIcon :size="11"><Star /></NIcon>
         {{ Number(props.food.ratingAvg).toFixed(1) }} ({{ props.food.reviewCount }})
       </span>
 
       <div class="mt-auto pt-2">
         <div class="flex flex-wrap items-baseline gap-1.5">
-          <span class="text-base font-bold tabular-nums text-orange-800 sm:text-lg">{{ formatVND(unit()) }}</span>
+          <span class="text-base font-bold tabular-nums text-orange-700 sm:text-lg">{{ formatVND(unit()) }}</span>
           <span v-if="unit() < props.food.price" class="text-xs tabular-nums text-stone-500 line-through">
             {{ formatVND(props.food.price) }}
           </span>
