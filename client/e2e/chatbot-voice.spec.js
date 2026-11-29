@@ -6,11 +6,12 @@ test('Voice input inserts the transcript into the composer', async ({ page }) =>
     await page.addInitScript(() => {
         class FakeRecognition {
             start() {
-                // Giu trang thai "dang nghe" mot nhip de kiem tra indicator truoc khi co transcript.
-                window.setTimeout(() => {
-                    this.onresult?.({ results: [[{ transcript: 'gợi ý món chay' }]] });
-                    window.setTimeout(() => this.onend?.(), 50);
-                }, 600);
+                // Phat nhiu ket qua tam de kiem tra chu hien dan truoc khi co transcript cuoi.
+                const emit = (text, isFinal) => this.onresult?.({ results: [[{ transcript: text, isFinal }]] });
+                window.setTimeout(() => emit('gợi', false), 400);
+                window.setTimeout(() => emit('gợi ý', false), 900);
+                window.setTimeout(() => emit('gợi ý món chay', true), 1400);
+                window.setTimeout(() => this.onend?.(), 1500);
             }
             stop() {
                 this.onend?.();
@@ -26,8 +27,16 @@ test('Voice input inserts the transcript into the composer', async ({ page }) =>
     await expect(mic).toBeEnabled();
     await mic.click();
     const status = page.getByTestId('chat-voice-status');
+    const preview = page.getByTestId('chat-voice-preview');
+    const input = page.getByLabel('Nhập câu hỏi cho chatbot');
     await expect(status).toContainText('Đang nghe');
     await expect(mic).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByLabel('Nhập câu hỏi cho chatbot')).toHaveValue('gợi ý món chay', { timeout: 10_000 });
+    await expect(status.getByRole('button', { name: 'Dừng' })).toBeVisible();
+    await expect(preview).toHaveText('gợi', { timeout: 5000 });
+    await expect(preview).toHaveText('gợi ý', { timeout: 5000 });
+    // Chu tam chi hien o preview; o nhap van giu nguyen cho den khi ket thuc phien nghe.
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveValue('gợi ý món chay', { timeout: 10_000 });
+    await expect(preview).toHaveCount(0);
     await expect(status).toContainText('Đã chuyển giọng nói thành văn bản');
 });
