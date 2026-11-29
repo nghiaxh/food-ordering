@@ -263,8 +263,10 @@ Khi không dùng được:
   `.n-button` của naive-ui đè lên `display`/padding/chiều cao custom, từng làm nút mobile vẫn hiện
   dù có `hidden` và phải vá bằng `!hidden`/`!grid`, nên không convert các nút custom này sang
   `NButton`. Các form/admin đã dùng `NButton` từ trước thì giữ nguyên; không viết wrapper nút mới
-  và không ghi đè chiều cao bằng class `!h-*`. Nút hamburger của `AdminLayout` dùng `lg:!hidden`
-  để ẩn hẳn trên desktop; drawer mobile của admin bỏ tiêu đề, chỉ giữ nút đóng.
+  và không ghi đè chiều cao bằng class `!h-*`. Nút icon của hai header dùng chung
+  `HEADER_ICON_BUTTON_CLASS` từ `shared/theme.js`; header admin dùng nút custom có tooltip giống
+  header khách. Nút hamburger của `AdminLayout` dùng `lg:!hidden` để ẩn hẳn trên desktop; drawer mobile
+  của admin bỏ tiêu đề, chỉ giữ nút đóng.
 - **Thanh điều hướng một hàng ở mọi kích thước**: logo (`BrandMark`, bấm về `/`), ô tìm kiếm
   co giãn, nút đơn hàng, nút giỏ, avatar/nút đăng nhập. Từ `lg` chuông và đơn hàng có nút riêng
   trên header (chuông mang chấm đỏ chưa đọc); dưới `lg` hai mục này nằm trong menu tài khoản
@@ -408,8 +410,9 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 - **Một palette cam dùng chung cho khách và admin**: `client/src/shared/theme.js` khai báo
   `APP_THEME_OVERRIDES` (primary `#ea580c`, lấy từ thang orange của Tailwind) là nguồn màu duy nhất.
   `App.vue` và `AdminLayout` đều dùng constant này, badge/avatar trong hai header cũng dùng chung
-  `#ea580c`; không đặt theme riêng cho khu quản trị và không tự đặt hex tại chỗ. Màu accent dùng
-  class `orange-*` của Tailwind.
+  `#ea580c`; không đặt theme riêng cho khu quản trị và không tự đặt hex tại chỗ. Dải accent gom về
+  `orange-600` (chính) và `orange-700` (hover/đậm hơn); giữ `orange-50/100/200/300/400` cho nền và
+  border, `orange-500/900` cho trạng thái chức năng (timeline, sao, focus ring, shadow, ghi chú).
 - **Seed bị bỏ qua nếu DB đã có user.** Đổi dữ liệu mẫu (ví dụ mật khẩu demo) thì database cũ
   vẫn giữ giá trị cũ; reset bằng `docker compose --profile prod down -v` rồi `up` lại.
 - **`AI_API_KEYS` trong `.env` phải là khoá thật** khi dùng Gemini. Để trống, sai hoặc hết hạn thì
