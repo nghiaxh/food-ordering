@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { NButton, NInput, NIcon, NPopconfirm, NTooltip } from 'naive-ui';
-import { ChatbubbleOutline, CloseOutline, SendOutline, RefreshOutline, StopCircleOutline, TimeOutline, ArrowBackOutline, TrashOutline, ExpandOutline, ContractOutline, ChevronForwardOutline, } from '@vicons/ionicons5';
+import { ChatbubbleOutline, CloseOutline, SendOutline, RefreshOutline, StopCircleOutline, TimeOutline, ArrowBackOutline, TrashOutline, ExpandOutline, ContractOutline, ChevronForwardOutline, MicOutline, } from '@vicons/ionicons5';
 import { formatRelativeTime } from '@/shared/utils/format';
 import { useHasBottomBar } from '@/composables/useHasBottomBar';
 import { useChatConversation, GREETING_STARTERS } from '@/user/chatbot/useChatConversation';
@@ -103,6 +103,52 @@ const onDeleteSession = async (id) => {
 const showBody = computed(() => !unavailable.value || messages.value.some((m) => m.sender === 'USER'));
 const showStarters = computed(() => !unavailable.value && !loading.value && messages.value.length === 2 && messages.value.every((m) => m.sender === 'BOT'));
 const renderedMessages = computed(() => messages.value);
+// Web Speech API khong co san o moi trinh duyet; nut microphone bi vo hieu hoa thay vi bao loi.
+const SpeechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+const voiceSupported = Boolean(SpeechRecognition);
+const listening = ref(false);
+let recognition;
+const stopVoice = () => {
+    recognition?.stop();
+    recognition = undefined;
+    listening.value = false;
+};
+const toggleVoice = () => {
+    if (listening.value) {
+        stopVoice();
+        return;
+    }
+    if (!voiceSupported || unavailable.value || loading.value)
+        return;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'vi-VN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+        if (transcript)
+            setInput(`${input.value.trim()} ${transcript}`.trim());
+    };
+    recognition.onerror = (event) => {
+        listening.value = false;
+        recognition = undefined;
+        if (event.error !== 'no-speech' && event.error !== 'aborted')
+            message.error('Không nhận được giọng nói. Vui lòng thử lại hoặc gõ tay.');
+    };
+    recognition.onend = () => {
+        listening.value = false;
+        recognition = undefined;
+    };
+    try {
+        recognition.start();
+        listening.value = true;
+    }
+    catch {
+        listening.value = false;
+        recognition = undefined;
+    }
+};
+onBeforeUnmount(stopVoice);
 </script>
 
 <template>
@@ -314,6 +360,22 @@ const renderedMessages = computed(() => messages.value);
           @keydown.enter="onEnterKey"
         >
           <template #suffix>
+            <NTooltip v-if="voiceSupported" placement="top">
+              <template #trigger>
+                <button
+                  type="button"
+                  data-testid="chat-voice-button"
+                  :aria-label="listening ? 'Dừng ghi âm' : 'Nhập bằng giọng nói'"
+                  :disabled="unavailable || loading"
+                  class="mr-1 grid h-9 w-9 cursor-pointer place-items-center rounded-full border-0 transition disabled:cursor-not-allowed disabled:bg-stone-200"
+                  :class="listening ? 'bg-red-600 text-white' : 'bg-orange-50 text-orange-700 hover:bg-orange-100'"
+                  @click="toggleVoice"
+                >
+                  <NIcon :size="17"><MicOutline /></NIcon>
+                </button>
+              </template>
+              {{ listening ? 'Đang nghe... bấm để dừng' : 'Nhập bằng giọng nói' }}
+            </NTooltip>
             <button
               v-if="!loading"
               type="button"

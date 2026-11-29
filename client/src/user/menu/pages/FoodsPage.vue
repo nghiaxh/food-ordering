@@ -1,8 +1,8 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/user/auth/store';
-import { NButton, NDropdown, NEmpty, NIcon } from 'naive-ui';
+import { NButton, NDropdown, NEmpty, NIcon, NInput } from 'naive-ui';
 import { AlertCircleOutline, ChevronDown } from '@vicons/ionicons5';
 import { getCategories, getFoods } from '@/user/menu/api';
 import useAsyncData from '@/composables/useAsyncData';
@@ -50,6 +50,7 @@ const scroller = ref(null);
 const ui = useUiStore();
 const categoryId = computed(() => num(route.query.category));
 const keyword = computed(() => str(route.query.keyword));
+const ingredient = computed(() => str(route.query.ingredient));
 const minPrice = computed(() => num(route.query.min));
 const maxPrice = computed(() => num(route.query.max));
 const people = computed(() => Math.min(6, Math.max(1, num(route.query.people) ?? 1)));
@@ -61,7 +62,14 @@ const noSpicy = computed(() => str(route.query.spicy) === '0');
 const onlyAvailable = computed(() => str(route.query.available) === '1');
 const onlyDeals = computed(() => str(route.query.deal) === '1');
 const { data: categories } = useAsyncData((signal) => getCategories(signal), () => []);
-const { data: foods, loading, error, refresh, } = useAsyncData((signal) => getFoods({ categoryId: categoryId.value, keyword: keyword.value, minPrice: minPrice.value, maxPrice: maxPrice.value, people: people.value > 1 ? people.value : undefined }, signal), () => [categoryId.value, keyword.value, minPrice.value, maxPrice.value, people.value]);
+const { data: foods, loading, error, refresh, } = useAsyncData((signal) => getFoods({ categoryId: categoryId.value, keyword: keyword.value, ingredient: ingredient.value, minPrice: minPrice.value, maxPrice: maxPrice.value, people: people.value > 1 ? people.value : undefined }, signal), () => [categoryId.value, keyword.value, ingredient.value, minPrice.value, maxPrice.value, people.value]);
+// Go phim vao nguyen lieu khong ban request; chi cap nhat URL sau khi nguoi dung ngung go 300ms.
+let ingredientTimer;
+const onIngredientInput = (value) => {
+    window.clearTimeout(ingredientTimer);
+    ingredientTimer = window.setTimeout(() => patch({ ingredient: value?.trim() || undefined }), 300);
+};
+onBeforeUnmount(() => window.clearTimeout(ingredientTimer));
 watch(error, (e) => {
     if (e)
         message.error('Không tải được thực đơn');
@@ -92,7 +100,7 @@ const PEOPLE_OPTIONS = [
 ];
 const peopleLabel = computed(() => PEOPLE_OPTIONS.find((o) => o.key === (people.value > 5 ? 6 : people.value))?.label ?? 'Mọi khẩu phần');
 const onPeopleSelect = (key) => patch({ people: Number(key) === 0 ? undefined : String(key) });
-const filtersActive = computed(() => Boolean(categoryId.value !== undefined || keyword.value || minPrice.value !== undefined || maxPrice.value !== undefined ||
+const filtersActive = computed(() => Boolean(categoryId.value !== undefined || keyword.value || ingredient.value || minPrice.value !== undefined || maxPrice.value !== undefined ||
     people.value > 1 || sort.value !== 'default' || diet.value || noSpicy.value || onlyAvailable.value || onlyDeals.value));
 const pickCategory = (id) => {
     patch({ category: id?.toString() });
@@ -119,7 +127,7 @@ const filtered = computed(() => {
     return sorted;
 });
 // Doi bo loc thi ve trang dau, tranh dang o trang 3 ma danh sach ngan lai.
-watch([categoryId, keyword, minPrice, maxPrice, people, sort, diet, noSpicy, onlyAvailable, onlyDeals], () => {
+watch([categoryId, keyword, ingredient, minPrice, maxPrice, people, sort, diet, noSpicy, onlyAvailable, onlyDeals], () => {
     if (route.query.page !== undefined)
         patch({ page: undefined });
 });
@@ -207,6 +215,16 @@ const askAi = () => {
               </button>
             </NDropdown>
           </div>
+          <div class="pb-1 lg:w-64 lg:shrink-0 lg:pb-0">
+            <NInput
+              :value="ingredient ?? ''"
+              size="small"
+              clearable
+              placeholder="Tìm theo nguyên liệu..."
+              aria-label="Tìm món theo nguyên liệu"
+              @update:value="onIngredientInput"
+            />
+          </div>
         </div>
       </div>
 
@@ -217,7 +235,7 @@ const askAi = () => {
       <section id="thuc-don" class="scroll-mt-2 pt-4 sm:pt-5">
         <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
           <h2 class="text-lg font-bold tracking-tight text-stone-900">
-            {{ keyword ? `Kết quả cho “${keyword}”` : 'Thực đơn' }}
+            {{ keyword ? `Kết quả cho “${keyword}”` : ingredient ? `Món có “${ingredient}”` : 'Thực đơn' }}
             <span class="ml-2 text-sm font-normal text-stone-500">{{ filtered.length }} món</span>
           </h2>
           <div class="flex shrink-0 items-center gap-3">

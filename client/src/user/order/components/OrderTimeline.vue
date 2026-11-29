@@ -3,18 +3,25 @@ import { computed } from 'vue';
 import { NIcon } from 'naive-ui';
 import { CloseOutline, Checkmark } from '@vicons/ionicons5';
 import { ORDER_FLOW, ORDER_STATUS_LABEL } from '@/shared/utils/orders';
-const props = defineProps({ "status": { type: null, required: true } });
-const isCompleted = computed(() => props.status === 'COMPLETED');
-const current = computed(() => ORDER_FLOW.indexOf(props.status));
+const props = defineProps({ "order": { type: null, required: true } });
+const status = computed(() => props.order.status);
+const STAMP_FIELD = { PENDING: 'createdAt', CONFIRMED: 'confirmedAt', PREPARING: 'preparingAt', COMPLETED: 'completedAt', CANCELLED: 'cancelledAt' };
+const stampAt = (step) => {
+    const value = props.order[STAMP_FIELD[step]];
+    return value ? new Date(value).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+};
+const isCompleted = computed(() => status.value === 'COMPLETED');
+const current = computed(() => ORDER_FLOW.indexOf(status.value));
 const progress = computed(() => isCompleted.value ? 100 : (current.value / Math.max(1, ORDER_FLOW.length - 1)) * 100);
 const isDone = (index) => index < current.value || isCompleted.value;
 const isActive = (index) => index === current.value && !isCompleted.value;
 </script>
 
 <template>
-  <p v-if="props.status === 'CANCELLED'" class="mt-2 inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-1 text-[11px] font-medium text-rose-700">
+  <p v-if="status === 'CANCELLED'" class="mt-2 inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-1 text-[11px] font-medium text-rose-700">
     <NIcon :size="12"><CloseOutline /></NIcon>
     Đơn đã hủy
+    <span v-if="props.order.cancelledAt" class="font-normal">· {{ stampAt('CANCELLED') }}</span>
   </p>
 
   <ol v-else class="relative mt-2 grid grid-cols-4 gap-1" aria-label="Tiến trình đơn hàng">
@@ -38,6 +45,7 @@ const isActive = (index) => index === current.value && !isCompleted.value;
       >
         {{ ORDER_STATUS_LABEL[step] }}
       </span>
+      <span v-if="stampAt(step)" data-testid="order-step-time" class="text-[9px] leading-tight tabular-nums text-stone-400">{{ stampAt(step) }}</span>
     </li>
   </ol>
 </template>
