@@ -29,6 +29,14 @@ export const promotionRequestSchema = z
             path: ["endsAt"],
         });
     }
+    // PERCENT vuot 100 se hien nhan "-150%" du engine da kep tien giam bang gia mon.
+    if (v.discountType === "PERCENT" && v.discountValue > 100) {
+        ctx.addIssue({
+            code: "custom",
+            message: "Phần trăm giảm không được vượt quá 100",
+            path: ["discountValue"],
+        });
+    }
     // Pham vi CATEGORY/FOOD chi ap cho id da chon; danh sach rong thi khong khop mon nao.
     if (v.scope !== "GLOBAL" && (v.targetIds?.length ?? 0) === 0) {
         ctx.addIssue({
