@@ -263,7 +263,8 @@ Khi không dùng được:
   `.n-button` của naive-ui đè lên `display`/padding/chiều cao custom, từng làm nút mobile vẫn hiện
   dù có `hidden` và phải vá bằng `!hidden`/`!grid`, nên không convert các nút custom này sang
   `NButton`. Các form/admin đã dùng `NButton` từ trước thì giữ nguyên; không viết wrapper nút mới
-  và không ghi đè chiều cao bằng class `!h-*`.
+  và không ghi đè chiều cao bằng class `!h-*`. Nút hamburger của `AdminLayout` dùng `lg:!hidden`
+  để ẩn hẳn trên desktop; drawer mobile của admin bỏ tiêu đề, chỉ giữ nút đóng.
 - **Thanh điều hướng một hàng ở mọi kích thước**: logo (`BrandMark`, bấm về `/`), ô tìm kiếm
   co giãn, nút đơn hàng, nút giỏ, avatar/nút đăng nhập. Từ `lg` chuông và đơn hàng có nút riêng
   trên header (chuông mang chấm đỏ chưa đọc); dưới `lg` hai mục này nằm trong menu tài khoản
@@ -404,10 +405,11 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
   đóng và footer khi nội dung nằm trong `NDrawerContent`. Slot đặt thẳng trên `NDrawer` bị bỏ qua
   âm thầm (tiêu đề drawer, nút "Đã đọc", nút "Đóng" biến mất khỏi DOM). Riêng drawer thông báo cố tình
   bỏ `#header` và `closable`, nên không có thanh "Thông báo" hay nút X; đóng bằng mask hoặc Esc.
-- **Khu quản trị dùng palette orange riêng**: `client/src/shared/theme.js` khai báo màu chủ đạo
-  theo bảng màu native của Tailwind (orange-700/800/900) và `AdminLayout` bọc `NConfigProvider`
-  riêng; trang khách giữ theme gốc khai trong `App.vue`. Vì vậy màu accent trong khu quản trị
-  dùng class `orange-*`, không dùng `amber-*` (màu của khu khách) và không tự đặt hex.
+- **Một palette cam dùng chung cho khách và admin**: `client/src/shared/theme.js` khai báo
+  `APP_THEME_OVERRIDES` (primary `#ea580c`, lấy từ thang orange của Tailwind) là nguồn màu duy nhất.
+  `App.vue` và `AdminLayout` đều dùng constant này, badge/avatar trong hai header cũng dùng chung
+  `#ea580c`; không đặt theme riêng cho khu quản trị và không tự đặt hex tại chỗ. Màu accent dùng
+  class `orange-*` của Tailwind.
 - **Seed bị bỏ qua nếu DB đã có user.** Đổi dữ liệu mẫu (ví dụ mật khẩu demo) thì database cũ
   vẫn giữ giá trị cũ; reset bằng `docker compose --profile prod down -v` rồi `up` lại.
 - **`AI_API_KEYS` trong `.env` phải là khoá thật** khi dùng Gemini. Để trống, sai hoặc hết hạn thì
