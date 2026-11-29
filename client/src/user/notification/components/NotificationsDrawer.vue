@@ -40,18 +40,19 @@ const onItemClick = async (item) => {
             class="group relative rounded-lg text-sm"
             :class="n.read ? 'text-stone-500 hover:bg-stone-50' : 'bg-amber-50/80 font-medium text-stone-800'"
           >
-            <NButton class="block w-full cursor-pointer rounded-lg px-3 py-2.5 pr-9 text-left" @click="onItemClick(n)">
+            <button type="button" class="block w-full cursor-pointer rounded-lg px-3 py-2.5 pr-9 text-left" @click="onItemClick(n)">
               <span class="mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle" :class="n.read ? 'bg-stone-200' : 'bg-amber-500'" />
               {{ n.content }}
               <span class="mt-1 block text-xs font-normal text-stone-500">{{ formatRelativeTime(n.createdAt) }}</span>
-            </NButton>
-            <NButton
+            </button>
+            <button
+              type="button"
               aria-label="Xóa thông báo này"
               class="absolute right-2 top-2 grid h-7 w-7 cursor-pointer place-items-center rounded-full text-stone-400 transition hover:bg-white hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
               @click="notifications.removeOne(n.id)"
             >
               <NIcon :size="16"><CloseOutline /></NIcon>
-            </NButton>
+            </button>
           </div>
         </div>
       </template>

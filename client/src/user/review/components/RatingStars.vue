@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { Star, StarOutline } from '@vicons/ionicons5';
-import { NButton, NIcon } from 'naive-ui';
+import { NIcon } from 'naive-ui';
 const props = defineProps({ "value": { type: Number, required: true }, "onChange": { type: Function, required: false }, "size": { type: Number, default: 16 }, "disabled": { type: Boolean, default: false }, "class": { type: String, default: '' } });
 const hovered = ref(0);
 const interactive = computed(() => !!props.onChange && !props.disabled);
@@ -25,9 +25,10 @@ const active = computed(() => (hovered.value > 0 ? hovered.value : Math.max(0, M
   </span>
 
   <div v-else role="radiogroup" aria-label="Đánh giá sao" class="inline-flex items-center gap-0.5" :class="props.class">
-    <NButton
+    <button
       v-for="star in [1, 2, 3, 4, 5]"
       :key="star"
+      type="button"
       role="radio"
       :aria-label="`${star} trên 5 sao`"
       :aria-checked="props.value === star"
@@ -39,6 +40,6 @@ const active = computed(() => (hovered.value > 0 ? hovered.value : Math.max(0, M
       <NIcon :size="props.size" :class="star <= active ? 'text-orange-500' : 'text-stone-300'">
         <Star v-if="star <= active" /><StarOutline v-else />
       </NIcon>
-    </NButton>
+    </button>
   </div>
 </template>

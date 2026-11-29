@@ -73,7 +73,7 @@ const onSelectMenu = (key) => {
     <div class="flex min-h-dvh flex-col bg-stone-50">
       <header class="sticky top-0 z-40 border-b border-stone-200 bg-white">
         <div class="flex h-[var(--header-h)] items-center gap-2 px-3 sm:px-4">
-          <NButton text class="lg:!hidden" aria-label="Mở menu quản trị" @click="drawerOpen = true">
+          <NButton text class="lg:hidden" aria-label="Mở menu quản trị" @click="drawerOpen = true">
             <template #icon><NIcon :size="20"><MenuOutline /></NIcon></template>
           </NButton>
           <NTooltip placement="bottom">
