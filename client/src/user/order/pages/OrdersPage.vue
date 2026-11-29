@@ -2,9 +2,10 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { NAlert, NButton, NCard, NConfigProvider, NEmpty, NIcon, NModal, NSkeleton, NTag, useDialog } from 'naive-ui';
-import { CheckmarkCircle, TimeOutline, QrCodeOutline, ImageOutline } from '@vicons/ionicons5';
+import { CheckmarkCircle, TimeOutline, QrCodeOutline, ImageOutline, ReceiptOutline } from '@vicons/ionicons5';
 import QRCode from 'qrcode';
-import { cancelOrder, getMyOrders } from '@/user/order/api';
+import { cancelOrder, getMyOrders, getOrderReceipt } from '@/user/order/api';
+import OrderReceipt from '@/shared/components/OrderReceipt.vue';
 import { payOrder } from '@/user/payment/api';
 import useAsyncData from '@/composables/useAsyncData';
 import { useCartStore } from '@/user/cart/store';
@@ -33,6 +34,24 @@ const cart = useCartStore();
 const ui = useUiStore();
 const reorderingId = ref(null);
 const paying = ref(null);
+const receiptOrderId = ref(null);
+const receipt = ref(null);
+const receiptLoading = ref(false);
+const openReceipt = async (order) => {
+    receiptOrderId.value = order.id;
+    receipt.value = null;
+    receiptLoading.value = true;
+    try {
+        receipt.value = await getOrderReceipt(order.id);
+    }
+    catch {
+        message.error('Không tải được biên lai. Vui lòng thử lại.');
+        receiptOrderId.value = null;
+    }
+    finally {
+        receiptLoading.value = false;
+    }
+};
 // Ma QR chi hien thi 1 phut roi het han o phia giao dien; giay con lai de khach doi chieu.
 const qrSeconds = ref(60);
 const qrDataUrl = ref('');
@@ -375,6 +394,10 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
             </div>
 
             <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              <NButton size="small" @click="openReceipt(o)">
+                <template #icon><NIcon :size="14"><ReceiptOutline /></NIcon></template>
+                Biên lai
+              </NButton>
               <NButton v-if="o.status === 'COMPLETED'" size="small" :loading="reorderingId === o.id" @click="reorder(o)">Đặt lại</NButton>
               <NButton
                 v-if="o.status === 'PENDING' && o.paymentStatus !== 'PAID' && o.paymentMethod === 'QR'"
@@ -435,6 +458,11 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
             </NButton>
           </div>
         </div>
+      </NModal>
+
+      <NModal :show="receiptOrderId !== null" preset="card" :title="receipt ? `Biên lai đơn #${orderCode(receipt.id)}` : 'Biên lai'" :style="{ maxWidth: '30rem' }" @update:show="(v) => !v && (receiptOrderId = null)">
+        <div v-if="receiptLoading" class="py-8 text-center text-sm text-stone-500">Đang tải biên lai...</div>
+        <OrderReceipt v-else-if="receipt" :receipt="receipt" />
       </NModal>
     </div>
   </NConfigProvider>

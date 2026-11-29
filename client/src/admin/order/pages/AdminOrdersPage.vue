@@ -1,8 +1,8 @@
 <script setup>
 import { computed, h, reactive, ref, watchEffect } from 'vue';
-import { NButton, NCheckbox, NDataTable, NDrawer, NDrawerContent, NInput, NInputNumber, NSelect, NForm, NFormItem, NIcon, NEmpty, NTag, NTooltip, } from 'naive-ui';
-import { TrashOutline } from '@vicons/ionicons5';
-import { adminDeleteOrder, adminGetOrders, adminSaveOrder, adminUpdateOrderStatus, } from '@/admin/order/api';
+import { NButton, NCheckbox, NDataTable, NDrawer, NDrawerContent, NInput, NInputNumber, NSelect, NForm, NFormItem, NIcon, NEmpty, NModal, NTag, NTooltip, } from 'naive-ui';
+import { TrashOutline, ReceiptOutline } from '@vicons/ionicons5';
+import { adminDeleteOrder, adminGetReceipt, adminGetOrders, adminSaveOrder, adminUpdateOrderStatus, } from '@/admin/order/api';
 import { adminGetUsers } from '@/admin/customer/api';
 import { adminUpdateOrderPayment } from '@/admin/payment/api';
 import { getFoods } from '@/user/menu/api';
@@ -18,6 +18,7 @@ import PageHeader from '@/admin/components/PageHeader.vue';
 import StatusDot from '@/admin/components/StatusDot.vue';
 import TableSkeleton from '@/admin/components/TableSkeleton.vue';
 import FormModal from '@/components/FormModal.vue';
+import OrderReceipt from '@/shared/components/OrderReceipt.vue';
 import { message } from '@/shared/api/message';
 const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'PREPARING', 'COMPLETED', 'CANCELLED'];
 const CREATABLE_STATUSES = ['PENDING', 'CONFIRMED', 'CANCELLED'];
@@ -42,6 +43,21 @@ const { run: deleteOrder } = useAsyncAction((id) => adminDeleteOrder(id));
 const { busyIds, mark } = useBusySet();
 const statusFilter = ref('ALL');
 const detailId = ref(null);
+const receipt = ref(null);
+const receiptLoading = ref(false);
+const openReceipt = async (id) => {
+    receipt.value = null;
+    receiptLoading.value = true;
+    try {
+        receipt.value = await adminGetReceipt(id);
+    }
+    catch {
+        message.error('Không tải được biên lai. Vui lòng thử lại.');
+    }
+    finally {
+        receiptLoading.value = false;
+    }
+};
 const modal = ref(false);
 const editing = ref(null);
 const detail = computed(() => orders.value?.find((o) => o.id === detailId.value) ?? null);
@@ -298,6 +314,10 @@ const statusSelectOptions = computed(() => {
                 @update:value="onDetailStatusChange"
               />
               <NButton size="small" :disabled="finalState(detail)" :title="finalState(detail) ? 'Đơn đã chốt nên không sửa được' : undefined" @click="openEdit(detail)">Sửa</NButton>
+              <NButton size="small" @click="openReceipt(detail.id)">
+                <template #icon><NIcon :size="14"><ReceiptOutline /></NIcon></template>
+                Biên lai
+              </NButton>
             </div>
           </div>
 
@@ -407,5 +427,10 @@ const statusSelectOptions = computed(() => {
         </NFormItem>
       </NForm>
     </FormModal>
+
+    <NModal :show="receipt !== null" preset="card" :title="receipt ? `Biên lai đơn #${orderCode(receipt.id)}` : 'Biên lai'" :style="{ maxWidth: '30rem' }" @update:show="(v) => !v && (receipt = null)">
+      <div v-if="receiptLoading" class="py-8 text-center text-sm text-stone-500">Đang tải biên lai...</div>
+      <OrderReceipt v-else-if="receipt" :receipt="receipt" />
+    </NModal>
   </div>
 </template>

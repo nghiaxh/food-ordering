@@ -3,6 +3,7 @@ import { notifications, orderItems, orders, paymentTransactions, users, } from "
 import { db } from "../../lib/db.js";
 import { badRequest, notFound } from "../../lib/errors.js";
 import { toOrderJson } from "../../lib/serializers.js";
+import { toReceiptJson } from "../../user/order/receipt.js";
 import { markUsed, priceOrder, unmarkUsed } from "../../user/pricing/service.js";
 import { canEditItems, isCreatableStatus, ORDER_STATUS_LABEL, parseStatus, statusPatch, } from "../../user/order/transitions.js";
 import { adminOrderSchema } from "./schema.js";
@@ -235,6 +236,10 @@ export async function adminListOrders() {
         orderBy: [desc(orders.createdAt)],
     });
     return orderList.map(toOrderJson);
+}
+export async function adminGetReceipt(id) {
+    const order = await db.query.orders.findFirst({ where: eq(orders.id, id), with: ORDER_WITH });
+    return toReceiptJson(order);
 }
 export async function adminGetOrder(id) {
     const order = await db.query.orders.findFirst({ where: eq(orders.id, id), with: ORDER_WITH });
