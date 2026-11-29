@@ -196,24 +196,26 @@ const askAi = () => {
           </div>
           <div class="border-b border-stone-200/70 py-2 lg:shrink-0 lg:border-0 lg:py-0">
             <div class="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <NButton
+              <button
                 v-for="(band, i) in PRICE_BANDS"
                 :key="band.label"
+                type="button"
                 :class="chipClass(activePriceBand === i)"
                 @click="patch({ min: band.min?.toString(), max: band.max?.toString() })"
               >
                 {{ band.label }}
-              </NButton>
+              </button>
             </div>
           </div>
           <div class="pb-1 lg:shrink-0 lg:pb-0">
             <NDropdown trigger="click" placement="bottom-end" :options="PEOPLE_OPTIONS" @select="onPeopleSelect">
-              <NButton
+              <button
+                type="button"
                 class="inline-flex min-h-9 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-white px-3 py-1.5 text-[13px] font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-orange-50"
               >
                 Khẩu phần: {{ peopleLabel }}
                 <NIcon :size="9"><ChevronDown /></NIcon>
-              </NButton>
+              </button>
             </NDropdown>
           </div>
           <div class="pb-1 lg:w-64 lg:shrink-0 lg:pb-0">
@@ -240,17 +242,18 @@ const askAi = () => {
             <span class="ml-2 text-sm font-normal text-stone-500">{{ filtered.length }} món</span>
           </h2>
           <div class="flex shrink-0 items-center gap-3">
-            <NButton v-if="filtersActive" class="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-orange-800 hover:underline" @click="clearFilters">
+            <button v-if="filtersActive" type="button" class="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-orange-800 hover:underline" @click="clearFilters">
               Xóa bộ lọc
-            </NButton>
+            </button>
             <NDropdown trigger="click" placement="bottom-end" :options="sortOptions" @select="onSort">
-              <NButton
+              <button
+                type="button"
                 :aria-label="`Sắp xếp thực đơn, đang chọn ${sortLabel}`"
                 class="-mr-1 inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border-0 bg-transparent px-2 py-1 text-xs font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
               >
                 Sắp xếp: {{ sortLabel }}
                 <NIcon :size="9"><ChevronDown /></NIcon>
-              </NButton>
+              </button>
             </NDropdown>
           </div>
         </div>
@@ -288,18 +291,18 @@ const askAi = () => {
             </div>
             <div v-if="pageCount > 1" class="mt-5 flex flex-col items-center gap-2 pb-2">
               <nav class="flex flex-wrap items-center justify-center gap-1.5" aria-label="Phân trang thực đơn">
-                <NButton :disabled="currentPage === 1" class="inline-flex min-h-9 cursor-pointer items-center rounded-md bg-white px-3 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage - 1)">
+                <button type="button" :disabled="currentPage === 1" class="inline-flex min-h-9 cursor-pointer items-center rounded-md bg-white px-3 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage - 1)">
                   Trước
-                </NButton>
+                </button>
                 <template v-for="(item, index) in pageItems" :key="index">
                   <span v-if="item === '…'" class="px-1 text-sm text-stone-400">…</span>
-                  <NButton v-else :aria-label="`Trang ${item}`" :aria-current="item === currentPage ? 'page' : undefined" :class="pageButtonClass(item === currentPage)" @click="goToPage(item)">
+                  <button v-else type="button" :aria-label="`Trang ${item}`" :aria-current="item === currentPage ? 'page' : undefined" :class="pageButtonClass(item === currentPage)" @click="goToPage(item)">
                     {{ item }}
-                  </NButton>
+                  </button>
                 </template>
-                <NButton :disabled="currentPage === pageCount" class="inline-flex min-h-9 cursor-pointer items-center rounded-md bg-white px-3 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage + 1)">
+                <button type="button" :disabled="currentPage === pageCount" class="inline-flex min-h-9 cursor-pointer items-center rounded-md bg-white px-3 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40" @click="goToPage(currentPage + 1)">
                   Sau
-                </NButton>
+                </button>
               </nav>
             </div>
           </template>

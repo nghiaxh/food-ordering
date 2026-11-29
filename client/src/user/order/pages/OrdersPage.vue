@@ -302,13 +302,14 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
 
       <template v-else>
         <div class="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Lọc theo trạng thái đơn">
-          <NButton role="tab" :aria-selected="filter === 'ALL'" :class="tabClass(filter === 'ALL')" @click="setFilter('ALL')">
+          <button type="button" role="tab" :aria-selected="filter === 'ALL'" :class="tabClass(filter === 'ALL')" @click="setFilter('ALL')">
             Tất cả
             <span class="text-[11px] tabular-nums opacity-75">{{ orders?.length ?? 0 }}</span>
-          </NButton>
-          <NButton
+          </button>
+          <button
             v-for="status in STATUSES"
             :key="status"
+            type="button"
             role="tab"
             :aria-selected="filter === status"
             :class="tabClass(filter === status)"
@@ -316,7 +317,7 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
           >
             {{ ORDER_STATUS_LABEL[status] }}
             <span class="text-[11px] tabular-nums opacity-75">{{ counts[status] }}</span>
-          </NButton>
+          </button>
         </div>
 
         <NEmpty v-if="visible.length === 0" class="mt-12" description="Không có đơn nào ở trạng thái này" />
@@ -439,12 +440,12 @@ const tabClass = (active) => `inline-flex min-h-8 shrink-0 cursor-pointer items-
                 Mã QR đã hết hạn
               </div>
             </div>
-            <NButton v-if="qrExpired" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-50" @click="restartQr">
+            <button v-if="qrExpired" type="button" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-50" @click="restartQr">
               Tạo mã mới
-            </NButton>
-            <NButton v-else-if="qrError" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-50" @click="retryQr">
+            </button>
+            <button v-else-if="qrError" type="button" class="cursor-pointer rounded-md border-0 bg-transparent px-2 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-50" @click="retryQr">
               Thử lại
-            </NButton>
+            </button>
             <p v-else class="text-[11px] text-stone-500" aria-live="polite">Mã QR hết hạn sau {{ qrLabel }}</p>
           </div>
           <div class="text-base font-bold text-stone-900">{{ formatVND(paying.total) }}</div>
