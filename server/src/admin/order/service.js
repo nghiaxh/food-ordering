@@ -163,7 +163,8 @@ export async function adminUpdateOrder(id, req) {
         }
         // Cap nhat thanh toan truoc khi doi trang thai: don QR chi duoc xac nhan khi da thu tien,
         // nen guard trong transition phai nhin thay trang thai thanh toan moi cua cung request.
-        if (req.paid != null) {
+        // Don da chot chi sua thong tin giao hang, nen bo qua paid thay vi cho dao PAID/UNPAID.
+        if (req.paid != null && canEditItems(order)) {
             const current = await tx.query.orders.findFirst({
                 where: eq(orders.id, id),
                 with: { user: true },
