@@ -33,12 +33,11 @@ const loadContext = async (userId, sessionId) => {
     const lastFoodIds = foods.map((f) => f.id).filter((x) => typeof x === "number");
     return { history, lastFoodIds };
 };
-const saveUserMessage = async (userId, sessionId, content) => {
-    await db.insert(chatMessages).values({ userId, sessionId, sender: "USER", content: content.slice(0, 4000), payload: null });
-};
-const saveBotMessage = async (userId, sessionId, reply, payload) => {
-    await db.insert(chatMessages).values({ userId, sessionId, sender: "BOT", content: reply.slice(0, 4000), payload });
-};
+// Luu cap cau hoi va cau tra loi trong mot transaction: loi AI khong de lai tin USER khong co tin BOT.
+const saveExchange = async (userId, sessionId, question, reply, payload) => db.transaction(async (tx) => {
+    await tx.insert(chatMessages).values({ userId, sessionId, sender: "USER", content: question.slice(0, 4000), payload: null });
+    await tx.insert(chatMessages).values({ userId, sessionId, sender: "BOT", content: reply.slice(0, 4000), payload });
+});
 export const chatbotStatus = async () => {
     const available = await provider.verifyKey();
     // Co khoa nhung moi model deu loi thi bao qua tai, khong bao thieu cau hinh.
@@ -53,38 +52,37 @@ export const chat = async (email, input) => {
     if (!user)
         throw unauthorized("Phiên đăng nhập không hợp lệ");
     const { history, lastFoodIds } = await loadContext(user.id, sessionId);
-    await saveUserMessage(user.id, sessionId, input.message);
     const menuRows = await db.query.foods.findMany({ columns: { id: true, name: true } });
     const parsed = parseMessage(input.message, menuRows);
     // Nhanh tinh: xac nhan, chao, cam on, huong dan, ngoai pham vi.
     if (parsed.intent === "CONFIRM") {
         const reply = "Quý khách muốn xác nhận gì ạ? Nếu muốn đặt món, quý khách bấm vào thẻ món rồi thêm vào giỏ nhé!";
-        await saveBotMessage(user.id, sessionId, reply, { intent: "CONFIRM", quickReplies: ["Gợi ý món cho 2 người"] });
+        await saveExchange(user.id, sessionId, input.message, reply, { intent: "CONFIRM", quickReplies: ["Gợi ý món cho 2 người"] });
         return { reply, foods: [], intent: "CONFIRM", citations: null, quickReplies: ["Gợi ý món cho 2 người"] };
     }
     if (parsed.intent === "GREETING") {
         const reply = "Chào quý khách! Tôi là trợ lý của quán. Tôi có thể gợi ý món theo ngân sách/số người, thông tin quán và hướng dẫn đặt món.";
-        await saveBotMessage(user.id, sessionId, reply, { intent: "GREETING", quickReplies: ["Gợi ý món cho 2 người", "Giờ mở cửa là mấy giờ?", "Cách đặt món thế nào?"] });
+        await saveExchange(user.id, sessionId, input.message, reply, { intent: "GREETING", quickReplies: ["Gợi ý món cho 2 người", "Giờ mở cửa là mấy giờ?", "Cách đặt món thế nào?"] });
         return { reply, foods: [], intent: "GREETING", citations: null, quickReplies: ["Gợi ý món cho 2 người", "Giờ mở cửa là mấy giờ?", "Cách đặt món thế nào?"] };
     }
     if (parsed.intent === "THANKS") {
         const reply = "Rất vui được hỗ trợ quý khách. Khi cần gợi ý món, quý khách cứ nhắn số người và ngân sách nhé!";
-        await saveBotMessage(user.id, sessionId, reply, { intent: "THANKS", quickReplies: ["Gợi ý món cho 2 người"] });
+        await saveExchange(user.id, sessionId, input.message, reply, { intent: "THANKS", quickReplies: ["Gợi ý món cho 2 người"] });
         return { reply, foods: [], intent: "THANKS", citations: null, quickReplies: ["Gợi ý món cho 2 người"] };
     }
     if (parsed.intent === "ORDER_GUIDE") {
         const reply = "Để đặt món, quý khách thêm món vào giỏ rồi vào trang thanh toán. Thanh toán COD hoặc quét QR đều được.\n\n- Chỉ hủy được đơn đang chờ xử lý và chưa thanh toán.\n- Đơn đã hoàn thành hoặc đã hủy thì không thể sửa.\n- Khi đơn ở trạng thái \"Đang vận chuyển\", quán đang giao hàng cho quý khách.\n- Quý khách xem trạng thái đơn ở mục Đơn hàng của mình.";
-        await saveBotMessage(user.id, sessionId, reply, { intent: "ORDER_GUIDE", quickReplies: ["Gợi ý món cho 2 người"] });
+        await saveExchange(user.id, sessionId, input.message, reply, { intent: "ORDER_GUIDE", quickReplies: ["Gợi ý món cho 2 người"] });
         return { reply, foods: [], intent: "ORDER_GUIDE", citations: null, quickReplies: ["Gợi ý món cho 2 người"] };
     }
     if (parsed.intent === "RESTAURANT_INFO") {
         const { reply, citations } = await composeInfoReply(input.message);
-        await saveBotMessage(user.id, sessionId, reply, { intent: "RESTAURANT_INFO", citations, quickReplies: ["Gợi ý món cho 2 người", "Cách đặt món thế nào?"] });
+        await saveExchange(user.id, sessionId, input.message, reply, { intent: "RESTAURANT_INFO", citations, quickReplies: ["Gợi ý món cho 2 người", "Cách đặt món thế nào?"] });
         return { reply, foods: [], intent: "RESTAURANT_INFO", citations, quickReplies: ["Gợi ý món cho 2 người", "Cách đặt món thế nào?"] };
     }
     if (parsed.intent === "OUT_OF_SCOPE") {
         const reply = "Tôi chỉ tư vấn về món ăn của quán: gợi ý món theo số người, ngân sách, khẩu vị, thông tin quán và cách đặt món. Quý khách thử hỏi lại theo các mục đó nhé.";
-        await saveBotMessage(user.id, sessionId, reply, { intent: "OUT_OF_SCOPE", quickReplies: ["Gợi ý món cho 2 người", "Giờ mở cửa là mấy giờ?"] });
+        await saveExchange(user.id, sessionId, input.message, reply, { intent: "OUT_OF_SCOPE", quickReplies: ["Gợi ý món cho 2 người", "Giờ mở cửa là mấy giờ?"] });
         return { reply, foods: [], intent: "OUT_OF_SCOPE", citations: null, quickReplies: ["Gợi ý món cho 2 người", "Giờ mở cửa là mấy giờ?"] };
     }
     // Luong goi y mon: parse -> select -> reply.
@@ -100,7 +98,7 @@ export const chat = async (email, input) => {
     // safeReply da duoc goi trong composeFoodReply; o day chi tap hop the.
     const cards = buildCards(picked, maxSugg);
     const quickReplies = quickRepliesFor(cards);
-    await saveBotMessage(user.id, sessionId, rawReply, {
+    await saveExchange(user.id, sessionId, input.message, rawReply, {
         foods: cards,
         intent: "FOOD",
         quickReplies,

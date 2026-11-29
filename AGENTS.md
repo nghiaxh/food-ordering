@@ -146,7 +146,7 @@ Khi không dùng được:
   `/api/admin/orders/:id/receipt`. Mọi lỗi đi qua `middleware/error.js` và trả
   `{ message }` tiếng Việt với đúng mã 4xx/5xx, không lộ chi tiết nội bộ.
   Token sinh bằng `src/lib/jwt.js`, middleware tra CSDL mỗi request để tài khoản bị
-  khoá mất quyền ngay. CORS mở cho demo.
+  khoá mất quyền ngay. CORS mở cho demo; đặt `CORS_ORIGIN` trong `.env` để giới hạn origin khi deploy.
 - **Giá luôn lấy từ DB**: `user/order` `createOrder` set `price` = giá trong DB, không tin client.
 - **Giỏ bắt buộc đăng nhập**: khách vãng lai không có giỏ local; thẻ món trên trang thực đơn
   không disable nút dấu cộng mà đưa khách sang `/login`; chatbot cũng yêu cầu đăng nhập nên
@@ -322,7 +322,8 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 - `docker compose up` (không profile) chỉ khởi động Postgres.
 - Compose tự dựng `DATABASE_URL` từ `DB_NAME`; `UPLOAD_DIR=/app/uploads`.
   Các biến còn lại đọc từ `.env`, tên khớp cấu hình server (`DB_USER`/`DB_PASSWORD`, `JWT_SECRET`,
-  `JWT_EXPIRATION_MS`, `AI_API_KEYS`, `AI_MODELS`, `EMBEDDING_MODELS`, `ORDER_PAYMENT_TIMEOUT_MINUTES`).
+  `JWT_EXPIRATION_MS`, `AI_API_KEYS`, `AI_MODELS`, `EMBEDDING_MODELS`, `ORDER_PAYMENT_TIMEOUT_MINUTES`,
+  `CORS_ORIGIN`); `VITE_API_URL` trong `.env` được compose truyền làm build arg cho `client-prod`.
 
 ## Quy ước comment và tài liệu
 
