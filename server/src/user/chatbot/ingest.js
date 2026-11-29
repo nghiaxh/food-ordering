@@ -253,4 +253,3 @@ export const listChunks = async (documentId) => {
     });
     return rows.map((r) => ({ id: r.id, chunkIndex: r.chunkIndex ?? 0, content: r.content }));
 };
-/** Hash noi dung - danh cho bao cao/doi soat neu can; hien chua hien thi tren UI. */ 

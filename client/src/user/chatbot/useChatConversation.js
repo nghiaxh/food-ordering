@@ -118,7 +118,7 @@ export const useChatConversation = () => {
         progressStage = 0;
     };
     // Doi nhanh de kip hien ca 3 buoc trong 2s; dung o buoc cuoi, khong lap lai buoc dau.
-    const startProgress = (_isInfo) => {
+    const startProgress = () => {
         clearProgress();
         progressStage = 0;
         statusText.value = PROGRESS_TEXTS[0];
@@ -138,7 +138,7 @@ export const useChatConversation = () => {
         input.value = '';
         messages.value = [...messages.value, { sender: 'USER', content: text }];
         loading.value = true;
-        startProgress(false);
+        startProgress();
         const epoch = requestEpoch;
         abortController = new AbortController();
         const signal = abortController.signal;
@@ -281,7 +281,6 @@ export const useChatConversation = () => {
         statusText: statusText,
         error: error,
         messages,
-        status,
         unavailable,
         statusNotice,
         sessionId,
@@ -293,7 +292,6 @@ export const useChatConversation = () => {
         handleSend,
         handleRetry,
         resetChat,
-        stopStreaming: cancelRequest,
         cancelRequest,
     };
 };

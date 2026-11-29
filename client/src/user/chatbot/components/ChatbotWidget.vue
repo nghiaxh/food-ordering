@@ -14,7 +14,7 @@ const router = useRouter();
 const bottomBar = useHasBottomBar();
 const ui = useUiStore();
 const auth = useAuthStore();
-const { input, setInput, loading, statusText, error, messages, unavailable, statusNotice, handleSend, handleRetry, resetChat, stopStreaming, sessionId, sessions, sessionsLoading, loadSessions, openSession, removeSession, } = useChatConversation();
+const { input, setInput, loading, statusText, error, messages, unavailable, statusNotice, handleSend, handleRetry, resetChat, cancelRequest, sessionId, sessions, sessionsLoading, loadSessions, openSession, removeSession, } = useChatConversation();
 const historyOpen = ref(false);
 const listRef = ref(null);
 const onEnterKey = (event) => {
@@ -67,7 +67,7 @@ const isGuest = computed(() => auth.user?.role !== 'CUSTOMER');
 watch(() => ui.chatOpen, (open) => {
     if (!open) {
         historyOpen.value = false;
-        stopStreaming();
+        cancelRequest();
         return;
     }
     jumpToLatest();
@@ -102,7 +102,6 @@ const onDeleteSession = async (id) => {
 };
 const showBody = computed(() => !unavailable.value || messages.value.some((m) => m.sender === 'USER'));
 const showStarters = computed(() => !unavailable.value && !loading.value && messages.value.length === 2 && messages.value.every((m) => m.sender === 'BOT'));
-const renderedMessages = computed(() => messages.value);
 // Web Speech API khong co san o moi trinh duyet; nut microphone bi vo hieu hoa thay vi bao loi.
 const SpeechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const voiceSupported = Boolean(SpeechRecognition);
@@ -265,7 +264,7 @@ onBeforeUnmount(stopVoice);
           @scroll.passive="onListScroll"
         >
           <template v-if="showBody">
-            <div v-for="(m, index) in renderedMessages" :key="index" :class="m.sender === 'BOT' ? '' : 'flex justify-end'">
+            <div v-for="(m, index) in messages" :key="index" :class="m.sender === 'BOT' ? '' : 'flex justify-end'">
               <div :class="m.sender === 'BOT' ? (ui.chatExpanded ? 'max-w-[60%]' : 'max-w-[92%]') : (ui.chatExpanded ? 'max-w-[60%]' : 'max-w-[85%]')">
                 <div v-if="m.sender === 'BOT'" data-testid="chatbot-bot-message" class="chat-rise whitespace-pre-wrap rounded-2xl rounded-bl-md bg-white px-3 py-2 text-sm leading-relaxed text-stone-700 ring-1 ring-stone-200/70">
                   {{ m.content }}
@@ -289,7 +288,7 @@ onBeforeUnmount(stopVoice);
                   </RouterLink>
                 </div>
 
-                <div v-if="index === renderedMessages.length - 1 && m.sender === 'BOT' && !loading && m.quickReplies && m.quickReplies.length > 0" class="mt-2 flex flex-wrap gap-1.5">
+                <div v-if="index === messages.length - 1 && m.sender === 'BOT' && !loading && m.quickReplies && m.quickReplies.length > 0" class="mt-2 flex flex-wrap gap-1.5">
                   <button
                     v-for="s in m.quickReplies"
                     :key="s"
@@ -391,7 +390,7 @@ onBeforeUnmount(stopVoice);
               type="button"
               aria-label="Huỷ"
               class="grid h-9 w-9 cursor-pointer place-items-center rounded-full border-0 bg-stone-500 text-white transition hover:bg-stone-600"
-              @click="stopStreaming"
+              @click="cancelRequest"
             >
               <NIcon :size="18"><StopCircleOutline /></NIcon>
             </button>

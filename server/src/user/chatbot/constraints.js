@@ -34,15 +34,12 @@ export function readConstraints(question, menu) {
     return {
         spicyMax: noSpicy ? 0 : null,
         spicyRequired: spicy,
-        chay: vegetarian,
         exclude,
         diets,
         dishes,
         groups,
         budgetTotal: budget,
         people,
-        scope: "ALL",
-        restrictIds: null,
     };
 }
 export function parseBudget(question) {
