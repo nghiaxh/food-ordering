@@ -199,7 +199,10 @@ Khi không dùng được:
   không hoàn `usedCount` của khuyến mãi, giống luồng khách tự hủy. `updatePayment` chặn ghi `PAID`
   cho đơn đã `CANCELLED` để không lọt trạng thái hủy mà vẫn thu tiền. `toOrderJson` trả thêm
   `paymentDeadlineAt` (null với COD, đơn đã trả tiền hoặc đã chốt); `OrdersPage` đếm ngược hạn này,
-  khoá nút thanh toán khi hết hạn và tự tải lại danh sách sau khi server kịp quét.
+  khoá nút thanh toán khi hết hạn và tự tải lại danh sách sau khi server kịp quét. Endpoint
+  `/api/orders/:id/pay` của khách cũng từ chối đơn không phải `QR` + `PENDING` + `UNPAID` hoặc đã quá
+  hạn; guard đặt ở `user/payment/service.js`, không đưa vào `updatePayment` vì admin vẫn đổi được
+  trạng thái thanh toán COD.
 - **Ràng buộc biên**: mật khẩu ≥ 8 ký tự, SĐT `^0\d{9}$` (cả đơn khách lẫn đơn admin tạo/sửa),
   giỏ không nhận món ngừng phục vụ, trạng thái đơn đi đúng một chiều, không sửa/khoá/xoá tài khoản
   quản trị. Chi tiết kiểm thử xem README và CI.

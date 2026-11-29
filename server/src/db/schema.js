@@ -145,7 +145,9 @@ export const reviews = pgTable("reviews", {
     rating: integer("rating").notNull(),
     comment: varchar("comment", { length: 1000 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+    uniqueIndex("reviews_user_id_food_id_key").on(table.userId, table.foodId),
+]);
 export const notifications = pgTable("notifications", {
     id: serial("id").primaryKey(),
     userId: integer("user_id")

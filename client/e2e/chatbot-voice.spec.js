@@ -13,6 +13,8 @@ test('Voice input inserts the transcript into the composer', async ({ page, requ
                 this.onend?.();
             }
         }
+        // Chromium headless co san SpeechRecognition: thay ca hai de component khong dung ban native.
+        window.SpeechRecognition = FakeRecognition;
         window.webkitSpeechRecognition = FakeRecognition;
     });
     await signIn(page);

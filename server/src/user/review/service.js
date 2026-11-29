@@ -48,8 +48,7 @@ export async function create(userId, req) {
     });
     if (!food)
         throw notFound("Không tìm thấy món ăn");
-    // Bang reviews khong co unique index (userId, foodId), nen chan trung bang code:
-    // moi user mot danh gia cho moi mon, sua lai dung PUT /reviews/:id.
+    // Moi user mot danh gia cho moi mon; migration 0007 co unique index nen request trung van bi chan.
     const [existing] = await db
         .select({ id: reviews.id })
         .from(reviews)
@@ -66,7 +65,10 @@ export async function create(userId, req) {
         rating: req.rating,
         comment: normalizeComment(req.comment),
     })
+        .onConflictDoNothing()
         .returning();
+    if (!review)
+        throw badRequest("Bạn đã đánh giá món này rồi, hãy sửa đánh giá cũ của bạn");
     const user = await db.query.users.findFirst({
         where: eq(users.id, userId),
         columns: { fullName: true },
