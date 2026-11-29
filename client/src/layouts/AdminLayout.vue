@@ -72,7 +72,7 @@ const onSelectMenu = (key) => {
   <NConfigProvider :theme-overrides="ADMIN_THEME_OVERRIDES">
     <div class="flex min-h-dvh flex-col bg-stone-50">
       <header class="sticky top-0 z-40 border-b border-stone-200 bg-white">
-        <div class="flex h-12 items-center gap-2 px-3 sm:px-4">
+        <div class="flex h-[var(--header-h)] items-center gap-2 px-3 sm:px-4">
           <NButton text class="lg:hidden" aria-label="Mở menu quản trị" @click="drawerOpen = true">
             <template #icon><NIcon :size="20"><MenuOutline /></NIcon></template>
           </NButton>
@@ -89,26 +89,22 @@ const onSelectMenu = (key) => {
             Về trang chủ
           </NTooltip>
           <div class="ml-auto flex items-center gap-1">
-            <button
-              type="button"
+            <NButton
+              text
+              class="rounded-full"
               :aria-label="unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'"
-              class="relative flex cursor-pointer items-center justify-center rounded-full p-2.5 transition hover:bg-orange-50"
               @click="ui.openDrawer('notifications')"
             >
-              <NBadge :value="unread" :show="unread > 0" dot color="#c2410c">
+              <NBadge :value="unread" :show="unread > 0" dot color="var(--color-orange-700)">
                 <NIcon :size="20"><NotificationsOutline /></NIcon>
               </NBadge>
-            </button>
+            </NButton>
             <NDropdown trigger="click" placement="bottom-end" :options="menuOptions" @select="onSelectMenu">
-              <button
-                type="button"
-                aria-label="Menu tài khoản"
-                class="relative flex cursor-pointer items-center rounded-full p-0.5 transition hover:bg-orange-50"
-              >
-                <NAvatar round :size="36" color="#c2410c" class="text-base font-semibold">
+              <NButton text class="rounded-full" aria-label="Menu tài khoản">
+                <NAvatar round :size="36" color="var(--color-orange-700)" class="text-base font-semibold">
                   {{ user?.fullName?.charAt(0).toUpperCase() }}
                 </NAvatar>
-              </button>
+              </NButton>
             </NDropdown>
           </div>
         </div>
@@ -116,7 +112,7 @@ const onSelectMenu = (key) => {
 
       <div class="flex w-full flex-1">
         <aside class="hidden w-52 shrink-0 border-r border-stone-200 bg-white lg:block">
-          <nav class="sticky top-12 max-h-[calc(100dvh-3rem)] space-y-4 overflow-y-auto p-3" aria-label="Điều hướng quản trị">
+          <nav class="sticky top-[var(--header-h)] max-h-[calc(100dvh-var(--header-h))] space-y-4 overflow-y-auto p-3" aria-label="Điều hướng quản trị">
             <div v-for="group in NAV_GROUPS" :key="group.title">
               <RouterLink
                 v-for="item in group.items"
@@ -128,7 +124,7 @@ const onSelectMenu = (key) => {
               >
                 <NIcon :size="16"><component :is="item.icon" /></NIcon>
                 <span class="flex-1">{{ item.label }}</span>
-                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="#c2410c" />
+                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="var(--color-orange-700)" />
               </RouterLink>
             </div>
           </nav>
@@ -138,10 +134,7 @@ const onSelectMenu = (key) => {
 
       <!-- NDrawer khong render slot header/footer; phai bo NDrawerContent de co tieu de va nut dong. -->
       <NDrawer :show="drawerOpen" placement="left" :width="260" :auto-focus="false" @update:show="(v) => !v && closeDrawer()">
-        <NDrawerContent closable header-class="px-3 py-2" body-content-class="p-0">
-          <template #header>
-            <span class="flex items-center gap-2" @click="closeDrawer"></span>
-          </template>
+        <NDrawerContent closable title="Điều hướng quản trị" header-class="px-3 py-2" body-content-class="p-0">
           <nav class="space-y-4 px-3 pb-3" aria-label="Điều hướng quản trị">
             <div v-for="group in NAV_GROUPS" :key="group.title">
               <RouterLink
@@ -155,7 +148,7 @@ const onSelectMenu = (key) => {
               >
                 <NIcon :size="16"><component :is="item.icon" /></NIcon>
                 <span class="flex-1">{{ item.label }}</span>
-                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="#c2410c" />
+                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="var(--color-orange-700)" />
               </RouterLink>
             </div>
           </nav>

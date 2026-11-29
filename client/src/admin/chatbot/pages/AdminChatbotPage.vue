@@ -168,7 +168,7 @@ const docColumns = [
         width: 120,
         render: (row) => {
             const dot = row.status === 'PENDING' || row.status === 'EMBEDDING'
-                ? 'bg-amber-500'
+                ? 'bg-orange-500'
                 : row.status === 'FAILED' || !row.enabled
                     ? 'bg-stone-400'
                     : 'bg-emerald-500';

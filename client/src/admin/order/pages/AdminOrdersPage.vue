@@ -406,7 +406,7 @@ const statusSelectOptions = computed(() => {
           </NFormItem>
         </div>
 
-        <p v-if="editing && !canConfirmOrder(editing)" class="mb-2 rounded-md bg-amber-50 px-2.5 py-1.5 text-xs leading-relaxed text-amber-900">
+        <p v-if="editing && !canConfirmOrder(editing)" class="mb-2 rounded-md bg-orange-50 px-2.5 py-1.5 text-xs leading-relaxed text-orange-900">
           Đơn QR chưa thanh toán nên chưa thể xác nhận. Hãy đánh dấu đã thanh toán trước.
         </p>
         <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-400">Món đặt</p>

@@ -1,7 +1,7 @@
 <script setup>
 import { RouterView } from 'vue-router';
 import { watch } from 'vue';
-import { NConfigProvider, NMessageProvider, NLoadingBarProvider, NDialogProvider } from 'naive-ui';
+import { NConfigProvider, NDialogProvider } from 'naive-ui';
 import viVN from 'naive-ui/es/locales/common/viVN';
 import dateViVN from 'naive-ui/es/locales/date/viVN';
 import ScrollManager from '@/components/ScrollManager.vue';
@@ -27,13 +27,9 @@ watch(() => auth.user, (user) => {
 
 <template>
   <NConfigProvider :locale="viVN" :date-locale="dateViVN" :theme-overrides="{ common: { primaryColor: '#ea580c', primaryColorHover: '#c2410c', primaryColorPressed: '#9a3412' } }">
-    <NLoadingBarProvider>
-      <NMessageProvider>
-        <NDialogProvider>
-          <ScrollManager />
-          <RouterView />
-        </NDialogProvider>
-      </NMessageProvider>
-    </NLoadingBarProvider>
+    <NDialogProvider>
+      <ScrollManager />
+      <RouterView />
+    </NDialogProvider>
   </NConfigProvider>
 </template>
