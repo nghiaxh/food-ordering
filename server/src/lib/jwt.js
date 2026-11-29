@@ -1,19 +1,20 @@
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
-// Subject la email (cac service tra user theo email), role dat trong claim de requireRole doc.
-// Ky HS256 bang dung secret cau hinh; token hop le moi doc duoc identity.
-export function generateToken(email, role) {
+// Subject la id khong doi: doi email khach khong lam token cu mat hieu luc.
+// Role dat trong claim de requireRole doc; ky HS256 bang secret cau hinh.
+export function generateToken(userId, role) {
     return jwt.sign({ role }, env.JWT_SECRET, {
-        subject: email,
+        subject: String(userId),
         expiresIn: Math.floor(env.JWT_EXPIRATION_MS / 1000),
     });
 }
 export function verifyToken(token) {
     try {
         const claims = jwt.verify(token, env.JWT_SECRET);
-        if (typeof claims.sub !== "string" || typeof claims.role !== "string")
+        const userId = Number(claims.sub);
+        if (!Number.isInteger(userId) || userId <= 0 || typeof claims.role !== "string")
             return null;
-        return { email: claims.sub, role: claims.role };
+        return { userId, role: claims.role };
     }
     catch {
         // Token sai/het han duoc coi nhu chua dang nhap; request van di tiep va bi middleware chan.
