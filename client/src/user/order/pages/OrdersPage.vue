@@ -13,11 +13,11 @@ import { useUiStore } from '@/shared/stores/uiStore';
 import { canCancelOrder, ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, orderCode } from '@/shared/utils/orders';
 import { formatVND } from '@/shared/utils/format';
 import { message } from '@/shared/api/message';
-import { USER_THEME_OVERRIDES } from '@/shared/theme';
+import { APP_THEME_OVERRIDES } from '@/shared/theme';
 import OrderTimeline from '@/user/order/components/OrderTimeline.vue';
 const HOTLINE = '0292.888.9999';
 const STATUSES = Object.keys(ORDER_STATUS_LABEL);
-const ordersTheme = USER_THEME_OVERRIDES;
+const ordersTheme = APP_THEME_OVERRIDES;
 /** Mau NTag theo trang thai don; Naive lo phan to mau, khong viet hex tai cho. */
 const STATUS_TAG_TYPE = {
     PENDING: 'warning',

@@ -7,12 +7,12 @@ import useCartQuote from '@/composables/useCartQuote';
 import { useCartStore } from '@/user/cart/store';
 import { useUiStore } from '@/shared/stores/uiStore';
 import { formatVND } from '@/shared/utils/format';
-import { USER_THEME_OVERRIDES } from '@/shared/theme';
+import { APP_THEME_OVERRIDES } from '@/shared/theme';
 import { discountText } from '@/shared/utils/food-tags';
 import { message } from '@/shared/api/message';
 import QuantityStepper from '@/components/QuantityStepper.vue';
 const cartTheme = {
-    ...USER_THEME_OVERRIDES,
+    ...APP_THEME_OVERRIDES,
     Drawer: {
         bodyPadding: '0',
         headerPadding: '12px 16px',

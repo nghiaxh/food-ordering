@@ -2,13 +2,14 @@
 import { computed, ref, watch, h } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { NBadge, NButton, NAvatar, NConfigProvider, NDrawer, NDrawerContent, NDropdown, NIcon, NTooltip } from 'naive-ui';
+import BrandMark from '@/components/BrandMark.vue';
 import { HomeOutline, ReceiptOutline, PeopleOutline, PricetagOutline, GridOutline, FlameOutline, ChatbubbleOutline, DocumentTextOutline, MenuOutline, NotificationsOutline, PersonOutline, LogOutOutline, } from '@vicons/ionicons5';
 import NotificationsDrawer from '@/user/notification/components/NotificationsDrawer.vue';
 import { adminGetOrders } from '@/admin/order/api';
 import { useAuthStore } from '@/user/auth/store';
 import { useNotificationStore } from '@/user/notification/store';
 import { useUiStore } from '@/shared/stores/uiStore';
-import { ADMIN_THEME_OVERRIDES } from '@/shared/theme';
+import { APP_THEME_OVERRIDES } from '@/shared/theme';
 const NAV_GROUPS = [
     { title: 'Bán hàng', items: [
             { label: 'Tổng quan', to: '/admin/dashboard', icon: HomeOutline },
@@ -69,22 +70,16 @@ const onSelectMenu = (key) => {
 </script>
 
 <template>
-  <NConfigProvider :theme-overrides="ADMIN_THEME_OVERRIDES">
+  <NConfigProvider :theme-overrides="APP_THEME_OVERRIDES">
     <div class="flex min-h-dvh flex-col bg-stone-50">
-      <header class="sticky top-0 z-40 border-b border-stone-200 bg-white">
-        <div class="flex h-[var(--header-h)] items-center gap-2 px-3 sm:px-4">
-          <NButton text class="lg:hidden" aria-label="Mở menu quản trị" @click="drawerOpen = true">
+      <header class="sticky top-0 z-50 h-[var(--header-h)] border-b border-stone-200/70 bg-white/95 backdrop-blur-xl">
+        <div class="mx-auto flex h-full max-w-[1600px] items-center gap-1.5 px-3 sm:gap-3 sm:px-5">
+          <NButton text class="lg:!hidden" aria-label="Mở menu quản trị" @click="drawerOpen = true">
             <template #icon><NIcon :size="20"><MenuOutline /></NIcon></template>
           </NButton>
           <NTooltip placement="bottom">
             <template #trigger>
-              <RouterLink
-                to="/"
-                aria-label="Về trang chủ"
-                class="relative flex cursor-pointer items-center justify-center rounded-full p-2.5 transition hover:bg-orange-50"
-              >
-                <NIcon :size="20" aria-hidden="true"><HomeOutline /></NIcon>
-              </RouterLink>
+              <BrandMark />
             </template>
             Về trang chủ
           </NTooltip>
@@ -95,13 +90,13 @@ const onSelectMenu = (key) => {
               :aria-label="unread > 0 ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'"
               @click="ui.openDrawer('notifications')"
             >
-              <NBadge :value="unread" :show="unread > 0" dot color="var(--color-orange-700)">
+              <NBadge :value="unread" :show="unread > 0" dot color="#ea580c">
                 <NIcon :size="20"><NotificationsOutline /></NIcon>
               </NBadge>
             </NButton>
             <NDropdown trigger="click" placement="bottom-end" :options="menuOptions" @select="onSelectMenu">
               <NButton text class="rounded-full" aria-label="Menu tài khoản">
-                <NAvatar round :size="36" color="var(--color-orange-700)" class="text-base font-semibold">
+                <NAvatar round :size="36" color="#ea580c" class="text-base font-semibold">
                   {{ user?.fullName?.charAt(0).toUpperCase() }}
                 </NAvatar>
               </NButton>
@@ -120,11 +115,11 @@ const onSelectMenu = (key) => {
                 :to="item.to"
                 :aria-current="isActive(item) ? 'page' : undefined"
                 class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition"
-                :class="isActive(item) ? 'bg-orange-50 font-medium text-orange-700' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
+                :class="isActive(item) ? 'bg-orange-50 font-medium text-orange-600' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
               >
                 <NIcon :size="16"><component :is="item.icon" /></NIcon>
                 <span class="flex-1">{{ item.label }}</span>
-                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="var(--color-orange-700)" />
+                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="#ea580c" />
               </RouterLink>
             </div>
           </nav>
@@ -132,9 +127,9 @@ const onSelectMenu = (key) => {
         <main class="min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-5"><RouterView /></main>
       </div>
 
-      <!-- NDrawer khong render slot header/footer; phai bo NDrawerContent de co tieu de va nut dong. -->
+      <!-- NDrawer khong render slot header/footer; phai bo NDrawerContent de co nut dong. -->
       <NDrawer :show="drawerOpen" placement="left" :width="260" :auto-focus="false" @update:show="(v) => !v && closeDrawer()">
-        <NDrawerContent closable title="Điều hướng quản trị" header-class="px-3 py-2" body-content-class="p-0">
+        <NDrawerContent closable header-class="px-3 py-2" body-content-class="p-0">
           <nav class="space-y-4 px-3 pb-3" aria-label="Điều hướng quản trị">
             <div v-for="group in NAV_GROUPS" :key="group.title">
               <RouterLink
@@ -143,12 +138,12 @@ const onSelectMenu = (key) => {
                 :to="item.to"
                 :aria-current="isActive(item) ? 'page' : undefined"
                 class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition"
-                :class="isActive(item) ? 'bg-orange-50 font-medium text-orange-700' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
+                :class="isActive(item) ? 'bg-orange-50 font-medium text-orange-600' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'"
                 @click="closeDrawer"
               >
                 <NIcon :size="16"><component :is="item.icon" /></NIcon>
                 <span class="flex-1">{{ item.label }}</span>
-                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="var(--color-orange-700)" />
+                <NBadge v-if="item.to === '/admin/orders' && pendingCount > 0" :value="pendingCount" :max="99" color="#ea580c" />
               </RouterLink>
             </div>
           </nav>

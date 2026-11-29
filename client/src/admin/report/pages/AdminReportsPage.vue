@@ -8,7 +8,7 @@ import { adminExportReport, adminGetReportRevenue, adminGetReportSummary, adminG
 import useAsyncData from '@/composables/useAsyncData';
 import { formatVND } from '@/shared/utils/format';
 import { message } from '@/shared/api/message';
-import { ADMIN_THEME_OVERRIDES } from '@/shared/theme';
+import { APP_THEME_OVERRIDES } from '@/shared/theme';
 import PageCard from '@/admin/components/PageCard.vue';
 import PageHeader from '@/admin/components/PageHeader.vue';
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
@@ -58,7 +58,7 @@ const revenueChartData = computed(() => ({
         {
             label: 'Doanh thu (đ)',
             data: (revenue.value ?? []).map((r) => r.revenue),
-            backgroundColor: ADMIN_THEME_OVERRIDES.common.primaryColor,
+            backgroundColor: APP_THEME_OVERRIDES.common.primaryColor,
             borderRadius: 4,
         },
     ],
@@ -74,7 +74,7 @@ const revenueChartOptions = computed(() => ({
 }));
 const tableColumns = [
     { title: 'Ngày', key: 'date', render: (row) => dayLabel(row.date) },
-    { title: 'Doanh thu', key: 'revenue', align: 'right', render: (row) => h('span', { class: 'text-sm font-medium tabular-nums text-orange-700' }, formatVND(row.revenue)) },
+    { title: 'Doanh thu', key: 'revenue', align: 'right', render: (row) => h('span', { class: 'text-sm font-medium tabular-nums text-orange-600' }, formatVND(row.revenue)) },
     { title: 'Số đơn', key: 'orders', align: 'right', render: (row) => h('span', { class: 'text-sm tabular-nums' }, row.orders) },
 ];
 const topFoodsColumns = [

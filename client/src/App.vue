@@ -5,6 +5,7 @@ import { NConfigProvider, NDialogProvider } from 'naive-ui';
 import viVN from 'naive-ui/es/locales/common/viVN';
 import dateViVN from 'naive-ui/es/locales/date/viVN';
 import ScrollManager from '@/components/ScrollManager.vue';
+import { APP_THEME_OVERRIDES } from '@/shared/theme';
 import { useAuthStore } from '@/user/auth/store';
 import { useCartStore } from '@/user/cart/store';
 import { useFavoriteStore } from '@/user/favorite/store';
@@ -26,7 +27,7 @@ watch(() => auth.user, (user) => {
 </script>
 
 <template>
-  <NConfigProvider :locale="viVN" :date-locale="dateViVN" :theme-overrides="{ common: { primaryColor: '#ea580c', primaryColorHover: '#c2410c', primaryColorPressed: '#9a3412' } }">
+  <NConfigProvider :locale="viVN" :date-locale="dateViVN" :theme-overrides="APP_THEME_OVERRIDES">
     <NDialogProvider>
       <ScrollManager />
       <RouterView />
