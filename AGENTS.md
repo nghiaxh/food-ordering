@@ -225,9 +225,11 @@ Khi không dùng được:
   Khách gọi `/api/orders/:id/receipt` (dùng `ownOrder`), admin gọi `/api/admin/orders/:id/receipt`.
   Giao diện dùng chung `client/src/shared/components/OrderReceipt.vue` và in bằng `window.print()`;
   CSS `@media print` trong `index.css` dùng `visibility` vì nội dung modal được teleport ra body.
-- **Nhận giọng nói chatbot**: Web Speech API trong `ChatbotWidget.vue`, `lang = 'vi-VN'`, chỉ chèn
-  transcript vào ô nhập rồi để khách bấm gửi; nút bị disable khi trình duyệt không hỗ trợ hoặc
-  trợ lý đang tắt, không cần khoá AI.
+- **Nhận giọng nói chatbot**: Web Speech API trong `ChatbotWidget.vue`, `lang = 'vi-VN'`, bật
+  `interimResults` để hiện chữ tạm dần ngay trên ô nhập (`chat-voice-preview`), chỉ chèn transcript
+  vào ô nhập lúc `onend` rồi để khách bấm gửi, không tự gửi; preview ẩn với trình đọc màn hình,
+  vùng trạng thái có nút "Dừng" và báo `no-speech`. Nút bị disable khi trình duyệt không hỗ trợ
+  hoặc trợ lý đang tắt, không cần khoá AI.
 - **Contract DTO giữa client và server được ghi chú thủ công** trong
   `client/src/shared/types/index.js`. Sửa DTO nhớ cập nhật comment đó và file `api.js` của module tương ứng.
 - **Lọc món bằng SQL**: `chatbot/service.js` `filterMenu` dựng điều kiện Drizzle (`available`,

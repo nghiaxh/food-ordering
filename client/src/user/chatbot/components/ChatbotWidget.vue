@@ -107,9 +107,15 @@ const SpeechRecognition = window.SpeechRecognition ?? window.webkitSpeechRecogni
 const voiceSupported = Boolean(SpeechRecognition);
 const listening = ref(false);
 const voiceNotice = ref('');
+const finalPreview = ref('');
+const interimPreview = ref('');
 const inputRef = ref(null);
 let recognition;
 let noticeTimer;
+const clearVoicePreview = () => {
+    finalPreview.value = '';
+    interimPreview.value = '';
+};
 const stopVoice = () => {
     recognition?.stop();
     recognition = undefined;
@@ -124,42 +130,66 @@ const toggleVoice = () => {
         return;
     recognition = new SpeechRecognition();
     recognition.lang = 'vi-VN';
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 1;
+    // Rebuild tu toan bo results moi lan: result final van nam trong mang, khong duoc cong them.
     recognition.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-        if (transcript) {
-            setInput(`${input.value.trim()} ${transcript}`.trim());
-            inputRef.value?.focus?.();
-            voiceNotice.value = 'Đã chuyển giọng nói thành văn bản';
-            window.clearTimeout(noticeTimer);
-            noticeTimer = window.setTimeout(() => { voiceNotice.value = ''; }, 3000);
-        }
+        const results = Array.from(event.results ?? []);
+        finalPreview.value = results.filter((r) => r.isFinal).map((r) => r[0]?.transcript ?? '').join(' ').trim();
+        interimPreview.value = results.filter((r) => !r.isFinal).map((r) => r[0]?.transcript ?? '').join(' ').trim();
     };
     recognition.onerror = (event) => {
         listening.value = false;
         recognition = undefined;
+        clearVoicePreview();
         voiceNotice.value = '';
-        if (event.error !== 'no-speech' && event.error !== 'aborted')
+        if (event.error === 'no-speech') {
+            voiceNotice.value = 'Không nghe thấy gì, thử lại nhé';
+            window.clearTimeout(noticeTimer);
+            noticeTimer = window.setTimeout(() => { voiceNotice.value = ''; }, 3000);
+            return;
+        }
+        if (event.error !== 'aborted')
             message.error('Không nhận được giọng nói. Vui lòng thử lại hoặc gõ tay.');
     };
     recognition.onend = () => {
+        const transcript = [finalPreview.value, interimPreview.value].filter(Boolean).join(' ').trim();
         listening.value = false;
         recognition = undefined;
+        clearVoicePreview();
+        if (!transcript)
+            return;
+        // Chi chen mot lan luc ket thuc; khach van tu bam gui, khong tu dong gui.
+        setInput(`${input.value.trim()} ${transcript}`.trim());
+        voiceNotice.value = 'Đã chuyển giọng nói thành văn bản';
+        window.clearTimeout(noticeTimer);
+        noticeTimer = window.setTimeout(() => { voiceNotice.value = ''; }, 3000);
+        void nextTick(() => {
+            inputRef.value?.focus?.();
+            const el = document.activeElement;
+            if (el instanceof HTMLTextAreaElement) {
+                const end = el.value.length;
+                el.setSelectionRange(end, end);
+            }
+        });
     };
     try {
+        window.clearTimeout(noticeTimer);
         voiceNotice.value = '';
+        clearVoicePreview();
         recognition.start();
         listening.value = true;
     }
     catch {
         listening.value = false;
         recognition = undefined;
+        clearVoicePreview();
     }
 };
 onBeforeUnmount(() => {
     stopVoice();
     window.clearTimeout(noticeTimer);
+    clearVoicePreview();
 });
 </script>
 
@@ -361,11 +391,22 @@ onBeforeUnmount(() => {
           :class="listening ? 'text-orange-700' : 'text-stone-500'"
           aria-live="polite"
         >
-          <span v-if="listening" class="relative flex h-2 w-2" aria-hidden="true">
-            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75" />
-            <span class="relative inline-flex h-2 w-2 rounded-full bg-orange-600" />
+          <span v-if="listening" class="flex items-end gap-0.5" aria-hidden="true">
+            <span class="h-2 w-0.5 animate-pulse rounded-full bg-orange-600" />
+            <span class="h-3 w-0.5 animate-pulse rounded-full bg-orange-600 [animation-delay:150ms]" />
+            <span class="h-2 w-0.5 animate-pulse rounded-full bg-orange-600 [animation-delay:300ms]" />
           </span>
-          <span>{{ listening ? 'Đang nghe... bấm nút mic để dừng' : voiceNotice }}</span>
+          <span class="min-w-0 flex-1">{{ listening ? 'Đang nghe...' : voiceNotice }}</span>
+          <NButton v-if="listening" text size="small" type="primary" class="shrink-0" @click="stopVoice">Dừng</NButton>
+        </div>
+        <!-- Chu hien theo thoi gian that; an voi screen reader de khong doc tung chu. -->
+        <div
+          v-if="listening && (finalPreview || interimPreview)"
+          data-testid="chat-voice-preview"
+          class="mb-1 rounded-md bg-orange-50 px-2 py-1.5 text-sm leading-relaxed"
+          aria-hidden="true"
+        >
+          <span class="text-stone-800">{{ finalPreview }}</span><span v-if="finalPreview && interimPreview"> </span><span class="italic text-stone-400">{{ interimPreview }}</span><span class="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-orange-500 align-middle" />
         </div>
         <NInput
           ref="inputRef"
