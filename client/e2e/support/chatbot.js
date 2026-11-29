@@ -1,7 +1,13 @@
 import { expect } from '@playwright/test';
 import { API_URL, apiLogin, listFoods } from './extended-api';
 const DEMO_EMAIL = 'tuanpham@demo.com';
-export const SKIP_REASON = 'Chatbot has no AI key configured (AI_API_KEYS empty or rejected); set a real key and rerun.';
+export const SKIP_REASON = 'Chatbot AI needs a real AI_API_KEYS; CI skips this. Set the key and run npm run test:e2e:ai locally.';
+// Luong khong goi AI van phai chay duoc khi CI de trong AI_API_KEYS.
+export async function mockChatbotAvailable(page) {
+    await page.route('**/api/chatbot/status', async (route) => {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ available: true, notice: null }) });
+    });
+}
 export async function chatbotAvailable(request) {
     const res = await request.get(`${API_URL}/chatbot/status`);
     if (!res.ok())

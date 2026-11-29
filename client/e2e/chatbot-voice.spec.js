@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { openChatPanel, signIn, SKIP_REASON, chatbotAvailable } from './support/chatbot';
+import { mockChatbotAvailable, openChatPanel, signIn } from './support/chatbot';
 /** Chromium headless khong co micro that: thay bang mot SpeechRecognition gia de kiem tra luong noi dung. */
-test('Voice input inserts the transcript into the composer', async ({ page, request }) => {
-    test.skip(!(await chatbotAvailable(request)), SKIP_REASON);
+test('Voice input inserts the transcript into the composer', async ({ page }) => {
+    await mockChatbotAvailable(page);
     await page.addInitScript(() => {
         class FakeRecognition {
             start() {

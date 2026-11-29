@@ -122,7 +122,21 @@ cd client
 npm run test:e2e
 ```
 
-CI có job `e2e` tự dựng stack dev bằng Docker Compose rồi chạy suite này trên mỗi PR. Khi `AI_API_KEYS` rỗng, ba ca chatbot cần AI được bỏ qua, các ca còn lại vẫn chạy.
+CI có job `e2e` tự dựng stack dev bằng Docker Compose rồi chạy suite này trên mỗi PR. Khi `AI_API_KEYS` rỗng, hai ca gợi ý món cần AI được bỏ qua; các ca còn lại, kể cả nhập giọng nói, vẫn chạy.
+
+### Kiểm thử AI thủ công
+
+Hai ca `AI suggestions` dùng khoá Gemini thật và kết quả không cố định, nên CI bỏ qua thay vì giả mạo response. Để kiểm thử, đặt `AI_API_KEYS` là khoá hợp lệ trong `.env` ở root, khởi động lại stack dev rồi chạy:
+
+```bash
+cd client
+npm run test:e2e:ai
+```
+
+- "Tôi muốn ăn món Việt, không cay và không có hải sản": thẻ món phải có ID tồn tại trong CSDL, `spicyLevel = 0`, không chứa "hải sản" trong nguyên liệu.
+- "Gợi ý món ăn cho 4 người trong tầm giá 200.000đ": có từ 1 đến 5 thẻ, mỗi món có giá từ CSDL không quá 50.000đ.
+
+Nếu `/api/chatbot/status` trả `available = false` thì khoá chưa dùng được, kết quả kiểm thử không có giá trị. Thay khoá rồi khởi động lại server.
 
 ## Tài liệu
 

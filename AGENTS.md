@@ -313,7 +313,7 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 - Dev server: `npm run dev` (http://localhost:5173)
 - Build: `npm run build` (vite build → `dist/`)
 - Không có lint, typecheck hay unit test target; kiểm tra bằng build và e2e.
-- E2E: `npm run test:e2e` (Playwright, spec ở `client/e2e/`). Cần stack dev đang chạy. CI có job `e2e` dựng stack dev bằng compose và chạy suite này; khi `AI_API_KEYS` rỗng thì 3 ca chatbot cần AI tự skip, các ca còn lại vẫn chạy.
+- E2E: `npm run test:e2e` (Playwright, spec ở `client/e2e/`). Cần stack dev đang chạy. CI có job `e2e` dựng stack dev bằng compose và chạy suite này; khi `AI_API_KEYS` rỗng thì 2 ca gợi ý món cần AI tự skip, các ca còn lại vẫn chạy; xem README để kiểm thử AI thủ công.
 - API client dùng `VITE_API_URL` làm `baseURL`; `vite.config.js` không có proxy `/api`.
 
 **Server** (`./server`):

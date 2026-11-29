@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { API_URL, apiLogin } from './support/extended-api';
-import { SKIP_REASON, ask, chatbotAvailable, foodsById, openChatPanel, signIn, } from './support/chatbot';
+import { SKIP_REASON, ask, chatbotAvailable, foodsById, mockChatbotAvailable, openChatPanel, signIn, } from './support/chatbot';
 const demoEmail = 'tuanpham@demo.com';
 const openChat = async (page) => {
     await openChatPanel(page);
@@ -30,6 +30,7 @@ test('Chat panel expands, collapses and closes with Escape', async ({ page }) =>
     await expect(page.getByTestId('chatbot-panel')).toHaveCount(0);
 });
 test('Retry after a failed reply does not duplicate the question', async ({ page }) => {
+    await mockChatbotAvailable(page);
     await signIn(page);
     await openChat(page);
     let attempts = 0;
