@@ -119,7 +119,7 @@ services:
       context: ./client
       target: prod
       args:
-        VITE_API_URL: http://localhost:8080/api
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080/api}
     container_name: food-ordering-client-prod
     profiles: ["prod"]
     depends_on:

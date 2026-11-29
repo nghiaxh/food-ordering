@@ -19,7 +19,8 @@ export function createApp() {
     app.disable("x-powered-by");
     // Anh admin tai len phuc vu cong khai cho moi khach xem thuc don nen phai cho cross-origin <img>.
     app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-    app.use(cors({ origin: true }));
+    // Mo cho demo; gan CORS_ORIGIN de gioi han origin cu the khi deploy that.
+    app.use(cors({ origin: process.env.CORS_ORIGIN || true }));
     app.use(express.json({ limit: "1mb" }));
     // API dong khong duoc cache: tranh 304 voi body rong o cac client sau revalidation.
     app.use("/api", (_req, res, next) => {
