@@ -146,8 +146,10 @@ Khi không dùng được:
   lai đơn của mình qua `/api/orders/:id/receipt`, admin đọc mọi đơn qua
   `/api/admin/orders/:id/receipt`. Mọi lỗi đi qua `middleware/error.js` và trả
   `{ message }` tiếng Việt với đúng mã 4xx/5xx, không lộ chi tiết nội bộ.
-  Token sinh bằng `src/lib/jwt.js`, middleware tra CSDL mỗi request để tài khoản bị
-  khoá mất quyền ngay. CORS mở cho demo; đặt `CORS_ORIGIN` trong `.env` để giới hạn origin khi deploy.
+  Token sinh bằng `src/lib/jwt.js` với `sub` là id người dùng (đổi email không làm token cũ hư),
+  middleware tra CSDL mỗi request để tài khoản bị khoá mất quyền ngay. CORS mở cho demo; đặt
+  `CORS_ORIGIN` trong `.env` để giới hạn origin khi deploy. Ảnh tải lên trả URL từ `PUBLIC_API_URL`,
+  không dùng Host header của request.
 - **Giá luôn lấy từ DB**: `user/order` `createOrder` set `price` = giá trong DB, không tin client.
 - **Giỏ bắt buộc đăng nhập**: khách vãng lai không có giỏ local; thẻ món trên trang thực đơn
   không disable nút dấu cộng mà đưa khách sang `/login`; chatbot cũng yêu cầu đăng nhập nên
@@ -319,6 +321,7 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
   và biến môi trường từ root `.env` — server tự đọc qua dotenv; hoặc `docker compose --profile dev up --build`)
 - Test: `npm test`. Unit test Vitest trong `tests/`, chạy độc lập không cần DB.
 - Migration CSDL: `npm run db:generate` (tạo migration), `npm run db:migrate` (áp dụng), `npm run db:seed` (nạp demo), `npm run db:studio` (mở Drizzle Studio).
+- `drizzle-kit` nằm ở dependencies vì `CMD` prod chạy `db:migrate` lúc khởi động; image prod dùng `npm ci --omit=dev` vẫn có tool này.
 - Prod: `docker compose --profile prod up --build -d`
 
 **Full stack** (repo root):
@@ -328,7 +331,7 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
 - Compose tự dựng `DATABASE_URL` từ `DB_NAME`; `UPLOAD_DIR=/app/uploads`.
   Các biến còn lại đọc từ `.env`, tên khớp cấu hình server (`DB_USER`/`DB_PASSWORD`, `JWT_SECRET`,
   `JWT_EXPIRATION_MS`, `AI_API_KEYS`, `AI_MODELS`, `EMBEDDING_MODELS`, `ORDER_PAYMENT_TIMEOUT_MINUTES`,
-  `CORS_ORIGIN`); `VITE_API_URL` trong `.env` được compose truyền làm build arg cho `client-prod`.
+  `CORS_ORIGIN`, `PUBLIC_API_URL`); `VITE_API_URL` trong `.env` được compose truyền làm build arg cho `client-prod`.
 
 ## Quy ước comment và tài liệu
 

@@ -145,13 +145,12 @@ watch(foodId, () => { qty.value = 1; });
   </div>
 
   <div v-else class="mx-auto max-w-6xl px-3 py-4 pb-10 sm:px-6">
-    <button
-      type="button"
+    <NButton
       class="inline-flex cursor-pointer items-center rounded-md bg-white px-2.5 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200 transition hover:bg-orange-50 hover:text-orange-800"
       @click="goBack"
     >
       Quay lại thực đơn
-    </button>
+    </NButton>
 
     <div class="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-8">
       <div class="relative overflow-hidden rounded-2xl bg-stone-100 lg:sticky lg:top-[calc(var(--header-h)+1rem)]">
@@ -165,11 +164,11 @@ watch(foodId, () => { qty.value = 1; });
         <h1 class="text-2xl font-bold leading-tight tracking-tight text-stone-900 sm:text-3xl">{{ food.name }}</h1>
 
         <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <button v-if="stats.count > 0" type="button" class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-stone-600 hover:text-orange-800" @click="scrollToReviews">
+          <NButton v-if="stats.count > 0" class="inline-flex cursor-pointer items-center gap-1.5 text-sm text-stone-600 hover:text-orange-800" @click="scrollToReviews">
             <RatingStars :value="Math.round(stats.avg ?? 0)" :size="14" />
             <span class="font-semibold tabular-nums text-stone-900">{{ stats.avg?.toFixed(1) }}</span>
             <span>· {{ stats.count }} đánh giá</span>
-          </button>
+          </NButton>
           <NButton size="tiny" tertiary :type="favorite.isFavorite(foodId) ? 'primary' : 'default'" @click="onToggleFavorite">
             <template #icon>
               <NIcon :size="14"><Heart v-if="favorite.isFavorite(foodId)" /><HeartOutline v-else /></NIcon>

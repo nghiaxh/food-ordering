@@ -21,13 +21,12 @@ defineProps({ "onBrowse": { type: Function, required: true }, "onAsk": { type: F
       </h1>
       <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <NButton type="primary" size="medium" strong @click="onBrowse">Xem thực đơn</NButton>
-        <button
-          type="button"
+        <NButton
           class="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium text-white/90 underline decoration-white/40 underline-offset-4 transition hover:text-white hover:decoration-white"
           @click="onAsk"
         >
           Hỏi trợ lý AI
-        </button>
+        </NButton>
       </div>
     </div>
   </section>

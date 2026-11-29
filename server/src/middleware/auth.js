@@ -13,7 +13,7 @@ async function loadIdentity(req) {
     if (!identity)
         return null;
     const user = await db.query.users.findFirst({
-        where: eq(users.email, identity.email),
+        where: eq(users.id, identity.userId),
         columns: { id: true, email: true, role: true, active: true },
     });
     if (!user || !user.active)

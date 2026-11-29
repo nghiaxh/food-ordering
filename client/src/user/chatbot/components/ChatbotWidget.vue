@@ -173,9 +173,9 @@ onBeforeUnmount(() => {
       <div class="flex shrink-0 items-center gap-2 bg-orange-600 px-2.5 py-1.5">
         <NTooltip v-if="historyOpen" placement="bottom">
           <template #trigger>
-            <button type="button" aria-label="Quay lại hội thoại" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white" @click="historyOpen = false">
+            <NButton aria-label="Quay lại hội thoại" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white" @click="historyOpen = false">
               <NIcon :size="18"><ArrowBackOutline /></NIcon>
-            </button>
+            </NButton>
           </template>
           Quay lại hội thoại
         </NTooltip>
@@ -184,22 +184,20 @@ onBeforeUnmount(() => {
         </p>
         <NTooltip v-if="!historyOpen" placement="bottom">
           <template #trigger>
-            <button
-              type="button"
+            <NButton
               :aria-label="ui.chatExpanded ? 'Thu nhỏ khung chat' : 'Mở rộng khung chat'"
               :aria-pressed="ui.chatExpanded"
-              class="hidden h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white sm:grid"
+              class="!hidden h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white sm:!grid"
               @click="ui.toggleChatExpanded()"
             >
               <NIcon :size="18"><ContractOutline v-if="ui.chatExpanded" /><ExpandOutline v-else /></NIcon>
-            </button>
+            </NButton>
           </template>
           {{ ui.chatExpanded ? 'Thu nhỏ khung chat' : 'Mở rộng khung chat' }}
         </NTooltip>
         <NTooltip v-if="!historyOpen && canUseHistory" placement="bottom">
           <template #trigger>
-            <button
-              type="button"
+            <NButton
               data-testid="chatbot-history-open"
               aria-label="Lịch sử trò chuyện"
               :disabled="loading"
@@ -207,23 +205,23 @@ onBeforeUnmount(() => {
               @click="openHistory"
             >
               <NIcon :size="18"><TimeOutline /></NIcon>
-            </button>
+            </NButton>
           </template>
           Lịch sử trò chuyện
         </NTooltip>
         <NTooltip v-if="!historyOpen" placement="bottom">
           <template #trigger>
-            <button type="button" aria-label="Làm mới hội thoại" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white" @click="resetAndScroll">
+            <NButton aria-label="Làm mới hội thoại" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white" @click="resetAndScroll">
               <NIcon :size="18"><RefreshOutline /></NIcon>
-            </button>
+            </NButton>
           </template>
           Làm mới hội thoại
         </NTooltip>
         <NTooltip placement="bottom">
           <template #trigger>
-            <button type="button" aria-label="Đóng trợ lý" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white" @click="ui.closeChat()">
+            <NButton aria-label="Đóng trợ lý" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-orange-100 transition hover:bg-white/15 hover:text-white" @click="ui.closeChat()">
               <NIcon :size="18"><CloseOutline /></NIcon>
-            </button>
+            </NButton>
           </template>
           Đóng trợ lý
         </NTooltip>
@@ -247,16 +245,16 @@ onBeforeUnmount(() => {
               class="flex items-center gap-2 px-3 py-2.5"
               :class="s.sessionId === sessionId ? 'bg-orange-50' : ''"
             >
-              <button type="button" data-testid="chatbot-history-item" class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left" @click="pickSession(s.sessionId)">
+              <NButton data-testid="chatbot-history-item" class="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-left" @click="pickSession(s.sessionId)">
                 <p class="m-0 truncate text-sm font-medium text-stone-800">{{ s.title }}</p>
                 <p class="m-0 mt-0.5 text-xs text-stone-500">{{ s.messageCount }} tin nhắn · {{ formatRelativeTime(s.updatedAt) }}</p>
-              </button>
+              </NButton>
               <span v-if="s.sessionId === sessionId" class="shrink-0 text-[11px] font-semibold text-orange-700">Đang mở</span>
               <NPopconfirm positive-text="Xoá" negative-text="Huỷ" @positive-click="onDeleteSession(s.sessionId)">
                 <template #trigger>
-                  <button type="button" data-testid="chatbot-history-delete" aria-label="Xoá hội thoại" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-stone-400 transition hover:bg-stone-100 hover:text-red-500">
+                  <NButton data-testid="chatbot-history-delete" aria-label="Xoá hội thoại" class="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-stone-400 transition hover:bg-stone-100 hover:text-red-500">
                     <NIcon :size="16"><TrashOutline /></NIcon>
-                  </button>
+                  </NButton>
                 </template>
                 Xoá hội thoại này? Không thể hoàn tác.
               </NPopconfirm>
@@ -303,30 +301,28 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div v-if="index === messages.length - 1 && m.sender === 'BOT' && !loading && m.quickReplies && m.quickReplies.length > 0" class="mt-2 flex flex-wrap gap-1.5">
-                  <button
+                  <NButton
                     v-for="s in m.quickReplies"
                     :key="s"
-                    type="button"
                     :disabled="loading || unavailable"
                     class="cursor-pointer rounded-md bg-orange-50 px-2.5 py-1.5 text-xs text-orange-800 ring-1 ring-orange-200/70 transition hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-50"
                     @click="handleSend(s)"
                   >
                     {{ s }}
-                  </button>
+                  </NButton>
                 </div>
               </div>
             </div>
 
             <div v-if="showStarters" class="flex flex-wrap gap-1.5 pl-0.5">
-              <button
+              <NButton
                 v-for="s in GREETING_STARTERS"
                 :key="s"
-                type="button"
                 class="cursor-pointer rounded-md bg-orange-50 px-2.5 py-1.5 text-xs text-orange-800 ring-1 ring-orange-200/70 transition hover:bg-orange-100"
                 @click="handleSend(s)"
               >
                 {{ s }}
-              </button>
+              </NButton>
             </div>
           </template>
 
@@ -334,24 +330,22 @@ onBeforeUnmount(() => {
             <span class="text-xs text-stone-500">{{ statusText ?? 'Đang trả lời...' }}</span>
           </div>
 
-          <button
+          <NButton
             v-if="error && !loading"
-            type="button"
             class="cursor-pointer rounded-md bg-white px-3 py-1.5 text-xs font-medium text-orange-700 ring-1 ring-stone-200 transition hover:bg-orange-50"
             @click="handleRetry"
           >
             Thử lại
-          </button>
+          </NButton>
         </div>
 
-        <button
+        <NButton
           v-if="!atBottom"
-          type="button"
           class="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 cursor-pointer rounded-full bg-orange-600 px-3 py-1.5 text-xs font-medium text-white shadow-lg transition hover:bg-orange-500"
           @click="jumpToLatest"
         >
           Tin mới nhất
-        </button>
+        </NButton>
       </div>
 
       <div v-if="isGuest" class="shrink-0 border-t border-stone-100 bg-white p-4 flex flex-col items-center justify-center gap-2 text-center">
@@ -390,8 +384,7 @@ onBeforeUnmount(() => {
           <template #suffix>
             <NTooltip v-if="voiceSupported" placement="top">
               <template #trigger>
-                <button
-                  type="button"
+                <NButton
                   data-testid="chat-voice-button"
                   :aria-label="listening ? 'Dừng ghi âm' : 'Nhập bằng giọng nói'"
                   :aria-pressed="listening"
@@ -401,37 +394,34 @@ onBeforeUnmount(() => {
                   @click="toggleVoice"
                 >
                   <NIcon :size="17"><MicOutline /></NIcon>
-                </button>
+                </NButton>
               </template>
               {{ listening ? 'Đang nghe... bấm để dừng' : 'Nhập bằng giọng nói' }}
             </NTooltip>
-            <button
+            <NButton
               v-if="!loading"
-              type="button"
               aria-label="Gửi câu hỏi"
               :disabled="!input.trim() || unavailable"
               class="grid h-9 w-9 cursor-pointer place-items-center rounded-full border-0 bg-orange-600 text-white transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:bg-stone-200"
               @click="handleSend()"
             >
               <NIcon :size="18"><SendOutline /></NIcon>
-            </button>
-            <button
+            </NButton>
+            <NButton
               v-else
-              type="button"
               aria-label="Huỷ"
               class="grid h-9 w-9 cursor-pointer place-items-center rounded-full border-0 bg-stone-500 text-white transition hover:bg-stone-600"
               @click="cancelRequest"
             >
               <NIcon :size="18"><StopCircleOutline /></NIcon>
-            </button>
+            </NButton>
           </template>
         </NInput>
       </div>
     </div>
 
-    <button
+    <NButton
       v-if="!ui.chatExpanded"
-      type="button"
       data-testid="chatbot-launcher"
       :aria-label="ui.chatOpen ? 'Đóng trợ lý' : 'Mở trợ lý'"
       class="pointer-events-auto grid h-16 w-16 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-orange-600 text-white shadow-2xl shadow-orange-900/30 transition hover:bg-orange-500 max-sm:h-14 max-sm:w-14"
@@ -439,6 +429,6 @@ onBeforeUnmount(() => {
       @click="ui.chatOpen ? ui.closeChat() : ui.openChat()"
     >
       <NIcon :size="28"><CloseOutline v-if="ui.chatOpen" /><ChatbubbleOutline v-else /></NIcon>
-    </button>
+    </NButton>
   </div>
 </template>

@@ -23,11 +23,11 @@ const IMAGE_MIME = {
 /** Danh sach MIME cho route fileFilter doc tu day de khong lech voi kiem chu ky magic byte. */
 export const ALLOWED_IMAGE_MIME = Object.values(IMAGE_MIME);
 // Tai anh mon an: kiem chu ky dau file (JPG/PNG/WEBP), luu vao UPLOAD_DIR.
-export const saveImage = async (buffer, host, protocol) => {
+export const saveImage = async (buffer) => {
     const ext = imageExtension(buffer.subarray(0, 12));
     if (!ext)
         throw badRequest("Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP");
     const name = `${randomUUID()}${ext}`;
     writeFileSync(join(env.UPLOAD_DIR, name), buffer);
-    return { url: `${protocol}://${host}/api/uploads/${name}`, mime: IMAGE_MIME[ext] };
+    return { url: `${env.PUBLIC_API_URL.replace(/\/+$/, "")}/api/uploads/${name}`, mime: IMAGE_MIME[ext] };
 };

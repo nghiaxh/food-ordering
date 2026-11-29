@@ -127,11 +127,14 @@ export async function cancelOrder(email, id) {
         throw badRequest("Đơn hàng đã thanh toán không thể tự hủy trên hệ thống. Vui lòng liên hệ hotline quán để được hỗ trợ hoàn tiền.");
     }
     const saved = await db.transaction(async (tx) => {
-        await tx
+        // Kiem tra lai trong transaction: admin co the xac nhan don giua luc doc va luc ghi.
+        const updated = await tx
             .update(orders)
             .set(statusPatch("CANCELLED"))
-            .where(eq(orders.id, order.id));
-        await notify(tx, order, `Đơn hàng #${id} đã được hủy theo yêu cầu của bạn.`);
+            .where(and(eq(orders.id, order.id), eq(orders.status, "PENDING"), ne(orders.paymentStatus, "PAID")))
+            .returning({ id: orders.id });
+        if (updated.length > 0)
+            await notify(tx, order, `Đơn hàng #${id} đã được hủy theo yêu cầu của bạn.`);
         return tx.query.orders.findFirst({
             where: eq(orders.id, order.id),
             with: ORDER_WITH,

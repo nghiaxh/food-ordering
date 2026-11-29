@@ -6,7 +6,7 @@ import { generateToken } from "../../lib/jwt.js";
 import { badRequest, forbidden, unauthorized } from "../../lib/errors.js";
 import { toUserJson } from "../../lib/serializers.js";
 const toAuthResponse = (u) => ({
-    token: generateToken(u.email, u.role),
+    token: generateToken(u.id, u.role),
     id: u.id,
     email: u.email,
     fullName: u.fullName,

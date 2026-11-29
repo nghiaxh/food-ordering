@@ -26,6 +26,10 @@ const schema = z.object({
     AI_MODELS: z.string().default(DEFAULT_AI_MODELS).transform((v) => v.trim() || DEFAULT_AI_MODELS),
     EMBEDDING_MODELS: z.string().default(DEFAULT_EMBEDDING_MODELS).transform((v) => v.trim() || DEFAULT_EMBEDDING_MODELS),
     UPLOAD_DIR: z.string().default("uploads"),
+    // Origin duoc phep goi API; de trong la mo cho demo.
+    CORS_ORIGIN: z.string().default(""),
+    // Dia chi cong khong de tao URL anh tuyet doi; khong tin Host header tu request.
+    PUBLIC_API_URL: z.string().default("http://localhost:8080"),
     PORT: z.coerce.number().default(8080),
     // Don QR chua thanh toan qua so phut nay thi sweeper tu huy.
     ORDER_PAYMENT_TIMEOUT_MINUTES: z.coerce.number().int().positive().default(30),

@@ -20,6 +20,6 @@ uploadAdminRouter.post("/uploads/image", imageUpload.single("file"), async (req,
     const file = req.file;
     if (!file || file.size === 0)
         throw badRequest("Ảnh phải có dung lượng từ 1 byte đến 2 MB");
-    const { url } = await uploadService.saveImage(file.buffer, req.get("host") ?? "localhost:8080", req.protocol);
+    const { url } = await uploadService.saveImage(file.buffer);
     res.json({ url });
 });

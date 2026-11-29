@@ -243,14 +243,14 @@ const addrAddressRules = [{ required: true, message: 'Nhập địa chỉ giao h
                 class="relative rounded-xl p-2.5 text-left ring-1 transition"
                 :class="address.id === selectedId ? 'bg-orange-50 ring-orange-500' : 'bg-white ring-stone-200 hover:ring-orange-300'"
               >
-                <button type="button" class="block w-full cursor-pointer border-0 bg-transparent p-0 pr-7 text-left" @click="applyAddress(address)">
+                <NButton class="block w-full cursor-pointer border-0 bg-transparent p-0 pr-7 text-left" @click="applyAddress(address)">
                   <span class="flex min-w-0 items-center gap-1.5">
                     <span class="truncate text-[11px] font-semibold text-orange-700">{{ address.label || 'Địa chỉ' }}</span>
                     <NTag v-if="address.isDefault" size="tiny" :bordered="false" :color="DEFAULT_TAG_COLOR">Mặc định</NTag>
                   </span>
                   <span class="mt-1 block truncate text-xs font-medium text-stone-900">{{ address.receiverName }} · {{ address.phone }}</span>
                   <span class="mt-0.5 line-clamp-2 block text-[11px] leading-relaxed text-stone-500">{{ address.address }}</span>
-                </button>
+                </NButton>
                 <NButton size="tiny" quaternary circle :aria-label="`Sửa địa chỉ ${address.label || address.address}`" class="absolute right-1.5 top-1.5" @click="openAddressModal(address)">
                   <template #icon><NIcon :size="14"><PencilOutline /></NIcon></template>
                 </NButton>
@@ -349,7 +349,7 @@ const addrAddressRules = [{ required: true, message: 'Nhập địa chỉ giao h
               <p class="h-3 text-[11px] text-stone-500" aria-live="polite">{{ quoteStale ? 'Đang cập nhật giá…' : '' }}</p>
             </div>
 
-            <NButton type="primary" size="large" strong block class="mt-1 hidden lg:flex" attr-type="submit" :form="CHECKOUT_FORM_ID" :loading="submitting || ordering" :disabled="!canSubmit">
+            <NButton type="primary" size="large" strong block class="mt-1 !hidden lg:!flex" attr-type="submit" :form="CHECKOUT_FORM_ID" :loading="submitting || ordering" :disabled="!canSubmit">
               Xác nhận đặt món
             </NButton>
           </NCard>

@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { notifications, orderItems, orders, paymentTransactions, users, } from "../../db/schema.js";
 import { db } from "../../lib/db.js";
 import { badRequest, notFound } from "../../lib/errors.js";
@@ -18,23 +18,27 @@ const notifyMsg = (id, next) => ({
 export const updatePaymentStatus = (order, paid, client = db) => updatePayment(order, paid, client);
 /** Hoan doi trang thai trong admin: transition mot chieu + thong bao cho khach theo dung noi dung. */
 export async function adminUpdateStatus(id, status) {
-    const order = await db.query.orders.findFirst({ where: eq(orders.id, id), with: ORDER_WITH });
-    if (!order)
-        throw notFound("Không tìm thấy đơn");
     const next = parseStatus(status);
-    const draft = {
-        status: order.status,
-        paymentMethod: order.paymentMethod,
-        paymentStatus: order.paymentStatus,
-    };
-    transition(draft, next);
     const content = notifyMsg(id, next);
     const saved = await db.transaction(async (tx) => {
-        await tx
+        const order = await tx.query.orders.findFirst({ where: eq(orders.id, id), with: ORDER_WITH });
+        if (!order)
+            throw notFound("Không tìm thấy đơn");
+        if (order.status === next)
+            return toOrderJson(order);
+        const draft = {
+            status: order.status,
+            paymentMethod: order.paymentMethod,
+            paymentStatus: order.paymentStatus,
+        };
+        transition(draft, next);
+        // Dieu kien status giup request cung cap chuyen trang thai thanh no-op thay vi ghi de.
+        const updated = await tx
             .update(orders)
             .set(statusPatch(next))
-            .where(eq(orders.id, id));
-        if (content)
+            .where(and(eq(orders.id, id), eq(orders.status, order.status)))
+            .returning({ id: orders.id });
+        if (updated.length > 0 && content)
             await notify(tx, order, content);
         return tx.query.orders.findFirst({
             where: eq(orders.id, id),
@@ -213,12 +217,13 @@ async function syncPromotionUsage(tx, order, applied) {
     await markUsed(applied, tx);
 }
 export async function adminDeleteOrder(id) {
-    const order = await db.query.orders.findFirst({ where: eq(orders.id, id) });
+    const order = await db.query.orders.findFirst({ where: eq(orders.id, id), with: { items: true } });
     if (!order)
         throw notFound("Không tìm thấy đơn");
     // Xoa trong mot transaction de khong con du lieu moc: thong bao gan don khong co khoa
     // trong DB nen phai xoa tay, dong thanh toan va dong mon xoa theo don.
     await db.transaction(async (tx) => {
+        await unmarkUsed(storedPromotions(order.items), tx);
         await tx.delete(notifications).where(eq(notifications.orderId, id));
         await tx.delete(paymentTransactions).where(eq(paymentTransactions.orderId, id));
         await tx.delete(orderItems).where(eq(orderItems.orderId, id));
