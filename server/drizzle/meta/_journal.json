@@ -36,6 +36,13 @@
       "when": 1795403864119,
       "tag": "0004_remove_demo_chatbot_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795921650848,
+      "tag": "0005_daffy_sersi",
+      "breakpoints": true
     }
   ]
 }

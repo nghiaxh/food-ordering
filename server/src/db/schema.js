@@ -76,6 +76,18 @@ export const cartItems = pgTable("cart_items", {
 }, (table) => [
     uniqueIndex("cart_items_user_id_food_id_key").on(table.userId, table.foodId),
 ]);
+export const favorites = pgTable("favorites", {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+        .notNull()
+        .references(() => users.id, { onDelete: "cascade" }),
+    foodId: integer("food_id")
+        .notNull()
+        .references(() => foods.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+    uniqueIndex("favorites_user_id_food_id_key").on(table.userId, table.foodId),
+]);
 export const orders = pgTable("orders", {
     id: serial("id").primaryKey(),
     userId: integer("user_id")

@@ -1,13 +1,29 @@
 <script setup>
 import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { NButton, NIcon } from 'naive-ui';
+import { Heart, HeartOutline } from '@vicons/ionicons5';
 import { formatVND } from '@/shared/utils/format';
 import { foodChips, discountText } from '@/shared/utils/food-tags';
+import { useAuthStore } from '@/user/auth/store';
+import { useFavoriteStore } from '@/user/favorite/store';
+import { message } from '@/shared/api/message';
 const MAX_CHIPS = 2;
 const MENU_SCROLL_KEY = 'menu-scroll';
 const props = defineProps({ "food": { type: null, required: true }, "class": { type: String, default: '' } });
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
+const favorite = useFavoriteStore();
 const unit = () => props.food.discountedPrice ?? props.food.price;
+const onToggleFavorite = async () => {
+    if (!auth.user) {
+        message.info('Đăng nhập để lưu món yêu thích');
+        router.push({ path: '/login', state: { from: { pathname: route.path, search: route.fullPath.slice(route.path.length) } } });
+        return;
+    }
+    if (!(await favorite.toggle(props.food.id)))
+        message.error('Không cập nhật được món yêu thích');
+};
 // Ca the mo trang chi tiet; luu vi tri cuon cua bang mon de khoi phuc khi quay lai.
 const saveScroll = () => {
     const scroller = document.querySelector('.kiosk-scroll');
@@ -48,6 +64,18 @@ const onCardClick = (event) => {
           -{{ props.food.discountPercent }}%
         </span>
       </div>
+      <NButton
+        size="tiny"
+        circle
+        class="absolute right-2 top-2 !border-0 !bg-white/90 !text-orange-700 shadow-sm hover:!bg-white"
+        :aria-label="favorite.isFavorite(props.food.id) ? `Bỏ yêu thích ${props.food.name}` : `Yêu thích ${props.food.name}`"
+        @click="onToggleFavorite"
+      >
+        <NIcon :size="14">
+          <Heart v-if="favorite.isFavorite(props.food.id)" />
+          <HeartOutline v-else />
+        </NIcon>
+      </NButton>
     </div>
 
     <div class="flex flex-1 flex-col p-2.5 sm:p-3">

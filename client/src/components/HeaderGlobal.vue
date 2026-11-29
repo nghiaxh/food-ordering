@@ -2,7 +2,7 @@
 import { computed, h, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { NAvatar, NBadge, NButton, NDropdown, NIcon, NInput, NTooltip } from 'naive-ui';
-import { NotificationsOutline, CartOutline, GridOutline, ReceiptOutline, PersonOutline, LogOutOutline, SearchOutline, } from '@vicons/ionicons5';
+import { NotificationsOutline, CartOutline, GridOutline, ReceiptOutline, PersonOutline, LogOutOutline, SearchOutline, HeartOutline, } from '@vicons/ionicons5';
 import BrandMark from '@/components/BrandMark.vue';
 import useMediaQuery from '@/composables/useMediaQuery';
 import { useAuthStore } from '@/user/auth/store';
@@ -85,7 +85,7 @@ const onSelectMenu = (key) => {
         router.push('/admin');
         return;
     }
-    router.push(key === 'orders' ? '/orders' : '/profile');
+    router.push(key === 'orders' ? '/orders' : key === 'favorites' ? '/favorites' : '/profile');
 };
 const menuOptions = computed(() => [
     ...(!isDesktop.value
@@ -107,6 +107,9 @@ const menuOptions = computed(() => [
         : []),
     ...(isAdmin.value && isDesktop.value
         ? [{ key: 'admin', label: 'Trang quản trị', icon: () => h(NIcon, { size: 16 }, () => h(GridOutline)) }]
+        : []),
+    ...(!isAdmin.value
+        ? [{ key: 'favorites', label: 'Món yêu thích', icon: () => h(NIcon, { size: 16 }, () => h(HeartOutline)) }]
         : []),
     { key: 'account', label: 'Tài khoản', icon: () => h(NIcon, { size: 16 }, () => h(PersonOutline)) },
     { key: 'logout', label: 'Đăng xuất', icon: () => h(NIcon, { size: 16 }, () => h(LogOutOutline)) },
