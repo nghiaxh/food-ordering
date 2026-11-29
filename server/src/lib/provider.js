@@ -108,6 +108,8 @@ const clearModelCooldown = (model) => {
 };
 export const isConfigured = () => keys.some((k) => !stateOf(k).rejected);
 export const hasKeys = () => keys.length > 0;
+// Gan nhan model embedding theo cau hinh, khong ghi cung mot ten model trong code.
+export const configuredEmbedModel = () => parseList((process.env.EMBEDDING_MODELS ?? "").trim() || (env.EMBEDDING_MODELS ?? "").trim())[0] ?? null;
 const fetchWithTimeout = (promise, timeoutMs) => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("Timeout")), timeoutMs);
     promise.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });

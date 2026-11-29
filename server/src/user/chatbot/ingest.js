@@ -38,7 +38,7 @@ const buildChunks = async (documentId, text) => {
                 const v = vectors[i];
                 if (v) {
                     await db.update(chatbotKnowledgeChunk)
-                        .set({ embedding: v, embeddingModel: "gemini-embedding-2", embeddedAt: new Date() })
+                        .set({ embedding: v, embeddingModel: provider.configuredEmbedModel(), embeddedAt: new Date() })
                         .where(eq(chatbotKnowledgeChunk.id, rows[i].id));
                 }
             }
@@ -135,11 +135,11 @@ export const reingestDocument = async (documentId) => {
         .returning();
     return toDoc(updated);
 };
-/** Cap nhat thong tin tai lieu va nap lai (reingest) trong cung thao tac. */
+/** Cap nhat thong tin tai lieu; tai lieu co file goc chi doi metadata, khong ghi de noi dung. */
 export const updateDocument = async (documentId, patch) => {
     const doc = await db.query.chatbotKnowledge.findFirst({
         where: eq(chatbotKnowledge.id, documentId),
-        columns: { id: true },
+        columns: { id: true, fileName: true },
     });
     if (!doc)
         throw new Error("Không tìm thấy tài liệu");
@@ -149,11 +149,14 @@ export const updateDocument = async (documentId, patch) => {
         title: patch.title,
         category: patch.category,
         keywords: patch.keywords,
-        content: patch.content,
         enabled: patch.enabled,
+        ...(doc.fileName ? {} : { content: patch.content }),
     })
         .where(eq(chatbotKnowledge.id, documentId));
-    // Noi dung co the da doi nen phai chia doan lai; chi phi nho voi tai lieu < 10 MB.
+    // Co file goc thi noi dung khong doi, khong can chia lai chunk; nut Cap nhat lo viec do.
+    if (doc.fileName)
+        return toDoc(await db.query.chatbotKnowledge.findFirst({ where: eq(chatbotKnowledge.id, documentId) }));
+    // Khong co file: noi dung co the da doi nen chia doan lai.
     return reingestDocument(documentId);
 };
 export const deleteDocument = async (documentId) => {
@@ -197,7 +200,7 @@ export const embedDocument = async (documentId) => {
             const v = vectors[j];
             if (v) {
                 await db.update(chatbotKnowledgeChunk)
-                    .set({ embedding: v, embeddingModel: "gemini-embedding-2", embeddedAt: new Date() })
+                    .set({ embedding: v, embeddingModel: provider.configuredEmbedModel(), embeddedAt: new Date() })
                     .where(eq(chatbotKnowledgeChunk.id, batch[j].id));
                 embedded++;
             }
@@ -222,7 +225,7 @@ export const embedMissing = async () => {
             const v = vectors[j];
             if (v) {
                 await db.update(chatbotKnowledgeChunk)
-                    .set({ embedding: v, embeddingModel: "gemini-embedding-2", embeddedAt: new Date() })
+                    .set({ embedding: v, embeddingModel: provider.configuredEmbedModel(), embeddedAt: new Date() })
                     .where(eq(chatbotKnowledgeChunk.id, batch[j].id));
                 embedded++;
             }
