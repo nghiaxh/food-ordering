@@ -19,9 +19,6 @@ orderRouter.post("/", async (req, res) => {
 orderRouter.get("/my", async (req, res) => {
     res.json(await orderService.myOrders(req.user.email));
 });
-orderRouter.get("/:id/receipt", async (req, res) => {
-    res.json(await orderService.receiptFor(req.user.email, idParam(req.params.id)));
-});
 orderRouter.patch("/:id/cancel", async (req, res) => {
     res.json(await orderService.cancelOrder(req.user.email, idParam(req.params.id)));
 });
