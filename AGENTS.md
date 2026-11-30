@@ -12,7 +12,7 @@ client-server, không có build tooling ở root; `client/` và `server/` build 
   `types/`, `utils/`, `stores/`). Toast/message dùng naive-ui (`createDiscreteApi`). UI tiếng Việt.
 - **server/** - Express 5, Drizzle ORM (node-postgres), PostgreSQL 18.
   JWT bằng `jsonwebtoken` (HS256) + `bcrypt`; validate đầu vào bằng `zod`. Cấu trúc `src/user/` và `src/admin/`
-  theo module chức năng giống client, lớp chính `src/server.js`; middleware tập trung ở
+  theo module chức năng giống client; `src/app.js` dựng app và đăng ký route, `src/server.js` chỉ khởi động server và bộ quét hạn thanh toán; middleware tập trung ở
   `src/middleware/` (auth, error), tiện ích ở `src/lib/`.
 - **AI** - `server/src/lib/provider.js` là lớp DUY NHẤT gọi API AI (`generate` với `jsonMode` ép
   JSON, timeout 15s mặc định) và DUY NHẤT sinh vector embedding (`embed`, `embedBatch`). Chỉ hỗ trợ
@@ -44,7 +44,7 @@ client-server, không có build tooling ở root; `client/` và `server/` build 
 ```
 server/src/user/chatbot/
   routes.js          - endpoint /chat (requireAuth), /status, /sessions (rate limit)
-  parse.js           - intent (hasFoodSignal, looksLikeGibberish, wantsMoreDishes, refersToLastPicks, isReferenceKeyword), readConstraints
+  parse.js           - intent (hasFoodSignal, looksLikeGibberish, wantsMoreDishes, refersToLastPicks, parseMessage), readConstraints
   constraints.js     - readConstraints (regex), matchDishes, kiểu Constraints
   select.js          - filterMenu (SQL), buildCards, quickRepliesFor
   reply.js           - composeFoodReply (AI), composeInfoReply (RAG)
@@ -72,7 +72,7 @@ lại nhận cà phê đá). AI lỗi 5xx/timeout/JSON hỏng thì `chat()` ném
 `POST /api/chatbot/chat` dùng `requireAuth`, nên mọi lượt chat đều gắn tài khoản và ghi
 `chat_messages`; `history`/`lastFoodIds` đọc ở `loadContext` theo `userId` trong `service.js`.
 
-**Cổng ý định**: `normalizeChat` đổi teencode phủ định ("ko/k/hok/hem" -> "không", "100 k" -> "100k")
+**Cổng ý định**: `server/src/lib/text-normalizer.js` `normalizeChat` đổi teencode phủ định ("ko/k/kh/khg/hok/hem/hong" -> "không", "100 k" -> "100k")
 trước khi đọc regex. Câu không có tín hiệu món ăn (`hasFoodSignal`) **và** không có ràng buộc nào
 (ngân sách, số người, độ cay, chế độ ăn, tên món, dị ứng loại trừ, yêu cầu độ cay), hoặc gõ lung
 tung (`looksLikeGibberish`, cụm phụ âm >= 5) trả câu từ chối cố định, `intent = OUT_OF_SCOPE`, không
@@ -85,7 +85,7 @@ Việc lọc món chạy hoàn toàn bằng SQL Drizzle trong `filterMenu`:
 2. Lọc `spicyMax`, `spicyRequired`, nhãn chế độ ăn, thành phần loại trừ; `spicyMax = 0` chặn thêm
    tên/nguyên liệu chứa "ớt" vì dữ liệu `spicyLevel` có thể sai.
 3. Ngân sách là **TỔNG** của cả nhóm nên mỗi món bị chặn ở `floor(budget / people)`.
-Kết quả lấy tối đa 10 dòng, thẻ trả về tối đa **5** (`ai_setting.max_suggestions`, kẹp 1..5). Số phần
+Kết quả lấy tối đa 40 dòng, thẻ trả về tối đa **5** (`ai_setting.max_suggestions`, kẹp 1..5). Số phần
 cắt ở `buildCards` ở server (theo `max_suggestions`), không giao cho AI tự tính.
 
 **Khi AI lỗi**: `chat()` ném `502` kèm câu xin thử lại, **không** render template. Câu trả lời dùng
@@ -104,7 +104,7 @@ nên không có chuyện AI bịa món.
 **Câu hỏi tiếp**: `history` (3 câu gần nhất) và `lastFoodIds` (món ở tin bot gần nhất) đọc ở server
 (`loadContext`, không cần client gửi kèm). `wantsMoreDishes` ("món khác", "gợi ý thêm") loại đúng các
 món đó bằng `NOT IN`; `refersToLastPicks` ("món đó", "mấy món trên") chỉ xét trong `lastFoodIds` bằng
-`IN`. Từ khoá là đại từ bị `isReferenceKeyword` loại trước khi lọc ILIKE, không thì danh sách ra rỗng.
+`IN`. Cụm đại từ được nhận diện bằng `wantsMoreDishes`/`refersToLastPicks` trong `parse.js`; `matchDishes` trong `constraints.js` khớp tên món bằng `plain(text).includes(plain(name))` và bỏ tên món bị tên dài hơn chứa, không có bước lọc ILIKE riêng cho đại từ.
 Không dùng độ dài câu để đoán hỏi tiếp.
 
 **Lịch sử hội thoại**: mỗi tài khoản có lịch sử riêng (`GET`/`DELETE /api/chatbot/sessions/**`,
@@ -306,7 +306,7 @@ Khi không dùng được:
   người đọc đang ở đáy (cách đáy ≤ 64px), cuộn lên thì hiện nút "Tin mới nhất". Thẻ món và quick replies
   hiện cùng lúc với câu trả lời. Vùng tin nhắn là `role="log"` với `aria-live` tắt trong lúc chờ để
   trình đọc màn hình không đọc lại từng khung.
-- **Ảnh local phải là `.webp`**: `client/public/images` chỉ chứa webp, không có `.jpg`.
+- **Ảnh local phải là `.webp`**: `client/public/images` chỉ chứa ảnh webp, ngoại lệ là `placeholder.svg`, không có `.jpg`.
   Đường dẫn ảnh nằm trong DB (`food.image_url`, `category.image_url`) nên đổi định dạng phải
   sửa `server/src/db/seed.js` **và** chạy `UPDATE ... WHERE right(image_url,4) = '.jpg'`; seeder bị bỏ qua
   khi DB đã có dữ liệu. Cỡ ảnh theo ô hiển thị: `foods` 1200px, `categories` 800px,
