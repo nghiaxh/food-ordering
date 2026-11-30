@@ -16,9 +16,6 @@
  * Order: { id, status, paymentMethod, paymentStatus, total, discountTotal?,
  *   receiverName, phone, address, note?, createdAt,
  *   confirmedAt?, preparingAt?, completedAt?, cancelledAt?, paymentDeadlineAt?, items, user? }
- * Receipt: { id, code, createdAt, status, statusLabel, paymentStatus, paymentMethod,
- *   receiverName, phone, address, note?, discountTotal, total,
- *   items: [{ name, quantity, unitPrice, discountAmount, lineTotal }] }
  * CartItem: { food, quantity }
  * SavedAddress: { id, label, receiverName, phone, address, isDefault, createdAt }
  * NotificationItem: { id, content, read, createdAt, orderId }

@@ -142,10 +142,8 @@ Khi không dùng được:
   `/api/uploads/**`, `/api/chatbot/status`; `/api/chatbot/chat` và
   `/api/chatbot/sessions/**` yêu cầu đăng nhập;
   `/api/admin/**` yêu cầu role `ADMIN`; `/api/cart/**`, `/api/favorites/**`, `/api/orders`,
-  `/api/orders/**` yêu cầu role `CUSTOMER`; phần còn lại cần đăng nhập. Khách chỉ đọc được biên
-  lai đơn của mình qua `/api/orders/:id/receipt`, admin đọc mọi đơn qua
-  `/api/admin/orders/:id/receipt`. Mọi lỗi đi qua `middleware/error.js` và trả
-  `{ message }` tiếng Việt với đúng mã 4xx/5xx, không lộ chi tiết nội bộ.
+  `/api/orders/**` yêu cầu role `CUSTOMER`; phần còn lại cần đăng nhập. Mọi lỗi đi qua
+  `middleware/error.js` và trả `{ message }` tiếng Việt với đúng mã 4xx/5xx, không lộ chi tiết nội bộ.
   Token sinh bằng `src/lib/jwt.js` với `sub` là id người dùng (đổi email không làm token cũ hư),
   middleware tra CSDL mỗi request để tài khoản bị khoá mất quyền ngay. CORS mở cho demo; đặt
   `CORS_ORIGIN` trong `.env` để giới hạn origin khi deploy. Ảnh tải lên trả URL từ `PUBLIC_API_URL`,
@@ -220,10 +218,6 @@ Khi không dùng được:
   `cancelledAt`. Helper `statusPatch` trong `user/order/transitions.js` được dùng ở hủy của khách,
   sweeper hết hạn, đổi trạng thái và tạo đơn của admin để mọi đường đều ghi mốc; timeline khách
   đọc từ `toOrderJson`. Migration liên quan là `0005` (favorites) và `0006` (mốc thời gian).
-- **Biên lai đơn hàng**: `user/order/receipt.js` dựng DTO từ DB lúc đọc, giá không lấy từ cache.
-  Khách gọi `/api/orders/:id/receipt` (dùng `ownOrder`), admin gọi `/api/admin/orders/:id/receipt`.
-  Giao diện dùng chung `client/src/shared/components/OrderReceipt.vue` và in bằng `window.print()`;
-  CSS `@media print` trong `index.css` dùng `visibility` vì nội dung modal được teleport ra body.
 - **Nhận giọng nói chatbot**: Web Speech API trong `ChatbotWidget.vue`, `lang = 'vi-VN'`, bật
   `interimResults` để hiện chữ tạm dần ngay trên ô nhập (`chat-voice-preview`), chỉ chèn transcript
   vào ô nhập lúc `onend` rồi để khách bấm gửi, không tự gửi; preview ẩn với trình đọc màn hình,

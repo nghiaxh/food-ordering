@@ -13,9 +13,6 @@ export const orderAdminRouter = Router();
 orderAdminRouter.get("/orders", async (_req, res) => {
     res.json(await orderService.adminListOrders());
 });
-orderAdminRouter.get("/orders/:id/receipt", async (req, res) => {
-    res.json(await orderService.adminGetReceipt(idParam(req.params.id)));
-});
 orderAdminRouter.post("/orders", async (req, res) => {
     res.json(await orderService.adminCreateOrder(parseBody(adminOrderSchema, req.body)));
 });

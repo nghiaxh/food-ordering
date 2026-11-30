@@ -18,12 +18,12 @@ Nền tảng đặt món trực tuyến tích hợp trợ lý AI tư vấn món 
 
 - Đăng ký, đăng nhập bằng JWT, xem thực đơn theo danh mục, tìm kiếm theo tên, lọc theo giá, khẩu phần, ăn kiêng, độ cay; điểm đánh giá trung bình hiện ngay trên thẻ món.
 - Lưu món yêu thích để đặt lại nhanh, xem chi tiết món, thêm vào giỏ theo tài khoản, đặt món COD hoặc QR, theo dõi đơn có mốc thời gian thực và thanh toán.
-- Xuất biên lai đơn hàng để in, đánh giá sao cho món trong đơn hoàn thành, nhận thông báo, đặt lại đơn cũ, hủy đơn chờ xác nhận.
+- Đánh giá sao cho món trong đơn hoàn thành, nhận thông báo, đặt lại đơn cũ, hủy đơn chờ xác nhận.
 - Chatbot tư vấn theo khẩu vị, dị ứng, số người và ngân sách, gợi ý món kèm thẻ đặt món (cần đăng nhập), có thể nhập câu hỏi bằng giọng nói.
 
 **Quản trị viên**
 
-- Tổng quan doanh thu, đơn chờ, món bán chạy, duyệt đơn, quản lý món, danh mục, đơn hàng, người dùng, xuất biên lai của mọi đơn.
+- Tổng quan doanh thu, đơn chờ, món bán chạy, duyệt đơn, quản lý món, danh mục, đơn hàng, người dùng.
 - Quản lý khuyến mãi tự động theo toàn thực đơn, danh mục hoặc món, theo ngày và khung giờ.
 - Cấu hình chatbot, quản lý tài liệu tri thức, báo cáo doanh thu và xuất Excel, tải ảnh món lên server.
 

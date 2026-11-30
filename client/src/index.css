@@ -121,19 +121,3 @@ html:has(.auth-shell)::-webkit-scrollbar {
 html:has(.kiosk-scroll) {
   overflow-y: hidden;
 }
-
-/*
-  In bien lai: modal naive duoc teleport ra body nen an bang display none se an luon ca bien lai.
-  Dung visibility de giu rieng phan duoc chon, nut In bien lai thi an trong ban in.
-*/
-@media print {
-  body * { visibility: hidden !important; }
-  #receipt-print-root, #receipt-print-root * { visibility: visible !important; }
-  #receipt-print-root {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-  }
-  #receipt-print-root .no-print { display: none !important; }
-}

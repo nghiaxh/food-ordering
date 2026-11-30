@@ -3,7 +3,6 @@ import { foods, notifications, orderItems, orders, paymentTransactions, users, }
 import { db } from "../../lib/db.js";
 import { badRequest, forbidden, notFound, unauthorized } from "../../lib/errors.js";
 import { toOrderJson } from "../../lib/serializers.js";
-import { toReceiptJson } from "./receipt.js";
 import { markUsed, priceOrder } from "../pricing/service.js";
 import { isValidTransition, ORDER_STATUS_LABEL, statusPatch } from "./transitions.js";
 export const ORDER_WITH = {
@@ -182,9 +181,6 @@ export async function updatePayment(order, paid, client = db) {
         return applyPaymentTx(client, order, paid);
     }
     return db.transaction((tx) => applyPaymentTx(tx, order, paid));
-}
-export async function receiptFor(email, id) {
-    return toReceiptJson(await ownOrder(email, id));
 }
 /** Chan viec khach doc hoac thao tac len don cua nguoi khac. */
 export async function ownOrder(email, id) {
