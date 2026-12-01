@@ -7,7 +7,6 @@ import RegisterPage from '@/user/auth/pages/RegisterPage.vue';
 import CheckoutPage from '@/user/order/pages/CheckoutPage.vue';
 import OrdersPage from '@/user/order/pages/OrdersPage.vue';
 import ProfilePage from '@/user/profile/pages/ProfilePage.vue';
-import FavoritesPage from '@/user/favorite/pages/FavoritesPage.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import AdminDashboardPage from '@/admin/dashboard/pages/AdminDashboardPage.vue';
 import AdminFoodsPage from '@/admin/menu/pages/AdminFoodsPage.vue';
@@ -32,11 +31,6 @@ const routes = [
             { path: '', component: FoodsPage, meta: { customerOnly: true } },
             { path: 'foods/:id', component: FoodDetailPage, meta: { customerOnly: true } },
             { path: 'foods', redirect: '/' },
-            {
-                path: 'favorites',
-                component: FavoritesPage,
-                meta: { requiresAuth: true, customerOnly: true },
-            },
             { path: 'cart', redirect: '/checkout' },
             {
                 path: 'checkout',

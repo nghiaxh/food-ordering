@@ -2,14 +2,13 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { NButton, NIcon } from 'naive-ui';
-import { AlertCircleOutline, Heart, HeartOutline } from '@vicons/ionicons5';
+import { AlertCircleOutline } from '@vicons/ionicons5';
 import { getFood } from '@/user/menu/api';
 import { createReview, deleteReview, getReviews, updateReview } from '@/user/review/api';
 import useAsyncData from '@/composables/useAsyncData';
 import useAsyncAction from '@/composables/useAsyncAction';
 import { useAuthStore } from '@/user/auth/store';
 import { useCartStore } from '@/user/cart/store';
-import { useFavoriteStore } from '@/user/favorite/store';
 import { useUiStore } from '@/shared/stores/uiStore';
 import { formatVND } from '@/shared/utils/format';
 import { spicyLabel } from '@/shared/utils/food-tags';
@@ -28,7 +27,6 @@ const qty = ref(1);
 const adding = ref(false);
 const auth = useAuthStore();
 const cart = useCartStore();
-const favorite = useFavoriteStore();
 const ui = useUiStore();
 const { data: food, loading: foodLoading, error: foodError, refresh: reloadFood, } = useAsyncData((signal) => getFood(foodId.value, signal), () => [foodId.value]);
 const { data: reviews, loading: reviewsLoading, error: reviewsError, refresh: refreshReviews, } = useAsyncData((signal) => getReviews(foodId.value, signal), () => [foodId.value]);
@@ -36,15 +34,6 @@ const { run: submitReview, pending: reviewPending } = useAsyncAction((payload) =
 const { run: editReview, pending: editPending } = useAsyncAction((payload) => updateReview(payload.id, { rating: payload.rating, comment: payload.comment }));
 const { run: removeReview } = useAsyncAction((id) => deleteReview(id));
 const goBack = () => router.push(from.value ?? '/');
-const onToggleFavorite = async () => {
-    if (!auth.user) {
-        message.info('Đăng nhập để lưu món yêu thích');
-        router.push({ path: '/login', state: { from: { pathname: route.path, search: route.fullPath.slice(route.path.length) } } });
-        return;
-    }
-    if (!(await favorite.toggle(foodId.value)))
-        message.error('Không cập nhật được món yêu thích');
-};
 const addToCart = async () => {
     const current = food.value;
     if (!current?.available || adding.value)
@@ -170,12 +159,6 @@ watch(foodId, () => { qty.value = 1; });
             <span class="font-semibold tabular-nums text-stone-900">{{ stats.avg?.toFixed(1) }}</span>
             <span>· {{ stats.count }} đánh giá</span>
           </button>
-          <NButton size="tiny" tertiary :type="favorite.isFavorite(foodId) ? 'primary' : 'default'" @click="onToggleFavorite">
-            <template #icon>
-              <NIcon :size="14"><Heart v-if="favorite.isFavorite(foodId)" /><HeartOutline v-else /></NIcon>
-            </template>
-            {{ favorite.isFavorite(foodId) ? 'Đã yêu thích' : 'Yêu thích' }}
-          </NButton>
         </div>
 
         <div class="mt-2 flex flex-wrap items-baseline gap-2">
