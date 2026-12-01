@@ -6,7 +6,6 @@ import { authRouter } from "./user/auth/routes.js";
 import { menuRouter } from "./user/menu/routes.js";
 import { reviewRouter } from "./user/review/routes.js";
 import { cartRouter } from "./user/cart/routes.js";
-import { favoriteRouter } from "./user/favorite/routes.js";
 import { orderRouter } from "./user/order/routes.js";
 import { paymentRouter } from "./user/payment/routes.js";
 import { notificationRouter } from "./user/notification/routes.js";
@@ -32,7 +31,6 @@ export function createApp() {
     app.use("/api", menuRouter);
     app.use("/api/reviews", reviewRouter);
     app.use("/api/cart", cartRouter);
-    app.use("/api/favorites", favoriteRouter);
     app.use("/api/orders", orderRouter);
     app.use("/api/orders", paymentRouter);
     app.use("/api/notifications", notificationRouter);

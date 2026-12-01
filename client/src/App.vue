@@ -8,20 +8,16 @@ import ScrollManager from '@/components/ScrollManager.vue';
 import { APP_THEME_OVERRIDES } from '@/shared/theme';
 import { useAuthStore } from '@/user/auth/store';
 import { useCartStore } from '@/user/cart/store';
-import { useFavoriteStore } from '@/user/favorite/store';
 // Dong bo gio khi doi trang thai dang nhap: da dang nhap thi tai gio tu server,
 // dang xuat thi xoa gio cua tai khoan khoi state. Khach vang lai khong co gio.
 const auth = useAuthStore();
 const cart = useCartStore();
-const favorite = useFavoriteStore();
 watch(() => auth.user, (user) => {
     if (user) {
         void cart.load();
-        void favorite.load();
     }
     else {
         cart.resetLocal();
-        favorite.resetLocal();
     }
 }, { immediate: true });
 </script>

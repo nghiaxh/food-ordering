@@ -1,10 +1,9 @@
 import { relations } from "drizzle-orm";
-import { users, userAddresses, categories, foods, cartItems, favorites, orders, orderItems, paymentTransactions, reviews, notifications, chatMessages, chatbotKnowledge, chatbotKnowledgeChunk, } from "./schema.js";
+import { users, userAddresses, categories, foods, cartItems, orders, orderItems, paymentTransactions, reviews, notifications, chatMessages, chatbotKnowledge, chatbotKnowledgeChunk, } from "./schema.js";
 export const usersRelations = relations(users, ({ many }) => ({
     orders: many(orders),
     reviews: many(reviews),
     cartItems: many(cartItems),
-    favorites: many(favorites),
     notifications: many(notifications),
     chatMessages: many(chatMessages),
     addresses: many(userAddresses),
@@ -24,7 +23,6 @@ export const foodsRelations = relations(foods, ({ one, many }) => ({
         references: [categories.id],
     }),
     cartItems: many(cartItems),
-    favorites: many(favorites),
     orderItems: many(orderItems),
     reviews: many(reviews),
 }));
@@ -35,16 +33,6 @@ export const cartItemsRelations = relations(cartItems, ({ one }) => ({
     }),
     food: one(foods, {
         fields: [cartItems.foodId],
-        references: [foods.id],
-    }),
-}));
-export const favoritesRelations = relations(favorites, ({ one }) => ({
-    user: one(users, {
-        fields: [favorites.userId],
-        references: [users.id],
-    }),
-    food: one(foods, {
-        fields: [favorites.foodId],
         references: [foods.id],
     }),
 }));

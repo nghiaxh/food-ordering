@@ -141,7 +141,7 @@ Khi không dùng được:
   `/api/auth/login`, GET `/api/foods/**` `/api/categories/**` `/api/reviews/**`
   `/api/uploads/**`, `/api/chatbot/status`; `/api/chatbot/chat` và
   `/api/chatbot/sessions/**` yêu cầu đăng nhập;
-  `/api/admin/**` yêu cầu role `ADMIN`; `/api/cart/**`, `/api/favorites/**`, `/api/orders`,
+  `/api/admin/**` yêu cầu role `ADMIN`; `/api/cart/**`, `/api/orders`,
   `/api/orders/**` yêu cầu role `CUSTOMER`; phần còn lại cần đăng nhập. Mọi lỗi đi qua
   `middleware/error.js` và trả `{ message }` tiếng Việt với đúng mã 4xx/5xx, không lộ chi tiết nội bộ.
   Token sinh bằng `src/lib/jwt.js` với `sub` là id người dùng (đổi email không làm token cũ hư),
@@ -207,17 +207,13 @@ Khi không dùng được:
 - **Ràng buộc biên**: mật khẩu ≥ 8 ký tự, SĐT `^0\d{9}$` (cả đơn khách lẫn đơn admin tạo/sửa),
   giỏ không nhận món ngừng phục vụ, trạng thái đơn đi đúng một chiều, không sửa/khoá/xoá tài khoản
   quản trị. Chi tiết kiểm thử xem README và CI.
-- **Món yêu thích**: bảng `favorites` có unique theo cặp user và món, API `/api/favorites`
-  (`requireRole('CUSTOMER')`) trả về `Food[]` đã decorate giá. Store `user/favorite/store.js` tải
-  theo trạng thái đăng nhập ở `App.vue`; nút tim trên thẻ và trang chi tiết đưa khách vãng lai
-  sang `/login`, trang `/favorites` nằm trong menu tài khoản.
 - **Điểm sao của món**: `toFoodJson` trả `ratingAvg` và `reviewCount` do một aggregate query trong
   `menu/service.js` tính cho cả danh sách; các lọc `diet`/`spicy`/`available`/`deal`/`sort`/`page`
   vẫn xử lý ở client. `GET /api/foods` không còn lọc theo nguyên liệu.
 - **Mốc thời gian đơn hàng**: `orders` có `confirmedAt`, `preparingAt`, `completedAt`,
   `cancelledAt`. Helper `statusPatch` trong `user/order/transitions.js` được dùng ở hủy của khách,
   sweeper hết hạn, đổi trạng thái và tạo đơn của admin để mọi đường đều ghi mốc; timeline khách
-  đọc từ `toOrderJson`. Migration liên quan là `0005` (favorites) và `0006` (mốc thời gian).
+  đọc từ `toOrderJson`. Migration liên quan là `0006` (mốc thời gian).
 - **Nhận giọng nói chatbot**: Web Speech API trong `ChatbotWidget.vue`, `lang = 'vi-VN'`, bật
   `interimResults` để hiện chữ tạm dần ngay trên ô nhập (`chat-voice-preview`), chỉ chèn transcript
   vào ô nhập lúc `onend` rồi để khách bấm gửi, không tự gửi; preview ẩn với trình đọc màn hình,
