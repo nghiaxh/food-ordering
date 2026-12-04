@@ -98,7 +98,6 @@ nên không có chuyện AI bịa món.
 - Embed chunk chỉ khi `isConfigured()` = true; thiếu khóa/provider lỗi thì chunk vẫn lưu, thiếu vector.
 - Retrieval: `searchChunks` nhúng câu hỏi, cosine top 5, ngưỡng 0.55, chỉ tài liệu `enabled`; thiếu vector -> rỗng.
 - Trả lời: `service.js` ghép bullet trích chunk (cắt 400 ký tự) kèm `citations`, không gọi AI lượt 2; rỗng -> "Tôi chưa có thông tin xác thực...".
-- Bỏ hoàn toàn tsvector và `keywordSearchKnowledge`. Không còn fallback keyword.
 - Model embedding: 768 chiều, chọn theo `EMBEDDING_MODELS` (danh sách, mặc định `gemini-embedding-2`).
 - Image Postgres: `pgvector/pgvector:0.8.7-pg18`. Extension `vector`, cột `vector(768)`, HNSW index `vector_cosine_ops`.
 **Câu hỏi tiếp**: `history` (3 câu gần nhất) và `lastFoodIds` (món ở tin bot gần nhất) đọc ở server
@@ -133,7 +132,7 @@ Khi không dùng được:
 
 ### Key wiring (không rõ từ tên file)
 
-- **Không dùng Flyway.** Schema do Drizzle ORM (`drizzle-kit`) quản lý (`server/drizzle/`);
+- **Schema do Drizzle ORM quản lý.** `drizzle-kit` tạo migration trong `server/drizzle/`;
   seed nạp qua `server/src/db/seed.js`, bỏ qua nếu bảng `users` đã có dữ liệu,
   nên không nhân đôi dữ liệu demo khi chạy lại.
 - **Security**: middleware stateless `requireAuth`/`optionalAuth`/`requireRole` ở
@@ -213,7 +212,7 @@ Khi không dùng được:
 - **Mốc thời gian đơn hàng**: `orders` có `confirmedAt`, `preparingAt`, `completedAt`,
   `cancelledAt`. Helper `statusPatch` trong `user/order/transitions.js` được dùng ở hủy của khách,
   sweeper hết hạn, đổi trạng thái và tạo đơn của admin để mọi đường đều ghi mốc; timeline khách
-  đọc từ `toOrderJson`. Migration liên quan là `0006` (mốc thời gian).
+  đọc từ `toOrderJson`.
 - **Nhận giọng nói chatbot**: Web Speech API trong `ChatbotWidget.vue`, `lang = 'vi-VN'`, bật
   `interimResults` để hiện chữ tạm dần ngay trên ô nhập (`chat-voice-preview`), chỉ chèn transcript
   vào ô nhập lúc `onend` rồi để khách bấm gửi, không tự gửi; preview ẩn với trình đọc màn hình,
@@ -227,8 +226,7 @@ Khi không dùng được:
   (hoà thì giá tăng dần) và ưu tiên món chính. Số đã bán là `sum(order_items.quantity)` của đơn không
   `CANCELLED`, mọi thời gian, tính tại thời điểm chat chứ không lưu cột trên `foods`. Không còn
   `filter.js`/`scoring.js`/`plan.js`: không chấm điểm, không chọn bộ.
-- **RAG chỉ dùng pgvector**: bỏ tsvector và `keywordSearchKnowledge` (migration `0008_drop_search_vector` xoá cột
-  và index cũ). Provider không dùng được -> RAG trả "Tôi chưa có thông tin". Upload + chunk không gọi AI,
+- **RAG chỉ dùng pgvector**: không có tsvector hay fallback keyword. Provider không dùng được -> RAG trả "Tôi chưa có thông tin". Upload + chunk không gọi AI,
   luôn chạy. Embed chỉ khi `isConfigured()`.
 - **AI chỉ hoạt động khi `isConfigured()`**: cần ít nhất một khoá Gemini còn sống trong `AI_API_KEYS`.
   Thiếu cấu hình hoặc mọi model hỏng thì `chat()` trả 503 trước khi lọc món, không có code mode gợi ý món.
@@ -340,7 +338,7 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
   (`# dev: vite hot reload`), không dùng banner `# ---- ... ----` hay `# ===== ... =====`
   và không lặp lại tên stage; chỉ thêm dòng giải thích cho bước khó hiểu
   (`--fetch-retries`, `db:migrate && db:seed`).
-- Dùng `//` cho quyết định cục bộ, Javadoc/JSDoc cho hợp đồng hoặc ranh giới quan trọng.
+- Dùng `//` cho quyết định cục bộ, JSDoc cho hợp đồng hoặc ranh giới quan trọng.
 - Quy ước này áp cho **mọi comment trong mã và file cấu hình** (`client/src`, `client/e2e`,
   `server/src`, `server/tests`, `Dockerfile`, `docker-compose.yml`, `.env.example`, `*.css`).
   Chuỗi hiển thị cho người dùng, prompt AI và dữ liệu seed vẫn viết có dấu. Log ghi ra
@@ -413,7 +411,7 @@ Chạy trong `client/` hoặc `server/` (không có script ở root).
   thì phải thay khoá thật rồi khởi động lại server (kết quả kiểm tra khoá cũ được giữ trong bộ nhớ).
   Nhiều khoá Gemini thì đặt `AI_API_KEYS=key1,key2`.
 - Không giữ bí mật trong code hoặc trong file commit - chỉ trong `.env`.
-- **pgvector yêu cầu image `pgvector/pgvector:0.8.7-pg18`**. Volume cũ dùng lại được (cùng major 18). Chạy `CREATE EXTENSION IF NOT EXISTS vector;` trong migration trước khi thêm cột `vector(768)`.
+- **pgvector yêu cầu image `pgvector/pgvector:0.8.7-pg18`**. Volume cũ dùng lại được (cùng major 18). Schema Drizzle khai báo cột `vector(768)` và HNSW index.
 - **Embedding chỉ chạy khi provider dùng được.** Cần ít nhất một khoá Gemini còn sống. Không dùng được thì chunk vẫn lưu nhưng thiếu vector. Nút **Cập nhật** trong bảng tài liệu admin chia lại chunk rồi embed lại; `GET /api/admin/chatbot/documents/stats` trả `totalDocuments`, `totalChunks`, `embeddedChunks`, `ready`, `failed`.
-- **Trang `/admin/chatbot`** chỉ có bảng tài liệu 4 cột: tiêu đề, nhóm, trạng thái, thao tác (Sửa/Xem/Cập nhật/Xóa). Nút "Tải lên tệp" mở modal kéo thả hoặc chọn tệp, upload ngay kèm progress bar (`onUploadProgress` của axios), nhận PDF/DOCX/TXT/MD tối đa 10 MB. Không còn nút "Thêm thủ công", nút Embed riêng hay khối lịch sử hội thoại; đã bỏ endpoint `/api/admin/chatbot/history`, hàm service và kiểu `ChatHistoryMessage`. Lịch sử của khách vẫn nằm ở `/api/chatbot/sessions/**`. Seed không còn 8 tài liệu mẫu, migration `0004_remove_demo_chatbot_documents.sql` xoá chúng trên DB cũ. Tài liệu có `fileName` lấy nội dung từ tệp gốc: form sửa chỉ đổi tiêu đề/nhóm/từ khoá/trạng thái, ô nội dung bị disable; nút **Cập nhật** là đường chia lại chunk. Nhãn `embedding_model` của chunk lấy model đầu tiên trong `EMBEDDING_MODELS` qua `provider.configuredEmbedModel()`, không hardcode.
+- **Trang `/admin/chatbot`** chỉ có bảng tài liệu 4 cột: tiêu đề, nhóm, trạng thái, thao tác (Sửa/Xem/Cập nhật/Xóa). Nút "Tải lên tệp" mở modal kéo thả hoặc chọn tệp, upload ngay kèm progress bar (`onUploadProgress` của axios), nhận PDF/DOCX/TXT/MD tối đa 10 MB. Không còn nút "Thêm thủ công", nút Embed riêng hay khối lịch sử hội thoại; đã bỏ endpoint `/api/admin/chatbot/history`, hàm service và kiểu `ChatHistoryMessage`. Lịch sử của khách vẫn nằm ở `/api/chatbot/sessions/**`. Tài liệu có `fileName` lấy nội dung từ tệp gốc: form sửa chỉ đổi tiêu đề/nhóm/từ khoá/trạng thái, ô nội dung bị disable; nút **Cập nhật** là đường chia lại chunk. Nhãn `embedding_model` của chunk lấy model đầu tiên trong `EMBEDDING_MODELS` qua `provider.configuredEmbedModel()`, không hardcode.
 - **Toàn bộ repo dùng JavaScript thuần** (ES modules), không có TypeScript, không có bước typecheck hay build server. Server chạy trực tiếp từ `src/`.

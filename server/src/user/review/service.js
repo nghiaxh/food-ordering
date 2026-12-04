@@ -48,7 +48,7 @@ export async function create(userId, req) {
     });
     if (!food)
         throw notFound("Không tìm thấy món ăn");
-    // Moi user mot danh gia cho moi mon; migration 0007 co unique index nen request trung van bi chan.
+    // Moi user mot danh gia cho moi mon; unique index reviews_user_id_food_id_key chan request trung.
     const [existing] = await db
         .select({ id: reviews.id })
         .from(reviews)

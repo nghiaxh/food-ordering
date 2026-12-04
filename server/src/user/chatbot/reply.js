@@ -52,8 +52,8 @@ export const composeFoodReply = async (message, candidates, history, maxSugg, ex
         .map((f) => `${f.id}|${f.name} - ${Number(f.price).toLocaleString("vi-VN")}đ - ${f.category?.name ?? "món"} - cay ${f.spicyLevel} - đã bán ${f.soldCount ?? 0}`)
         .join("\n");
     const historyText = history.length > 0 ? history.join("\n") : "(không có)";
-    // Thay thế theo đúng thứ tự slot của CHAT_PROMPT: menu, shop, %d (maxSugg),
-    // câu hỏi trước, món vừa gợi ý, quy tắc bổ sung.
+    // Thay the theo dung thu tu slot cua CHAT_PROMPT: menu, shop, %d (maxSugg),
+    // cau hoi truoc, mon vua goi y, quy tac bo sung.
     const prompt = CHAT_PROMPT
         .replace("%s", menuText || "(trống)")
         .replace("%s", "(không có)")

@@ -54,7 +54,7 @@ export async function getMe(email) {
     return toUserJson(user);
 }
 export async function updateMe(email, req) {
-    // Chi set field duoc gui; phone/address omitted giu nguyen chu khong bi xoá thành null.
+    // Chi set field duoc gui; phone/address omitted giu nguyen chu khong bi xoa thanh null.
     const patch = {};
     if (req.fullName !== undefined)
         patch.fullName = req.fullName;

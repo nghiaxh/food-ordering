@@ -97,8 +97,8 @@ export async function updateFood(id, req) {
         ingredients: req.ingredients ?? null,
         price: String(req.price),
         imageUrl: req.imageUrl ?? null,
-        // Giữ giá trị hiện tại khi request bỏ qua field: admin sửa món không cần gửi
-        // available/dietaryTags/allergens để không vô tình đặt lại giá trị rỗng.
+        // Giu gia tri hien tai khi request bo qua field: admin sua mon khong can gui
+        // available/dietaryTags/allergens de khong vo tinh dat lai gia tri rong.
         servingSize: req.servingSize && req.servingSize > 0 ? req.servingSize : food.servingSize,
         spicyLevel: req.spicyLevel ?? food.spicyLevel,
         dietaryTags: req.dietaryTags ?? food.dietaryTags ?? null,

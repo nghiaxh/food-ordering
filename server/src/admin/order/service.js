@@ -128,8 +128,8 @@ export async function adminUpdateOrder(id, req) {
             address: req.address,
             note: trimNote(req.note),
         };
-        // Phương thức thanh toán chỉ sửa được khi đơn PENDING+UNPAID; đơn đã chốt thì chỉ
-        // thay đổi thông tin giao hàng (như định nghĩa canEditItems trong transitions.ts).
+        // Phuong thuc thanh toan chi sua duoc khi don PENDING+UNPAID; don da chot thi chi
+        // thay doi thong tin giao hang (nhu dinh nghia canEditItems trong transitions.js).
         if (canEditItems(order))
             data.paymentMethod = req.paymentMethod ?? order.paymentMethod;
         // items rong hoac khong gui nghia la KHONG doi mon; chi danh sach co mon moi duoc thay the.
@@ -178,8 +178,8 @@ export async function adminUpdateOrder(id, req) {
         }
         if (req.status && req.status.trim()) {
             const next = parseStatus(req.status.trim());
-            // So sánh với trạng thái hiện tại trong transaction: nếu có request khác cập
-            // nhật trùng, request này là no-op thay vì throw 400 "chuyển từ X sang X".
+            // So sanh voi trang thai hien tai trong transaction: neu co request khac cap
+            // nhat trung, request nay la no-op thay vi throw 400 "chuyen tu X sang X".
             const current = await tx.query.orders.findFirst({ where: eq(orders.id, id) });
             if (!current)
                 throw notFound("Không tìm thấy đơn");

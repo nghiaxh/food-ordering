@@ -45,7 +45,7 @@ const buildChunks = async (documentId, text) => {
         }
     }
 };
-/** Nap tai lieu tu van ban nhap tren giao dien (tab Tai lieu). */
+/** Nap tai lieu tu van ban qua API admin; giao dien chi con upload file. */
 export const ingestText = async (title, category, keywords, content, enabled) => {
     const [doc] = await db
         .insert(chatbotKnowledge)
@@ -93,7 +93,7 @@ export const ingestFile = async (fileName, buffer, title, category, keywords) =>
         .where(eq(chatbotKnowledge.id, doc.id));
     return toDoc({ ...doc, content: truncate(text, 4000), status: "READY" });
 };
-/** Tao lai chunk tu noi dung hien tai (khi sua bang chu). */
+/** Tao lai chunk tu noi dung hien tai (duong API, giao dien da an sua noi dung). */
 export const reingestDocument = async (documentId) => {
     const doc = await db.query.chatbotKnowledge.findFirst({ where: eq(chatbotKnowledge.id, documentId) });
     if (!doc)
