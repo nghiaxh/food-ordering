@@ -49,7 +49,7 @@ const templateReply = (picked) => {
 };
 export const composeFoodReply = async (message, candidates, history, maxSugg, extraRules) => {
     const menuText = candidates
-        .map((f) => `${f.id}|${f.name} - ${Number(f.price).toLocaleString("vi-VN")}đ - ${f.category?.name ?? "món"} - cay ${f.spicyLevel}`)
+        .map((f) => `${f.id}|${f.name} - ${Number(f.price).toLocaleString("vi-VN")}đ - ${f.category?.name ?? "món"} - cay ${f.spicyLevel} - đã bán ${f.soldCount ?? 0}`)
         .join("\n");
     const historyText = history.length > 0 ? history.join("\n") : "(không có)";
     // Thay thế theo đúng thứ tự slot của CHAT_PROMPT: menu, shop, %d (maxSugg),
@@ -84,9 +84,11 @@ export const composeFoodReply = async (message, candidates, history, maxSugg, ex
     catch {
         throw new HttpError(502, "Trợ lý AI chưa trả lời được, quý khách vui lòng thử lại.");
     }
+    // AI bo trong pickedIds thi van hien cac mon dau danh sach da xep ban chay, khong de the mon trong.
     const picked = validPicked(parsedJson.pickedIds, candidates, maxSugg);
-    const reply = safeReply(String(parsedJson.reply ?? ""), picked);
-    return { reply, picked };
+    const chosen = picked.length > 0 ? picked : candidates.slice(0, maxSugg);
+    const reply = safeReply(String(parsedJson.reply ?? ""), chosen);
+    return { reply, picked: chosen };
 };
 export const composeInfoReply = async (message) => {
     const chunks = await searchChunks(message, 5);
