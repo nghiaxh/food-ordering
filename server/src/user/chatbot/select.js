@@ -1,5 +1,5 @@
-import { and, asc, eq, inArray, lte, gt, or, sql, notInArray } from "drizzle-orm";
-import { foods } from "../../db/schema.js";
+import { and, eq, inArray, lte, gt, or, sql, notInArray } from "drizzle-orm";
+import { foods, orderItems, orders } from "../../db/schema.js";
 import { db } from "../../lib/db.js";
 import { plain } from "../../lib/text-normalizer.js";
 const DRINK_DESSERT_SLUGS = new Set(["do-uong", "trang-mieng"]);
@@ -15,6 +15,19 @@ const perDishCap = (criteria) => {
         return null;
     const people = Math.max(1, criteria.people ?? 1);
     return Math.max(1, Math.floor(criteria.budgetTotal / people));
+};
+/** Dem so luong da ban theo mon bang mot query, khong lo N+1. Don huy khong tinh. */
+const withSoldCounts = async (foodList) => {
+    if (foodList.length === 0)
+        return foodList;
+    const rows = await db
+        .select({ foodId: orderItems.foodId, sold: sql`sum(${orderItems.quantity})` })
+        .from(orderItems)
+        .innerJoin(orders, eq(orders.id, orderItems.orderId))
+        .where(and(inArray(orderItems.foodId, foodList.map((f) => f.id)), sql`${orders.status} <> 'CANCELLED'`))
+        .groupBy(orderItems.foodId);
+    const byFood = new Map(rows.map((r) => [r.foodId, Number(r.sold)]));
+    return foodList.map((food) => ({ ...food, soldCount: byFood.get(food.id) ?? 0 }));
 };
 export const filterMenu = async (criteria, options) => {
     const whereConditions = [eq(foods.available, true)];
@@ -55,10 +68,9 @@ export const filterMenu = async (criteria, options) => {
     const rows = await db.query.foods.findMany({
         where: and(...whereConditions),
         with: { category: true },
-        orderBy: [asc(foods.price)],
-        limit: 40,
     });
-    let result = rows.filter((f) => f.available);
+    // Xep o JS sau khi loc nhom: cat 40 truoc buoc loc mon chinh/do uong se lam mat mon ban chay.
+    let result = await withSoldCounts(rows.filter((f) => f.available));
     const wantsMain = criteria.groups.some((g) => plain(g).includes("mon chinh") || plain(g).includes("mon man"));
     const wantsDrink = asksForDrinkOrDessert(criteria);
     const both = wantsDrink && wantsMain;
@@ -83,7 +95,9 @@ export const filterMenu = async (criteria, options) => {
         if (matched.length > 0)
             result = matched;
     }
-    return result.slice(0, 40);
+    return result
+        .sort((a, b) => b.soldCount - a.soldCount || Number(a.price) - Number(b.price) || a.id - b.id)
+        .slice(0, 40);
 };
 export const buildCards = (foods, maxSugg) => {
     return foods.slice(0, maxSugg).map((f) => ({

@@ -61,7 +61,7 @@ server/src/user/chatbot/
 
 ```
 Người dùng → Chatbot → (1) Server đọc tiêu chí bằng regex
-           → (2) Server lọc món bằng SQL Drizzle
+           → (2) Server lọc món bằng SQL Drizzle rồi xếp theo số lượng đã bán
            → (3) AI viết câu trả lời dựa TRÊN DANH SÁCH MÓN THẬT (jsonMode)
            → (4) Thẻ món trả về client luôn lấy ID từ DB, không từ text AI
 ```
@@ -223,7 +223,9 @@ Khi không dùng được:
   `client/src/shared/types/index.js`. Sửa DTO nhớ cập nhật comment đó và file `api.js` của module tương ứng.
 - **Lọc món bằng SQL**: `chatbot/service.js` `filterMenu` dựng điều kiện Drizzle (`available`,
   `inArray`/`notInArray` cho `lastFoodIds`, `spicyLevel`, `IS NULL OR NOT ILIKE` cho thành phần dị ứng
-  và nguyên liệu (cột nullable), giá `<= floor(budget / people)`), sắp theo giá tăng dần và ưu tiên món chính. Không còn
+  và nguyên liệu (cột nullable), giá `<= floor(budget / people)`), sắp theo số lượng đã bán giảm dần
+  (hoà thì giá tăng dần) và ưu tiên món chính. Số đã bán là `sum(order_items.quantity)` của đơn không
+  `CANCELLED`, mọi thời gian, tính tại thời điểm chat chứ không lưu cột trên `foods`. Không còn
   `filter.js`/`scoring.js`/`plan.js`: không chấm điểm, không chọn bộ.
 - **RAG chỉ dùng pgvector**: bỏ tsvector và `keywordSearchKnowledge` (migration `0008_drop_search_vector` xoá cột
   và index cũ). Provider không dùng được -> RAG trả "Tôi chưa có thông tin". Upload + chunk không gọi AI,
@@ -232,7 +234,7 @@ Khi không dùng được:
   Thiếu cấu hình hoặc mọi model hỏng thì `chat()` trả 503 trước khi lọc món, không có code mode gợi ý món.
 - **Hai danh sách model riêng**: chat theo `AI_MODELS`; embedding theo `EMBEDDING_MODELS`; mỗi biến
   nhận một giá trị hoặc danh sách, trống thì dùng danh sách mặc định. Cùng provider nên dùng chung khoá.
-- **Pipeline**: `intent` -> `filterMenu` (SQL) -> `composeFoodReply` (AI call). Thẻ món lấy ID/giá từ DB.
+- **Pipeline**: `intent` -> `filterMenu` (SQL) -> xếp theo số đã bán -> `composeFoodReply` (AI call). Thẻ món lấy ID/giá từ DB.
 - **Ảnh món** trong seed dùng file local dưới `client/public/images/foods/`; admin tải ảnh
   lên qua `POST /api/admin/uploads/image` (JPG/PNG/WEBP, ≤ 2 MB, kiểm bằng chữ ký đầu file
   chứ không tin Content-Type) hoặc dán URL ngoài trong form. File lưu ở `UPLOAD_DIR`
