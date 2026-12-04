@@ -4,7 +4,7 @@ import { requireAuth } from "../../middleware/auth.js";
 import { changePasswordSchema, loginSchema, registerSchema, updateProfileSchema } from "./schema.js";
 import * as authService from "./service.js";
 export const authRouter = Router();
-// Ket qua tra 200 ke ca dang ky (giu dung hanh vi ban Java, client khong doc ma trang thai).
+// Tra 200 ke ca dang ky; client khong doc ma trang thai.
 authRouter.post("/register", async (req, res) => {
     res.json(await authService.register(parseBody(registerSchema, req.body)));
 });

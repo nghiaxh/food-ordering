@@ -22,7 +22,7 @@ export async function searchChunks(question, topK) {
       LIMIT ${limit}
     `)
         .catch((err) => {
-        // Ky thuat khong duoc lam mat de user noi tieng: tra rong có nghia thay vì che giu len log.
+        // Ky thuat khong duoc lam mat de user noi tieng: tra rong co nghia thay vi che giu len log.
         console.warn(`[chatbot] truy van chunk that bai: ${err instanceof Error ? err.message : String(err)}`);
         return { rows: [] };
     });

@@ -150,10 +150,10 @@ describe("matches / bestFor", () => {
     });
     it("áp KM cho dòng có giá thấp hơn minOrderTotal khi đơn đã đạt hạn mức", () => {
         const minimum = promo({ id: 50, scope: "GLOBAL", minOrderTotal: "100000", name: "Đơn từ 100k" });
-        // Hạn mức chỉ gate duy nhất ở buildRules, nên bestFor phải vẫn trả KM cho dòng dưới ngưỡng.
+        // Han muc chi gate duy nhat o buildRules, nen bestFor phai van tra KM cho dong duoi nguong.
         expect(bestFor(95000, food(7, 2), rulesOf([minimum]))?.id).toBe(50);
-        // Khi đơn chưa đạt hạn mức (buildRules loại), bestFor không được dùng - giữ nguyên cho
-        // trường hợp gọi trực tiếp thì nhất quán với hành vi hệ thống thực tế.
+        // Khi don chua dat han muc (buildRules loai), bestFor khong duoc dung - giu nguyen cho
+        // truong hop goi truc tiep thi nhat quan voi hanh vi he thong thuc te.
         expect(minOrderReached(minimum, 95000)).toBe(false);
     });
     it("KM randomCount chỉ áp cho món được băm trúng trong ngày", () => {

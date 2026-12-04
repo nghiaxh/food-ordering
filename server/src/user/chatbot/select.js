@@ -79,7 +79,7 @@ export const filterMenu = async (criteria, options) => {
         const drinks = result.filter((f) => DRINK_DESSERT_SLUGS.has(f.category?.slug ?? ""));
         if (mains.length > 0) {
             result = mains;
-            // both: nếu không có món chính nào khớp thì result đang chứa drinks, không concat lặp.
+            // both: neu khong co mon chinh nao khop thi result dang chua drinks, khong concat lap.
             if (both && drinks.length > 0)
                 result = result.concat(drinks);
         }

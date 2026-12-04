@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createOrderSchema } from "../src/user/order/schema.js";
-// Rang buoc bien cua DTO tao don (port cua OrderDtosValidationTest).
+// Rang buoc bien cua DTO tao don.
 const base = {
     items: [{ foodId: 1, quantity: 1 }],
     receiverName: "Nguyễn Văn A",

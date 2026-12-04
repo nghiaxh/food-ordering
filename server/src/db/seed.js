@@ -274,7 +274,7 @@ async function main() {
             await tx.update(promotions).set({ usedCount: used }).where(eq(promotions.id, promotionId));
         }
         // 60 danh gia, chi cho mon nam trong don COMPLETED cua chinh khach do (luat cua
-        // user/review/service.ts). Kiem tra ngay tai day de du lieu sai khong lot vao DB.
+        // user/review/service.js). Kiem tra ngay tai day de du lieu sai khong lot vao DB.
         const demoReviews = [
             { user: tuan, food: pho, rating: 5, comment: "Nước dùng ngon, đậm đà.", days: 1 },
             { user: tuan, food: bunCha, rating: 4, comment: "Nướng than rất thơm, chấm nước mắm vừa ăn.", days: 1 },

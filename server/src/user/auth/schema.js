@@ -1,5 +1,5 @@
 import { z } from "zod";
-// SDT Viet Nam: 10 chu so, bat dau bang 0. Rang buoc bien giu nguyen nhu ban Java.
+// SDT Viet Nam: 10 chu so, bat dau bang 0.
 export const PHONE_PATTERN = /^0\d{9}$/;
 export const registerSchema = z.object({
     email: z.email("Email không hợp lệ"),
